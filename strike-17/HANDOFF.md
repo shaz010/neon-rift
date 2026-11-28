@@ -5,6 +5,18 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x33 — a real fight, the target back, both ways up
+
+The bandit commits. It climbs, dives, takes a head-on pass, then tries to sit on the six. It no longer flicks left, right, and centre, and it is no longer pulled back into place. The guns window is the same 1.6 s. A kill uses the existing blast, drawn larger. The camera is the same chase camera.
+
+The target diamond is larger, and the line reads TGT with the distance inside 4.5 km and FLY TO beyond that. The lock and the hit are the same code as 17x30.
+
+The re-attack distance sits on its own line, under a short RE-ATTACK label, clear of the words above it in portrait and in landscape.
+
+The warning tones, the seek tone, and the engine bed are the 17x30 ones. The scratch came back because the 17x31 flick put the bandit on the six and back through the flyby over and over, so the lock tone and the whoosh fired on every pass. A held manoeuvre only sounds them when the pass is real. The refuel latch is unchanged. Portrait and landscape both stay available. The page no longer asks the phone to lock landscape.
+
+Stamp `s17 · 17x33`.
+
 ## s17 · 17x32 — a clearer picture, a gauge that fills, a latch
 
 The chips behind the words are smaller and lighter. Speed, altitude, the detect line, and the bandit's name show, then fade. The way-home card is a slim glass pill and quiets once you are on course. The landing guide, FLY TO, SIX, the lock, the re-attack line, and the close-call line still do the same jobs. The middle of the picture stays open for the target.
