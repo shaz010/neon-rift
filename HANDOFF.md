@@ -5,6 +5,16 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x31 — ocean blast, a sharper fight, glass on the boom
+
+A blast over open water stays on the sea. The valley mesh, the far scenery, and the alpine photograph do not cut in for that explosion or the turn that follows. They come back when the jet is over the valley or on the carrier approach. The smoke is the same smoke.
+
+The bandit and Raven still use the same guns window and the same hit. A head-on pass now breaks across the nose, tracers show while the guns are settling, the missile leaves a longer trail, and a close pass pays the existing close-call line. The camera is the same chase camera. No new sound.
+
+The refuel controls, tolerances, and timings are unchanged. The glass frame, the boom ticks, and the fuel glow are drawn on top of the existing aim picture and stay off the tanker.
+
+Stamp `s17 · 17x31`.
+
 ## s17 · 17x30 — the ocean has no edge
 
 The sea was a fixed rectangle, so a turn showed its corner. Off that rectangle the height field was still a ridge, so a jet over the water could die as if it had hit land. The water now stays under the camera, past the far plane, and a miss on the valley mesh is the sea. A real impact on that water is a ditch. The valley floor is unchanged.
