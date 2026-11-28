@@ -5,6 +5,16 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x32 — a clearer picture, a gauge that fills, a latch
+
+The chips behind the words are smaller and lighter. Speed, altitude, the detect line, and the bandit's name show, then fade. The way-home card is a slim glass pill and quiets once you are on course. The landing guide, FLY TO, SIX, the lock, the re-attack line, and the close-call line still do the same jobs. The middle of the picture stays open for the target.
+
+The refuel gauge in the corner runs from amber through cyan to green as the tank fills, with a moving highlight while fuel is flowing and a bright flash at full. The boom, the basket, and the timings are the same.
+
+Connecting the probe adds a metal thud from the Sonniss bank and the pressure hiss already in the game. Nothing else in the sound set is moved.
+
+Stamp `s17 · 17x32`.
+
 ## s17 · 17x31 — ocean blast, a sharper fight, glass on the boom
 
 A blast over open water stays on the sea. The valley mesh, the far scenery, and the alpine photograph do not cut in for that explosion or the turn that follows. They come back when the jet is over the valley or on the carrier approach. The smoke is the same smoke.
