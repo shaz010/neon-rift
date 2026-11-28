@@ -71,10 +71,16 @@ def require_env(name: str) -> str:
 
 
 def normalize_p8(raw: str) -> str:
+    """Return a PEM altool will accept.
+
+    The stored key is one line, with the base64 body separated by spaces.
+    PyJWT can read that. altool will not. Strip the header, drop the spaces,
+    and wrap the body at 64 characters.
+    """
     text = raw.strip().strip('"').strip("'")
     if text.startswith("\ufeff"):
         text = text.lstrip("\ufeff")
-    if "\\n" in text and "BEGIN" in text:
+    if "\\n" in text:
         text = text.replace("\\r\\n", "\n").replace("\\n", "\n")
     if "BEGIN" not in text:
         compact = "".join(text.split())
@@ -84,12 +90,23 @@ def normalize_p8(raw: str) -> str:
             decoded = b""
         if b"BEGIN" in decoded:
             text = decoded.decode("utf-8")
-    if "BEGIN" not in text or "END" not in text:
+    label = "PRIVATE KEY"
+    match = re.search(r"-----BEGIN ([A-Z0-9 ]+)-----", text)
+    if match:
+        label = match.group(1).strip()
+    body = re.sub(r"-----BEGIN [^-]+-----", "", text)
+    body = re.sub(r"-----END [^-]+-----", "", body)
+    compact = "".join(body.split())
+    if not compact or re.fullmatch(r"[A-Za-z0-9+/=]+", compact) is None:
         raise ValueError("ASC_KEY_P8 is not a PEM private key.")
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    if not text.endswith("\n"):
-        text += "\n"
-    return text
+    try:
+        der = base64.b64decode(compact, validate=True)
+    except Exception as exc:
+        raise ValueError("ASC_KEY_P8 is not a PEM private key.") from exc
+    if not der:
+        raise ValueError("ASC_KEY_P8 is not a PEM private key.")
+    lines = [compact[i:i + 64] for i in range(0, len(compact), 64)]
+    return f"-----BEGIN {label}-----\n" + "\n".join(lines) + f"\n-----END {label}-----\n"
 
 
 def instructions() -> str:
@@ -131,9 +148,15 @@ def install_key() -> None:
     key_id = require_env("ASC_KEY_ID").strip()
     if not re.fullmatch(r"[A-Z0-9]{10}", key_id):
         sys.exit("ASC_KEY_ID does not look like an App Store Connect key id.")
+    lines = text.splitlines()
+    if len(lines) < 3 or not lines[0].startswith("-----BEGIN ") or not lines[-1].startswith("-----END "):
+        sys.exit("Refusing to install an API key that is not a wrapped PEM.")
+    if any(" " in line for line in lines[1:-1]):
+        sys.exit("Refusing to install an API key whose PEM body still contains spaces.")
     destinations = [
         os.path.expanduser(f"~/.appstoreconnect/private_keys/AuthKey_{key_id}.p8"),
         os.path.expanduser(f"~/private_keys/AuthKey_{key_id}.p8"),
+        os.path.expanduser(f"~/.private_keys/AuthKey_{key_id}.p8"),
         os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "private_keys", f"AuthKey_{key_id}.p8"),
     ]
     primary = ""
@@ -144,7 +167,7 @@ def install_key() -> None:
         os.chmod(path, 0o600)
         primary = path
     emit("ASC_KEY_PATH", primary)
-    print(f"Installed API key {key_id}.")
+    print(f"Installed API key {key_id} ({len(lines)} PEM lines).")
 
 
 def make_token() -> str:
@@ -233,8 +256,11 @@ def lookup() -> None:
     if not bundle or not app:
         stop(instructions())
     number = next_build_number(token, app["id"])
-    if number != 1:
-        sys.exit(f"Refusing to upload build {number}. The first TestFlight build must be 1.")
+    if number > 2:
+        sys.exit(
+            f"Refusing to upload build {number}. "
+            "Expected build 1, or build 2 if build 1 was already accepted."
+        )
     emit("BUILD_NUMBER", str(number))
     emit("ASC_APP_ID", str(app["id"]))
     emit("MARKETING_VERSION", "1.0")
@@ -482,6 +508,16 @@ def self_test() -> None:
     for needle in ("manual", BUNDLE_ID, PROFILE_NAME, "app-store-connect"):
         if needle not in text:
             sys.exit(f"Export plist is missing {needle}.")
+    sample = base64.b64encode(b"not-a-real-key-just-wrapping-check").decode("ascii")
+    spaced = " ".join(sample[i:i + 8] for i in range(0, len(sample), 8))
+    wrapped = normalize_p8(f"-----BEGIN PRIVATE KEY----- {spaced} -----END PRIVATE KEY-----")
+    wrapped_lines = wrapped.splitlines()
+    if wrapped_lines[0] != "-----BEGIN PRIVATE KEY-----" or not wrapped_lines[-1].startswith("-----END "):
+        sys.exit("PEM re-wrap lost the header.")
+    if any(" " in line for line in wrapped_lines[1:-1]) or any(len(line) > 64 for line in wrapped_lines[1:-1]):
+        sys.exit("PEM re-wrap left spaces or a long line.")
+    if "".join(wrapped_lines[1:-1]) != sample:
+        sys.exit("PEM re-wrap changed the key body.")
     print(f"self-test ok. Bundle {BUNDLE_ID}. Certificate {FIXED_CERT_ID}. No upload.")
 
 

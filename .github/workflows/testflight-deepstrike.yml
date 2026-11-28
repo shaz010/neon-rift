@@ -249,15 +249,9 @@ jobs:
           test -n "${ipa}"
           test -f "${ipa}"
           echo "Uploading DEEP STRIKE build ${BUILD_NUMBER}"
-          set +e
-          xcrun iTMSTransporter -m upload -assetFile "${ipa}" -apiKey "${ASC_KEY_ID}" -apiIssuer "${ASC_ISSUER_ID}"
-          status=$?
-          if [ "${status}" -ne 0 ]; then
-            echo "iTMSTransporter exited ${status}. Trying altool."
-            xcrun altool --upload-app -f "${ipa}" -t ios --apiKey "${ASC_KEY_ID}" --apiIssuer "${ASC_ISSUER_ID}"
-            status=$?
-          fi
-          exit "${status}"
+          # Xcode 26 does not ship iTMSTransporter. altool reads the re-wrapped
+          # AuthKey file from ~/private_keys.
+          xcrun altool --upload-app -f "${ipa}" -t ios --apiKey "${ASC_KEY_ID}" --apiIssuer "${ASC_ISSUER_ID}"
 
       - name: Wait until App Store Connect marks the build VALID
         run: |
