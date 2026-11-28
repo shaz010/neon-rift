@@ -17,6 +17,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 
 BUNDLE_ID = "com.shaz010.deepstrike"
 APP_NAME = "DEEP STRIKE"
@@ -232,6 +233,8 @@ def lookup() -> None:
     if not bundle or not app:
         stop(instructions())
     number = next_build_number(token, app["id"])
+    if number != 1:
+        sys.exit(f"Refusing to upload build {number}. The first TestFlight build must be 1.")
     emit("BUILD_NUMBER", str(number))
     emit("ASC_APP_ID", str(app["id"]))
     emit("MARKETING_VERSION", "1.0")
@@ -290,10 +293,17 @@ def confirm_cert(token: str) -> None:
     except ASCError as exc:
         sys.exit(f"Certificate {FIXED_CERT_ID} is not available ({exc}).")
     attrs = row.get("attributes") or {}
-    print(
-        f"Using existing certificate {FIXED_CERT_ID} "
-        f"type={attrs.get('certificateType')} expires={attrs.get('expirationDate')}."
-    )
+    expires = str(attrs.get("expirationDate") or "")
+    kind = str(attrs.get("certificateType") or "")
+    print(f"Using existing certificate {FIXED_CERT_ID} type={kind} expires={expires}.")
+    if not expires:
+        sys.exit(f"Certificate {FIXED_CERT_ID} has no expiration date. Not signing.")
+    stamp = expires.replace("Z", "+00:00")
+    when = datetime.fromisoformat(stamp)
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    if when <= datetime.now(timezone.utc):
+        sys.exit(f"Certificate {FIXED_CERT_ID} expired at {expires}. Not signing.")
 
 
 def fixed_profile() -> None:
@@ -352,6 +362,45 @@ def fixed_profile() -> None:
     emit("SIGNING_PROFILE_NAME", name)
     emit("SIGNING_IDENTITY", "Apple Distribution")
     emit("EXPORT_OPTIONS_PLIST", plist_path)
+
+
+def cert() -> None:
+    """Read TB4K2QATUT and stop if it has expired. Does not create anything."""
+    token = make_token()
+    confirm_cert(token)
+
+
+def build_row(token: str, app_id: str, version: str) -> dict | None:
+    data = api(
+        "GET",
+        f"/v1/builds?filter[app]={app_id}&filter[version]={version}&limit=5",
+        token=token,
+    )
+    rows = data.get("data") or []
+    return rows[0] if rows else None
+
+
+def wait_valid() -> None:
+    """Poll this app's build until Apple marks it VALID. No other apps are read."""
+    app_id = require_env("ASC_APP_ID").strip()
+    version = require_env("BUILD_NUMBER").strip()
+    token = make_token()
+    state = "MISSING"
+    for attempt in range(1, 41):
+        token = make_token()
+        row = build_row(token, app_id, version)
+        if row is None:
+            state = "MISSING"
+        else:
+            state = str((row.get("attributes") or {}).get("processingState") or "UNKNOWN")
+        print(f"Build {version} processingState={state} attempt={attempt}")
+        if state == "VALID":
+            print(f"BUILD {version} processingState=VALID")
+            return
+        if state in ("FAILED", "INVALID"):
+            sys.exit(f"Build {version} processingState={state}")
+        time.sleep(30)
+    sys.exit(f"Build {version} processingState={state} after waiting")
 
 
 def note() -> None:
@@ -444,12 +493,16 @@ def main(argv: list[str]) -> None:
         install_key()
     elif command == "lookup":
         lookup()
+    elif command == "cert":
+        cert()
     elif command == "fixed-profile":
         fixed_profile()
+    elif command == "wait-valid":
+        wait_valid()
     elif command == "note":
         note()
     else:
-        sys.exit("Use self-test, install-key, lookup, fixed-profile, or note.")
+        sys.exit("Use self-test, install-key, lookup, cert, fixed-profile, wait-valid, or note.")
 
 
 if __name__ == "__main__":

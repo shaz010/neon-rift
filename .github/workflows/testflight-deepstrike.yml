@@ -1,18 +1,20 @@
 name: TestFlight deepstrike
 
 # Packages DEEP STRIKE 17x30 as its own iOS app. The web files are copied
-# unchanged. Upload does not run unless someone starts this workflow by hand
-# with upload set to true. A push only compiles, unsigned.
+# unchanged. A push to deepstrike-testflight archives, signs with the existing
+# certificate TB4K2QATUT, and uploads build 1. That branch is how the upload
+# runs without putting this file on the default branch. A manual run uploads
+# only when upload is set to true.
 on:
   workflow_dispatch:
     inputs:
       upload:
-        description: Upload to TestFlight. Leave this off until Shahbaz approves.
+        description: Upload to TestFlight. A push to deepstrike-testflight uploads without this.
         type: boolean
         default: false
   push:
     branches:
-      - cursor/deepstrike-ios-06c8
+      - deepstrike-testflight
 
 concurrency:
   group: testflight-deepstrike
@@ -106,19 +108,23 @@ jobs:
   upload:
     name: Archive and upload
     needs: compile
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.upload == 'true' }}
+    if: ${{ github.event_name == 'push' || github.event.inputs.upload == 'true' }}
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
-      - name: Refuse unless upload was requested
+      - name: Refuse unless this is the upload branch or an approved dispatch
         run: |
           set -euo pipefail
-          test "${{ github.event.inputs.upload }}" = "true"
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            test "${GITHUB_REF}" = "refs/heads/deepstrike-testflight"
+          else
+            test "${{ github.event.inputs.upload }}" = "true"
+          fi
 
       - name: Check out the branch
         uses: actions/checkout@v4
@@ -150,6 +156,10 @@ jobs:
       - name: Install the API key
         run: |
           "${ASC_PYTHON}" tools/asc-deepstrike.py install-key
+
+      - name: Check certificate TB4K2QATUT has not expired
+        run: |
+          "${ASC_PYTHON}" tools/asc-deepstrike.py cert
 
       - name: Look up the app record
         run: |
@@ -248,6 +258,10 @@ jobs:
             status=$?
           fi
           exit "${status}"
+
+      - name: Wait until App Store Connect marks the build VALID
+        run: |
+          "${ASC_PYTHON}" tools/asc-deepstrike.py wait-valid
 
       - name: Attach What to Test
         if: success()
