@@ -5,6 +5,20 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x34 — land, then sea, and you see what shoots
+
+Odd missions are the valley bunker again: low over the terrain, the target on the land. Even missions put that bunker on a sea rock. The ocean blast still stays on the sea when the target is the rock. The smoke over a valley strike is the same smoke.
+
+The sea is no longer one set of lines. A long swell sits under a nearer skin of chop, whitecaps, cloud shadow, and haze at the horizon. Rocks and two ships give the speed something to pass. Spray lifts when you are low and fast. The camera is the same chase camera.
+
+A fighter over open water is no longer held up on the ridge height you cannot see. The SIX mark is on screen for 2.6 s before the guns can hit. A SAM calls LOCK ON and waits 2.8 s before it launches. The enemy jet is drawn through the haze, and the fog thins while it is near.
+
+The repeating noise under the engine was a 2-second loop. It is now an 8-second loop of the same noise. The F-105 whine plays a longer slice, about 14 to 17 seconds, and steps through the recording so the phrase is not the same every few seconds. No other sound was moved.
+
+Portrait and landscape both stay available. The refuel is the same.
+
+Stamp `s17 · 17x34`.
+
 ## s17 · 17x33 — a real fight, the target back, both ways up
 
 The bandit commits. It climbs, dives, takes a head-on pass, then tries to sit on the six. It no longer flicks left, right, and centre, and it is no longer pulled back into place. The guns window is the same 1.6 s. A kill uses the existing blast, drawn larger. The camera is the same chase camera.
