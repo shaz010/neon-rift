@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x33';
+const BUILD_V='17x34';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x33';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x33';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x33';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x33';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x33';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x33';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x33';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x33';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x34';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x34';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x34';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x34';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x34';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x34';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x34';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x34';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -162,7 +162,7 @@ const MOB=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|Android/.test(UA)
 window.__dev={MOB,IPAD,PHONE};
 if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 const SITES=[[-3700,-340,'SA-X 1'],[-7300,370,'SA-X 2'],[-10900,330,'SA-X 3']].map(([z,o,n])=>{const p=new THREE.Vector3(vx(z)+o,0,z);p.y=H(p.x,p.z);return{p,n}});
-function los(a,b){for(let i=1;i<14;i++){const k=i/14,x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k,z=a.z+(b.z-a.z)*k;if(y<H(x,z)+4)return false}return true}
+function los(a,b){for(let i=1;i<14;i++){const k=i/14,x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k,z=a.z+(b.z-a.z)*k; const g=Math.abs(x)>4600?0:H(x,z); if(y<g+4)return false}return true}
 const RADP=new THREE.Vector3(vx(-5200)-700,0,-5200); RADP.y=H(RADP.x,RADP.z);
 const EXZ=-15200, EXIT=new THREE.Vector3(vx(EXZ),0,EXZ); EXIT.y=H(EXIT.x,EXIT.z)+80;
 // Carrier is in open sea, east of the valley mesh. The valley sortie is unchanged.
@@ -473,7 +473,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x33').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x34').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -493,24 +493,69 @@ CVN._cam=new THREE.Vector3(); CVN._look=new THREE.Vector3(); CVN._cam2=new THREE
 CVN._hub=new THREE.Vector3(CVN_X+8,CVN.deckY,CVN_Z-180); CVN._shW=new THREE.Vector3();
 const deckFill=new THREE.PointLight(0xffe0b8,0,80,2); deckFill.position.set(CVN_X-40,52,CVN_Z-214); scene.add(deckFill); CVN.fill=deckFill;
 CVN.nJets=0; CVN.nCrew=0; CVN.nTugs=0; CVN.wake={children:[]};
-const seaGeo=new THREE.PlaneGeometry(320000,320000,12,12); seaGeo.rotateX(-Math.PI/2);
-const seaMat=new THREE.ShaderMaterial({
-  uniforms:{uTime:{value:0},uSun:{value:new THREE.Vector3(.45,.22,-.35)}},
+const seaUni={uTime:{value:0},uSun:{value:new THREE.Vector3(.45,.22,-.35)}};
+const seaFarGeo=new THREE.PlaneGeometry(320000,320000,28,28); seaFarGeo.rotateX(-Math.PI/2);
+const seaFarMat=new THREE.ShaderMaterial({
+  uniforms:seaUni,
   vertexShader:`uniform float uTime; varying vec3 vW; varying vec3 vN;
     void main(){vec4 w=modelMatrix*vec4(position,1.0);
-      float wx=w.x*0.018+uTime*0.65, wz=w.z*0.015-uTime*0.42;
-      w.y+=sin(wx)*0.42+sin(wz)*0.32;
-      vN=normalize(vec3(-cos(wx)*0.018*0.42,1.0,-cos(wz)*0.015*0.32));
+      float a=w.x*0.00055+uTime*0.07, b=w.z*0.00042-uTime*0.05;
+      float h=sin(a)*2.4+sin(b)*1.6+sin(a*1.7+b)*0.8;
+      w.y+=h;
+      vN=normalize(vec3(-cos(a)*0.00055*2.4,1.0,-cos(b)*0.00042*1.6));
       vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform vec3 uSun; varying vec3 vW; varying vec3 vN;
+  fragmentShader:`uniform float uTime; uniform vec3 uSun; varying vec3 vW; varying vec3 vN;
     void main(){vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vW); vec3 s=normalize(uSun);
-      float fres=pow(1.0-max(dot(n,v),0.0),3.2);
-      float spec=pow(max(dot(reflect(-s,n),v),0.0),90.0);
-      vec3 deep=vec3(0.03,0.07,0.12); vec3 body=vec3(0.07,0.18,0.24); vec3 gold=vec3(1.0,0.68,0.38);
-      vec3 col=mix(deep,body,0.35+fres*0.55); col+=gold*(spec*0.9+fres*0.16);
-      gl_FragColor=vec4(col,1.0);}`
+      float fres=pow(1.0-max(dot(n,v),0.0),2.4);
+      float dist=length(cameraPosition-vW);
+      vec3 deep=vec3(0.05,0.14,0.20); vec3 body=vec3(0.12,0.32,0.38);
+      vec3 col=mix(body,deep,smoothstep(4000.0,28000.0,dist));
+      col=mix(col,vec3(0.55,0.62,0.66),fres*0.18);
+      float shade=0.82+0.18*sin(vW.x*0.00031+uTime*0.02)*sin(vW.z*0.00027-uTime*0.015);
+      col*=shade;
+      gl_FragColor=vec4(col,1.0);} `
 });
-const sea=new THREE.Mesh(seaGeo,seaMat); sea.position.set(CVN_X,0,CVN_Z-2400); sea.visible=false; sea.frustumCulled=false; scene.add(sea); CVN.sea=sea;
+const sea=new THREE.Mesh(seaFarGeo,seaFarMat); sea.position.set(CVN_X,0,CVN_Z-2400); sea.visible=false; sea.frustumCulled=false; scene.add(sea); CVN.sea=sea;
+const seaNearGeo=new THREE.PlaneGeometry(7200,7200,MOB?64:88,MOB?64:88); seaNearGeo.rotateX(-Math.PI/2);
+const seaNearMat=new THREE.ShaderMaterial({
+  uniforms:seaUni,
+  vertexShader:`uniform float uTime; varying vec3 vW; varying vec3 vN; varying float vFoam;
+    void main(){vec4 w=modelMatrix*vec4(position,1.0);
+      float s1=w.x*0.018+w.z*0.004+uTime*0.85;
+      float s2=w.z*0.022-w.x*0.006-uTime*0.62;
+      float s3=w.x*0.041+w.z*0.037+uTime*1.35;
+      float swell=sin(w.x*0.0042+uTime*0.22)*1.6+sin(w.z*0.0036-uTime*0.18)*1.15;
+      float chop=sin(s1)*0.7+sin(s2)*0.45+sin(s3)*0.22;
+      w.y+=swell+chop;
+      vN=normalize(vec3(-cos(s1)*0.018*0.42-cos(w.x*0.0042)*0.0042*1.15,1.0,-cos(s2)*0.022*0.28));
+      vFoam=smoothstep(0.55,1.15,chop+sin(s1+s3)*0.2);
+      vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform float uTime; uniform vec3 uSun; varying vec3 vW; varying vec3 vN; varying float vFoam;
+    void main(){vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vW); vec3 s=normalize(uSun);
+      float fres=pow(1.0-max(dot(n,v),0.0),3.0);
+      float spec=pow(max(dot(reflect(-s,n),v),0.0),48.0);
+      float dist=length(cameraPosition-vW);
+      vec3 deep=vec3(0.05,0.16,0.22); vec3 body=vec3(0.12,0.36,0.42); vec3 foam=vec3(0.86,0.90,0.88);
+      vec3 col=mix(deep,body,0.55+fres*0.35);
+      float cap=vFoam*smoothstep(2800.0,120.0,dist);
+      col=mix(col,foam,cap*0.72);
+      float shade=0.86+0.14*sin(vW.x*0.0008+uTime*0.05)*sin(vW.z*0.0007-uTime*0.04);
+      col*=shade; col+=vec3(1.0,0.86,0.62)*spec*0.35;
+      float haze=smoothstep(900.0,3400.0,dist);
+      col=mix(col,vec3(0.62,0.68,0.70),haze*0.45);
+      gl_FragColor=vec4(col,1.0);} `
+});
+const seaNear=new THREE.Mesh(seaNearGeo,seaNearMat); seaNear.visible=false; seaNear.frustumCulled=false; seaNear.position.y=0.15; scene.add(seaNear); CVN.seaNear=seaNear;
+const seaDress=new THREE.Group(); scene.add(seaDress); CVN.dress=seaDress;
+{const rockM=new THREE.MeshStandardMaterial({color:0x6a645c,roughness:.92,metalness:.02});
+ const rockG=new THREE.IcosahedronGeometry(1,1);
+ const rocks=[[-11800,-4200,22,7],[ -11240,-3880,11,4],[ -12320,-3600,9,3.2],[ -10680,-2600,16,5],[ 15200,4200,18,6],[ 17600,-1800,10,3.5],[ -14800,6400,14,4.5],[ 9800,-13800,15,5]];
+ rocks.forEach(([x,z,sc,h])=>{const m=new THREE.Mesh(rockG,rockM); m.scale.set(sc,h,sc*0.85); m.position.set(x,h*0.35,z); m.rotation.y=x*0.01; seaDress.add(m)});
+ const hullM=new THREE.MeshStandardMaterial({color:0x3c4248,roughness:.7,metalness:.25});
+ const deckM=new THREE.MeshStandardMaterial({color:0x8a8174,roughness:.8,metalness:.05});
+ function ship(x,z,len,head){const g=new THREE.Group(); const hull=new THREE.Mesh(new THREE.BoxGeometry(len*0.16,3.2,len),hullM); hull.position.y=1.4; const deck=new THREE.Mesh(new THREE.BoxGeometry(len*0.12,0.6,len*0.72),deckM); deck.position.y=3.1; const cab=new THREE.Mesh(new THREE.BoxGeometry(len*0.1,3.4,len*0.16),hullM); cab.position.set(0,4.6,-len*0.22); g.add(hull,deck,cab); g.position.set(x,0,z); g.rotation.y=head; g.userData.ship={x,z,head,len}; seaDress.add(g); return g}
+ CVN.ships=[ship(10200,-9000,78,0.4), ship(-15600,2400,54,-0.8)];
+}
 const WIRE_X=CVN_X-8, WIRES=[CVN_Z-276,CVN_Z-244,CVN_Z-212,CVN_Z-180], AIM_Z=CVN_Z-228, GS=Math.tan(3.5*Math.PI/180);
 const MOUTH_Z=AIM_Z-5600;
 function openSea(x,z){if(!(S&&(S.home||takingOff())))return false;
@@ -545,7 +590,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x33').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x34').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -733,7 +778,7 @@ function pumpNoise(slot, dest, brown){if(!slot||!AC)return; const now=AC.current
  slot.live=slot.live.filter(n=>n.end>now-0.05)}
 function stopLive(list){if(!list)return; for(const n of list){try{n.s.stop()}catch(e){}} list.length=0}
 function pumpWhine(jet){if(!jet||!jet.buf||!AC)return; const now=AC.currentTime; if(now<jet.next-0.03)return; const buf=jet.buf, trim=Math.min(jet.off||0, Math.max(0, buf.duration-1)), usable=Math.max(0.8, buf.duration-trim-0.04);
- if(jet.slices.length>=2)return; const fade=1.5, want=7+Math.random()*3, play=Math.min(want, usable), off=trim+Math.random()*Math.max(0.04, usable-play), rate=jet.rate||0.8;
+ if(jet.slices.length>=2)return; const step=jet.step||0; jet.step=step+1; const fade=2.4, want=Math.min(usable,14+(step%4)), play=Math.max(0.8,Math.min(want, usable)), slot=(step%4)/4, off=trim+slot*Math.max(0.04, usable-play), rate=(jet.rate||0.8)*(1+((step%4)-1.5)*0.012);
  const s=AC.createBufferSource(); s.buffer=buf; s.loop=false; s.playbackRate.value=rate; const eg=AC.createGain(); const heard=play/rate, f=Math.min(fade, heard*0.35);
  eg.gain.setValueAtTime(0.0008,now); eg.gain.linearRampToValueAtTime(1,now+f); eg.gain.linearRampToValueAtTime(1,now+Math.max(f+0.05, heard-f)); eg.gain.linearRampToValueAtTime(0.0008,now+heard); s.connect(eg).connect(jet.g); try{s.start(now, off, play)}catch(e){return} try{s.stop(now+heard+0.02)}catch(e){}
  const node={s,eg}; jet.slices.push(node); s.onended=()=>{const i=jet.slices.indexOf(node); if(i>=0)jet.slices.splice(i,1); try{eg.disconnect();s.disconnect()}catch(e){}}; jet.next=now+heard-f}
@@ -824,7 +869,7 @@ function initAudio(){if(AC){kickAudio();return}const ACC=window.AudioContext||wi
  // engine sub layer: 38 Hz + harmonics (phone speakers) under the jet loop
  AC.sub=AC.createGain();AC.sub.gain.value=0;{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;AC.sub.connect(lp).connect(AC.engB);
   for(const [f,v] of[[38,1],[76,.35],[114,.12]]){const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();g.gain.value=v;o.connect(g).connect(AC.sub);o.start();(AC.subO=AC.subO||[]).push(o)}
-  const nb=mkSeamless(noiseBuf(2),.5);const n=AC.createBufferSource();n.buffer=nb;n.loop=true;n.playbackRate.value=.97;const nf=AC.createBiquadFilter();nf.type='lowpass';nf.frequency.value=90;const ng=AC.createGain();ng.gain.value=1.4;n.connect(nf).connect(ng).connect(AC.sub);n.start(0,Math.random()*4)}
+  const nb=mkSeamless(noiseBuf(8),.5);const n=AC.createBufferSource();n.buffer=nb;n.loop=true;n.playbackRate.value=.97;const nf=AC.createBiquadFilter();nf.type='lowpass';nf.frequency.value=90;const ng=AC.createGain();ng.gain.value=1.4;n.connect(nf).connect(ng).connect(AC.sub);n.start(0,Math.random()*4)}
  AC.dk=AC.createGain();AC.dk.connect(out);AC.mus=AC.createGain();AC.mus.gain.value=1;AC.mus.connect(AC.musB).connect(AC.dk);AC.amb=AC.createGain();AC.amb.gain.value=0;AC.amb.connect(AC.bedB);
  AC.introG=AC.createGain();AC.introG.gain.value=1;AC.introG.connect(AC.mus);
  AC.deckJetG=AC.createGain();AC.deckJetG.gain.value=0; AC.jetIdlePan=mkPan(true,70); AC.deckJetG.connect(AC.jetIdlePan); AC.jetIdlePan.connect(AC.mus);
@@ -1485,7 +1530,7 @@ function updSites(dt){let anyTrk=false,anySrch=false;if(S.cine||S.safe||S.calm||
   if(canShot&&s.trk>1.5&&!s.warned){s.warned=1;s.warnT=0;msg(st.n+' LOCK ON');lockTone()}
   if(s.warned&&s.st==='track')s.warnT+=dt;
   if(s.trk<.3){s.warned=0;s.warnT=0}
-  if(s.warned&&s.warnT>=1.25&&s.trk>1.15&&canShot&&S.t>(s.next||0)&&!reattackTurn()){s.shots++;s.warned=0;s.warnT=0;S.threats=(S.threats||0)+1;if(S._firstThreat==null)S._firstThreat=S.t;launchSAM(i)}});
+  if(s.warned&&s.warnT>=2.8&&s.trk>1.15&&canShot&&S.t>(s.next||0)&&!reattackTurn()){s.shots++;s.warned=0;s.warnT=0;S.threats=(S.threats||0)+1;if(S._firstThreat==null)S._firstThreat=S.t;launchSAM(i)}});
  return {anyTrk,anySrch}}
 const GUN_RANGE=2600, MSL_HIT=36, SITE_HIT=50, BOMB_R=78;
 function nose(){fwd.set(-Math.sin(S.yaw)*Math.cos(S.pitch),Math.sin(S.pitch),-Math.cos(S.yaw)*Math.cos(S.pitch));return fwd}
@@ -1516,14 +1561,14 @@ let endTimer=0;
 let banditMesh=null, wingMesh=null;
 const _bd=new THREE.Vector3(), _bf=new THREE.Vector3(), _lead=new THREE.Vector3();
 function radio(line){msg(line); sfxLog('radio',{line}); if(AC){const t=AC.currentTime,n=AC.createBufferSource(); n.buffer=noiseBuf(.1); const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=500; f.Q.value=.7; const g=AC.createGain(); g.gain.setValueAtTime(.0008,t); g.gain.exponentialRampToValueAtTime(.03,t+.012); g.gain.exponentialRampToValueAtTime(.0008,t+.08); n.connect(f).connect(g).connect(AC.tone||AC.out); try{n.start(t); n.stop(t+.09)}catch(e){}} try{ if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(line); u.rate=1.02; u.pitch=.8; u.volume=.85; speechSynthesis.cancel(); speechSynthesis.speak(u)} }catch(e){}}
-function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.Group(); g.name='bandit'; g.visible=false; g.scale.setScalar(2.4); const holdMat=new THREE.MeshStandardMaterial({color:0xb7c0c8,metalness:.35,roughness:.5}); const hold=new THREE.Group(); hold.name='hold'; const hb=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.3,16),holdMat); const hw=new THREE.Mesh(new THREE.BoxGeometry(14,.25,3.2),holdMat); hw.position.set(0,.2,-1); hold.add(hb,hw); g.add(hold);
+function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.Group(); g.name='bandit'; g.visible=false; g.scale.setScalar(2.4); const holdMat=new THREE.MeshStandardMaterial({color:0xb7c0c8,metalness:.35,roughness:.5,fog:false}); const hold=new THREE.Group(); hold.name='hold'; const hb=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.3,16),holdMat); const hw=new THREE.Mesh(new THREE.BoxGeometry(14,.25,3.2),holdMat); hw.position.set(0,.2,-1); hold.add(hb,hw); g.add(hold);
  const ace=new THREE.Group(); ace.name='ace'; ace.visible=false; const camo=new THREE.MeshStandardMaterial({color:0x2a3128,roughness:.68,metalness:.22});
  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.05,14),camo); const wing=new THREE.Mesh(new THREE.BoxGeometry(12,.16,3.2),camo); wing.position.set(0,.15,-.4);
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x33').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x34').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
    const hot=new THREE.PointLight(0xff6a22,6,36,2); hot.position.set(0,1.9,-10.4); m.add(hot);
@@ -1585,7 +1630,7 @@ function dressCampaign(s){s.fuelK=1; s.aaaK=1; s.samK=1; const m=s.campN|0; if(s
  s.timeName=times[s.time]||s.timeName; s.skyName=skies[s.sky]||s.skyName}
 function paintStory(s){const n=s&&s.campN||1; const nn=String(n).padStart(2,'0'); const el=$('story'); if(el)el.textContent=campStory(n);
  const op=$('opLine'); if(op)op.textContent='IRON VEIL // MISSION '+nn;
- const th=$('threatLine'); if(th)th.textContent=n>=7?'3x SA-CLASS SAM, HEAVY AAA, RAVEN ON THE ROAD HOME':n>=4?'3x SA-CLASS SAM, HEAVIER AAA, RAVEN IN THE AREA':'3x SA-CLASS SAM TEL (VALLEY), AAA AT TARGET, EW RADAR RIDGE 2140';
+ const th=$('threatLine'); if(th)th.textContent=(s&&s.sea)?'SEA ROCK — BUNKER, 3x SA-CLASS, AAA ON THE ISLAND':n>=7?'3x SA-CLASS SAM, HEAVY AAA, RAVEN ON THE ROAD HOME':n>=4?'3x SA-CLASS SAM, HEAVIER AAA, RAVEN IN THE AREA':'3x SA-CLASS SAM TEL (VALLEY), AAA AT TARGET, EW RADAR RIDGE 2140';
  const chatLines=n<=2?CHAT0:['OVERLORD: VIPER ONE, MISSION '+nn+'.','VIPER 1: COPIES. THE CUE AND THE LOCK ARE UP.','OVERLORD: '+campStory(n)];
  try{CHAT.length=0; chatLines.forEach(t=>CHAT.push(t)); if(typeof chat==='function' && $('brief') && !$('brief').classList.contains('hide'))chat()}catch(e){}}
 function advanceCamp(){if(practice||(SORTIE&&SORTIE.fromUrl))return; const c=campRec(); const n=Math.min(12,(c.n||1)+1); const seed=1000+((Math.random()*9000)|0); saveCamp({n, seed}); SORTIE._next=1}
@@ -1664,20 +1709,20 @@ function updBandit(rdt){if(!S||S.dead||takingOff()||S.calm||S.gridSafe)return; i
  else if(st==='slash'){aim=S.pos.clone().addScaledVector(fwd,460); aim.y=Math.max(H(aim.x,aim.z)+80,S.pos.y+20); spd=Math.max(228,(S.spd||200)+16)}
  else if(st==='lock'||st==='missile'){aim=S.pos.clone().addScaledVector(fwd,-160); aim.y=S.pos.y+8; spd=Math.max(226,(S.spd||200)+10); turn=1.15}
  else {aim=behind0?S.pos.clone().addScaledVector(fwd,-90):S.pos.clone(); aim.y=S.pos.y+10; spd=Math.max(246,(S.spd||200)+(dist0>900?46:24)); if(dist0>900)turn=1.35}
- if(b.ace){spd=Math.max(210,(S.spd||200)+12); if((b.onTail||0)>0.55&&b.state!=='extend'&&b.state!=='climb'){b.state='extend'; b.timer=2.3; b.onTail=0; msg('RAVEN — BREAKING'); S.msgT=1.6} const gy=H(aim.x,aim.z); aim.y=Math.max(gy+55, Math.min(aim.y, gy+140)); const mid=vx(aim.z); aim.x+=(mid-aim.x)*0.4}
+ if(b.ace&&!(SORTIE&&SORTIE.sea)){spd=Math.max(210,(S.spd||200)+12); if((b.onTail||0)>0.55&&b.state!=='extend'&&b.state!=='climb'){b.state='extend'; b.timer=2.3; b.onTail=0; msg('RAVEN — BREAKING'); S.msgT=1.6} const gy=H(aim.x,aim.z); aim.y=Math.max(gy+55, Math.min(aim.y, gy+140)); const mid=vx(aim.z); aim.x+=(mid-aim.x)*0.4}
  const to=_bd.copy(aim).sub(b.p), distAim=to.length()||1; const want=Math.atan2(-to.x,-to.z); let dyaw=Math.atan2(Math.sin(want-b.yaw),Math.cos(want-b.yaw));
  b.yaw+=clamp(dyaw,-turn*rdt,turn*rdt); const wantP=clamp(to.y/distAim,-.4,.48); const pRate=(st==='climb'||st==='dive')?0.62:0.38; b.pitch+=clamp(wantP-(b.pitch||0),-pRate*rdt,pRate*rdt); b.roll=clamp(-dyaw*2.4,-1.05,1.05); b.spd=spd;
  _bf.set(-Math.sin(b.yaw)*Math.cos(b.pitch),Math.sin(b.pitch),-Math.cos(b.yaw)*Math.cos(b.pitch));
- b.p.addScaledVector(_bf,spd*rdt); const floor=H(b.p.x,b.p.z)+48; if(b.p.y<floor)b.p.y=floor; if(b.p.y>S.pos.y+420)b.p.y=S.pos.y+420;
+ b.p.addScaledVector(_bf,spd*rdt); const floor=(Math.abs(b.p.x)>4600?0:H(b.p.x,b.p.z))+48; if(b.p.y<floor)b.p.y=floor; if(b.p.y>S.pos.y+420)b.p.y=S.pos.y+420;
  b.timer-=rdt; const rel=_bd.copy(b.p).sub(S.pos); const ahead=fwd.x*rel.x+fwd.z*rel.z; const dist=rel.length()||1; const behind=ahead<-30;
  if(dist<320&&!b._flew){b._flew=1; playBank('flyby',b.p)} else if(dist>700)b._flew=0;
  if(b.state==='headon'&&dist<180&&!b._passPaid){b._passPaid=1; payClose('pass',450,'CLOSE PASS')}
  if(behind&&dist<700&&(b.settle||0)>0.12&&(b.state==='merge'||b.state==='slash'||b.state==='six')){ b._tr=(b._tr||0)-rdt; if(b._tr<=0){b._tr=.08; const dir=_lead.copy(S.pos).sub(b.p); const dl=dir.length()||1; const p0=b.p.clone().addScaledVector(dir,26/dl); spr(p0,b.ace?0xffb0a0:0xffe2a8,1.7,.14,dir.multiplyScalar(640/dl),{add:true,tex:glowTex,fog:false,must:1})}}
  b.breakSide=(side.x*rel.x+side.z*rel.z)>0?'LEFT':'RIGHT';
- if(behind&&dist<620&&(b.state==='merge'||b.state==='slash'||b.state==='six')&&!(S.refuelSafe>0)&&!(b.ace&&b.state==='extend')){b.settle=(b.settle||0)+rdt; warnSix(b.ace?'RAVEN':'BANDIT'); const need=b.ace?Math.max(1.6,2.15-Math.min(4,b.sharp||0)*0.1):1.6; if(b.ace&&(b.settle||0)>need*0.85&&(S.brk>0||(S.flareT||0)>0)&&!b._dodged){b._dodged=1; payClose('raven',650,'RAVEN — DODGED')} if(b.settle>need&&!b.gunned&&S.brk<=0&&!(S.flareT>0)&&!S.safe){b.gunned=1; b.settle=0; S.hp--; nightKick(.1); S.shake=Math.max(S.shake,.4); if(b.ace&&S.hp<=0)S.aceHitYou=1; if(S.hp>0){fire(S.pos,.28); msg(b.ace?'HIT — RAVEN':'HIT — BANDIT'); b.state='extend'; b.timer=2.6} else {fire(S.pos,.8); die(b.ace?'RAVEN':'BANDIT','SIX O\'CLOCK'); return}}} else {b.settle=Math.max(0,(b.settle||0)-rdt); if(!behind||dist>780)b._dodged=0}
+ if(behind&&dist<620&&(b.state==='merge'||b.state==='slash'||b.state==='six')&&!(S.refuelSafe>0)&&!(b.ace&&b.state==='extend')){if(b.marked==null)b.marked=S.t; b.settle=(b.settle||0)+rdt; warnSix(b.ace?'RAVEN':'BANDIT'); const need=b.ace?Math.max(1.6,2.15-Math.min(4,b.sharp||0)*0.1):1.6; const shown=(S.t-(b.marked||S.t))>=2.6; if(b.ace&&(b.settle||0)>need*0.85&&(S.brk>0||(S.flareT||0)>0)&&!b._dodged){b._dodged=1; payClose('raven',650,'RAVEN — DODGED')} if(shown&&b.settle>need&&!b.gunned&&S.brk<=0&&!(S.flareT>0)&&!S.safe){b.gunned=1; b.settle=0; S.hp--; nightKick(.1); S.shake=Math.max(S.shake,.4); if(b.ace&&S.hp<=0)S.aceHitYou=1; if(S.hp>0){fire(S.pos,.28); msg(b.ace?'HIT — RAVEN':'HIT — BANDIT'); b.state='extend'; b.timer=2.6} else {fire(S.pos,.8); die(b.ace?'RAVEN':'BANDIT','SIX O\'CLOCK'); return}}} else {b.settle=Math.max(0,(b.settle||0)-rdt); if(!behind||dist>780){b._dodged=0; b.marked=null}}
  if(b.state==='merge'){ if(!behind&&closing&&dist<980&&dist>160){b.state='headon'; b.timer=1.8; if(!b.passSign)b.passSign=Math.random()<.5?1:-1; if(!(b.holdMsg>0))msg(b.ace?'RAVEN — NOSE':'BANDIT — NOSE')} else if(behind&&dist<860&&dist>140){b.state='six'; b.timer=3.6} else if(b.timer<=0){b.state=b._up?'dive':'climb'; b._up=!b._up; b.timer=b.state==='climb'?2.8:2.3} }
  else if(b.state==='headon'){ if(behind||b.timer<=0){b.state=behind?'six':'extend'; b.timer=behind?3.4:2.4; b.passes=(b.passes||0)+1} }
- else if(b.state==='six'){ if(!b.ace&&(b.passes||0)>=1&&behind&&dist<900&&dist>280&&b.timer<2.1&&!(S.wing&&(S.wing.settle||0)>0.3)&&!b.gunned){b.state='lock'; b.timer=1.7; warnSix('BANDIT MISSILE')} else if(!behind||dist>1000){b.state='merge'; b.timer=4.2} else if(b.timer<=0){b.state='extend'; b.timer=2.4; b.passes=(b.passes||0)+1} }
+ else if(b.state==='six'){ if(!b.ace&&(b.passes||0)>=1&&behind&&dist<900&&dist>280&&b.timer<2.1&&!(S.wing&&(S.wing.settle||0)>0.3)&&!b.gunned){b.state='lock'; b.timer=2.8; warnSix('BANDIT MISSILE')} else if(!behind||dist>1000){b.state='merge'; b.timer=4.2} else if(b.timer<=0){b.state='extend'; b.timer=2.4; b.passes=(b.passes||0)+1} }
  else if(b.state==='extend'||b.state==='climb'||b.state==='dive'||b.state==='slash'||b.state==='break'){ if(b.timer<=0||b.state==='break'){b.state='merge'; b.timer=4.5} }
  else if(b.state==='lock'){ if(!b._called)b._called=1; if(b.timer<=0){ b.msl={p:b.p.clone(), v:_bf.clone().multiplyScalar(380), life:7.5, spoiled:0}; b.state='missile'; b.timer=5; msg('MISSILE'); S.threats=(S.threats||0)+1 } }
  else if(b.state==='missile'){ if(b.timer<=0&&!b.msl){b.state='slash'; b.timer=3.2} }
@@ -1837,7 +1882,7 @@ function bigBoom(){S.boomT=0;S.shake=.9;bunker.visible=false; if(typeof tgtRadar
  for(let i=0;i<48;i++){const a=i/48*6.28+rnd(.1),sp=(120+Math.random()*90)*K*.8;spr(tmp.copy(BUNK).add(new THREE.Vector3(Math.cos(a)*40,4,Math.sin(a)*40)),0x8a7a66,30*K,6+Math.random()*3,new THREE.Vector3(Math.cos(a)*sp,6+Math.random()*10,Math.sin(a)*sp),{grow:30*K,drag:.9,o:.75,fadeIn:.2,must:1})}
  for(let i=0;i<80;i++){const m=new THREE.Mesh(debG,debM);const sz=.8+Math.random()*3.4;m.scale.set(sz,sz*.7,sz);m.position.copy(BUNK).y+=5;m.castShadow=true;scene.add(m);debris.push({m,v:new THREE.Vector3(rnd(180),90+Math.random()*260,rnd(180)),r:new THREE.Vector3(Math.random()*5,Math.random()*5,0)})}
  for(let i=0;i<60;i++)spr(BUNK,0xffc080,4,2.5+Math.random()*2,new THREE.Vector3(rnd(200),90+Math.random()*240,rnd(200)),{add:true,tex:glowTex,g:40,fog:false,must:1});
- S.sec=[.5,1.1,1.7,2.4];S.phase='egress';S.egressLaunch=true;S.det=60;S.gridArm=1; S.seaBlast=!!S._water; if(!S.home){S.home=1; S.gas=1; S.homeAt=S.t}}
+ S.sec=[.5,1.1,1.7,2.4];S.phase='egress';S.egressLaunch=true;S.det=60;S.gridArm=1; S.seaBlast=!!(SORTIE&&SORTIE.sea); if(!S.home){S.home=1; S.gas=1; S.homeAt=S.t}}
 // ---------- loop ----------
 let last=performance.now(),running=false,fpsA=[],slowT=0,lastR=0,looping=false,shadowN=0;
 window.__fps=()=>{const a=fpsA.slice(-120);return a.length?1000/(a.reduce((x,y)=>x+y)/a.length):0};
@@ -2188,7 +2233,7 @@ function nearBoat(){return !!(S&&S.home&&boatDist()<8000)}
 function updHome(rdt){if(!S||!S.home||S.dead||S.trapped)return;
  const wet=openSea(S.pos.x,S.pos.z);
  const nearBoat=boatDist()<7000&&S.pos.x>1200;
- if(S.seaBlast&&valleyHit(S.pos.x,S.pos.z)!=null)S.seaBlast=0;
+ if(S.seaBlast&&S.pos.z>-16200&&S.pos.z<14500&&Math.abs(S.pos.x-vx(S.pos.z))<3000)S.seaBlast=0;
  const seaOn=!!S.seaBlast||wet||nearBoat||valleyHit(S.pos.x,S.pos.z)==null;
  const hideValley=!!S.seaBlast;
  if(carrier)carrier.visible=!(hideValley&&S.boomT>=0&&S.boomT<8);
@@ -2241,9 +2286,10 @@ function update(rdt){
  if(S.descendCue&&(S.pos.y<980||S.pos.z<180))S.descendCue=0;
  S.gunCD=Math.max(0,S.gunCD-rdt);S.gunSnd=Math.max(0,S.gunSnd-rdt);if(gunDown&&!S.cine)fireCannon();
  if(window.__holdAgl!=null&&!S.dead){S.thr=1; S.pitch=0; S.roll=0; S.pos.y=groundY(S.pos.x,S.pos.z)+window.__holdAgl}
- {const ga=valleyHit(S.pos.x,S.pos.z), gb=valleyHit(S.pos.x+fwd.x*14,S.pos.z+fwd.z*14); const gy=ga==null?0:ga, ny=gb==null?0:gb; const floor=Math.max(gy,ny); S.ground=floor; S.hAnalytic=H(S.pos.x,S.pos.z); S._water=ga==null&&gb==null; if(S._water&&CVN.sea&&!S.home)CVN.sea.visible=true;
+ {const foot=!S.home&&!S.seaBlast&&S.pos.z>-16200&&S.pos.z<14500&&Math.abs(S.pos.x-vx(S.pos.z))<3000; if(foot&&window.__tmesh)window.__tmesh.visible=true; const ga=valleyHit(S.pos.x,S.pos.z), gb=valleyHit(S.pos.x+fwd.x*14,S.pos.z+fwd.z*14); const gy=ga==null?0:ga, ny=gb==null?0:gb; const floor=Math.max(gy,ny); S.ground=floor; S.hAnalytic=H(S.pos.x,S.pos.z); S._water=ga==null&&gb==null; if(!S.home&&!S.seaBlast){ if(S._water){ if(CVN.sea)CVN.sea.visible=true } else if(CVN.sea)CVN.sea.visible=false }
   if(S.cine)S.pos.y=Math.max(S.pos.y,floor+70);
   const agl=S.pos.y-floor; S.agl=agl; S.spd=spd;
+  if(S._water&&agl<55&&spd>150&&!S.cine){ S._spray=(S._spray||0)-rdt; if(S._spray<=0){S._spray=.22; spr(tmp.copy(S.pos).addScaledVector(fwd,-16).setY(1.4),0xd7e6ee,2.4,.55,new THREE.Vector3(rnd(4),3,rnd(4)),{fog:false,grow:8,o:.4,must:1})} }
   if((S.refuelSafe||0)>0)S.refuelSafe=Math.max(0,S.refuelSafe-rdt);
   if(agl<40&&(S.refuelSafe||0)>0)S.pos.y=Math.max(S.pos.y,floor+80);
   if(tankerMesh&&tankerMesh.visible&&!S.dead){const yawT=tankerMesh.rotation.y, dx=S.pos.x-tankerMesh.position.x, dz=S.pos.z-tankerMesh.position.z, along=dx*Math.sin(yawT)+dz*Math.cos(yawT), side=dx*Math.cos(yawT)-dz*Math.sin(yawT); const body=Math.abs(along)<62&&Math.abs(side)<14&&Math.abs(S.pos.y-tankerMesh.position.y)<10; if(body){ if((S.refuelSafe||0)>0||(S.tanker&&(S.tanker.lock==='hold'||S.tanker.lock==='done'||S.tanker.lock==='arm'))){S.pos.x+=Math.sin(yawT)*12; S.pos.z+=Math.cos(yawT)*12; S.pos.y-=3} else die('COLLIDED WITH TANKER','FUSELAGE') }}
@@ -2337,7 +2383,8 @@ const hud=$('hud'),hx=hud.getContext('2d');let W=0,Hh=0,dpr=1;
 function resize(){const vv=window.visualViewport; const scale=vv&&vv.scale?vv.scale:1; const w=(scale>1.02?innerWidth:(vv&&vv.width))||hud.clientWidth||innerWidth; const h=(scale>1.02?innerHeight:(vv&&vv.height))||hud.clientHeight||innerHeight; W=Math.max(2,w); Hh=Math.max(2,h); dpr=Math.min(devicePixelRatio||1, PHONE?1:1.5); R.setSize(W,Hh,false); composer.setPixelRatio(PR*renderScale); composer.setSize(W,Hh); bloom.resolution.set(W/(MOB?4:2),Hh/(MOB?4:2)); hud.width=Math.round(W*dpr); hud.height=Math.round(Hh*dpr); cam.aspect=W/Hh; cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 function render(){jet.position.copy(S.pos);sun.target.position.copy(S.pos);sun.position.copy(S.pos).addScaledVector(SUN,900);jet.rotation.set(S.pitch,S.yaw,S.roll);const tt=performance.now()/1000;jet.userData.core.material.color.setRGB(.12+S.thr*.25,.05+S.thr*.06,.02);jet.userData.sh.material.uniforms.t.value=tt;jet.userData.sh.material.uniforms.a.value=takingOff()?Math.min(1,.25+S.thr*1.1):.4+S.thr;
- if(CVN.sea&&CVN.sea.visible){CVN.sea.position.x=cam.position.x; CVN.sea.position.z=cam.position.z; CVN.sea.material.uniforms.uTime.value=tt; CVN.sea.material.uniforms.uSun.value.copy(SUN)}
+ if(CVN.sea&&CVN.sea.visible){CVN.sea.position.x=cam.position.x; CVN.sea.position.z=cam.position.z; seaUni.uTime.value=tt; seaUni.uSun.value.copy(SUN); if(CVN.seaNear){CVN.seaNear.visible=true; CVN.seaNear.position.x=cam.position.x; CVN.seaNear.position.z=cam.position.z} if(CVN.ships){CVN.ships.forEach((g,i)=>{const u=g.userData.ship; const t=tt*(i?6:8); g.position.set(u.x+Math.sin(u.head)*t, 0, u.z+Math.cos(u.head)*t)})} } else if(CVN.seaNear)CVN.seaNear.visible=false;
+ if(scene.fog&&S){let den=SCEN.fogDen||0; const threat=(S.bandit&&!S.bandit.dead&&S.pos.distanceTo(S.bandit.p)<6500)||(S.missile&&!S.missile.lost); if(threat)den=Math.min(den,0.00003); scene.fog.density=den}
  if(tgtGlow){const live=targetMeshUp()&&!takingOff(); tgtGlow.visible=tgtBeam.visible=live; if(live){const p=.6+.4*Math.sin(tt*2.4); tgtGlow.scale.setScalar((NIGHT_ON?40:28)+(NIGHT_ON?18:14)*p); tgtGlow.material.opacity=(NIGHT_ON?.45:.28)+(NIGHT_ON?.4:.35)*p; tgtBeam.material.opacity=.12+.2*p; tgtBeam.scale.y=.85+.15*p}}
  if(window.__stars&&window.__stars.visible) window.__stars.position.copy(cam.position); if(window.__starsBright&&window.__starsBright.visible) window.__starsBright.position.copy(cam.position);
  // Bomb-cam only after a short settle so first-frame compile can't hang on an empty view; jet stays visible in scene
@@ -2362,7 +2409,7 @@ function render(){jet.position.copy(S.pos);sun.target.position.copy(S.pos);sun.p
  else if(!aimTankerCam()){cam.position.set(S.pos.x+Math.sin(S.yaw)*24,S.pos.y+6.5,S.pos.z+Math.cos(S.yaw)*24);cam.rotation.set(-.07,S.yaw,0)}
  if(S.shake>0){let a=S.cine?2.2:.25; if(S.tanker&&(S.tanker.lock==='hold'||S.tanker.lock==='arm'||(S.tanker.dist!=null&&S.tanker.dist<80)))a*=.12; cam.position.y+=Math.sin(tt*43)*S.shake*a;cam.position.x+=Math.sin(tt*31+1)*S.shake*a*.6}
  grade.u.uT.value=performance.now()/1000;
- const showPhoto=!takingOff()&&!NIGHT_ON&&window.__sortiePhoto!==0&&!(S&&S.seaBlast);
+ const showPhoto=!takingOff()&&!NIGHT_ON&&window.__sortiePhoto!==0&&!(S&&S.seaBlast)&&!(S&&S._water);
  if(photoSky){photoSky.visible=showPhoto; if(showPhoto)photoSky.position.copy(cam.position)}
  sky.visible=!showPhoto; if(!showPhoto)sky.position.copy(cam.position);
  if(showPhoto&&!(SCEN.fogDen>0.00001)){if(!scene.fog)scene.fog=new THREE.FogExp2(HAZE_HEX,HAZE_DEN); scene.fog.color.set(HAZE_HEX); scene.fog.density=HAZE_DEN}
@@ -2558,7 +2605,7 @@ const CHAT0=CHAT.slice();
 let chatT=null;function chat(){const el=$('chat');el.innerHTML='';let li=0,ci=0,cur=null;clearInterval(chatT);chatT=setInterval(()=>{if(li>=CHAT.length){clearInterval(chatT);return}if(!cur){cur=document.createElement('div');el.appendChild(cur)}cur.textContent=CHAT[li].slice(0,++ci)+'▍';if(ci>=CHAT[li].length){cur.textContent=CHAT[li];cur=null;ci=0;li++}if(el.children.length>4)el.removeChild(el.firstChild)},28)}
 function clock(){const d=new Date();$('clk').textContent=String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+'Z'}
 function sortieRng(seed){let a=seed>>>0; return function(){a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296}}
-const SORTIE={seed:1000,kind:'bunker',time:'day',sky:'clear',timeName:'DAY',skyName:'CLEAR',targetName:'BUNKER',bear:.2,wing:.5};
+const SORTIE={seed:1000,kind:'bunker',sea:0,time:'day',sky:'clear',timeName:'DAY',skyName:'CLEAR',targetName:'BUNKER',bear:.2,wing:.5};
 function sortieFrom(seed){seed=seed>>>0; if(seed<1000||seed>9999)seed=1000+(seed%9000); const rng=sortieRng(seed);
  const kind=['bunker','radar','depot'][seed%3];
  const time=['day','dusk','night'][Math.floor(seed/3)%3];
@@ -2603,12 +2650,15 @@ function applyLook(s){const rain=$('rain'); if(rain)rain.classList.toggle('on',s
   Object.assign(SCEN,SCEN_DEFAULT,{turbidity:dusk?4.2:2.6,rayleigh:dusk?1.15:.95,mie:dusk?.004:.0025,sunEl:dusk?7:42,sunAz:dusk?1.1:2.2,sunInt:dusk?2.8:4.5,hemi:dusk?1.05:1.15,exposure:dusk?1.0:.9,env:.85,warmth:dusk?.42:0,fogDen:s.sky==='haze'?.0001:s.sky==='cloud'?.0002:0,clouds:s.sky==='cloud'?.45:0});
   applyScen(); if(scene.fog&&s.sky==='cloud')scene.fog.color.set(0x8e98a2); if(scene.fog&&s.sky==='haze')scene.fog.color.set(0xb7c0c6)}
 }
-function applyPracticeLayout(){BUNK.copy(LAY.bunk); SITES.forEach((s,i)=>s.p.copy(LAY.sites[i])); SAMP.copy(LAY.samp); SORTIE.kind='bunker'; SORTIE.fuelK=1; SORTIE.aaaK=1; SORTIE.samK=1; SORTIE.campN=0; syncTargetVisual(); applyLook({time:'day',sky:'clear'})}
+function seaMission(s){return !!(s&&!s.fromUrl&&((s.campN|0)%2===0)&&(s.campN|0)>0)}
+function seaSpot(rng){return {x:-10400-rng()*2200, y:8, z:-4600+rng()*1800, side:1}}
+function layoutSeaSites(rng,bx,bz){for(let i=0;i<3;i++){const a=rng()*6.283,d=1400+rng()*1600,x=bx+Math.cos(a)*d,z=bz+Math.sin(a)*d; SITES[i].p.set(x,6,z); const g=SITE_G[i]; if(g)g.position.set(x,6,z)} SAMP.copy(SITES[2].p)}
+function applyPracticeLayout(){BUNK.copy(LAY.bunk); SITES.forEach((s,i)=>s.p.copy(LAY.sites[i])); SAMP.copy(LAY.samp); SORTIE.kind='bunker'; SORTIE.sea=0; SORTIE.fuelK=1; SORTIE.aaaK=1; SORTIE.samK=1; SORTIE.campN=0; syncTargetVisual(); applyLook({time:'day',sky:'clear'})}
 function pageSeed(){try{const q=new URLSearchParams(location.search).get('seed'); if(q)return (+q)>>>0}catch(e){} if(window.__seed!=null)return window.__seed>>>0; return null}
-function applySortie(seed){const s=sortieFrom(seed==null?SORTIE.seed:seed); const url=pageSeed(); s.fromUrl=url!=null&&!window.__forceCamp; s.campN=s.fromUrl?1:(campRec().n||1); dressCampaign(s); Object.assign(SORTIE,s);
- const spot=pickSpot(s.rng,s.kind); BUNK.set(spot.x,spot.y,spot.z); bunker.rotation.y=spot.side>0?Math.PI/2:-Math.PI/2;
- layoutSites(s.rng,spot.z); syncTargetVisual(); applyLook(s);
- const line=$('sortieLine'); if(line)line.textContent='SORTIE '+s.seed+' · '+s.timeName+' · '+s.skyName+' · TARGET: '+s.targetName; paintRank(); paintStory(s);
+function applySortie(seed){const s=sortieFrom(seed==null?SORTIE.seed:seed); const url=pageSeed(); s.fromUrl=url!=null&&!window.__forceCamp; s.campN=s.fromUrl?1:(campRec().n||1); dressCampaign(s); s.sea=seaMission(s)?1:0; if(s.sea){s.kind='bunker'; s.targetName='BUNKER'; s.targetLong='HARDENED C2 ON THE SEA ROCK'} Object.assign(SORTIE,s);
+ let spot; if(s.sea){spot=seaSpot(s.rng); BUNK.set(spot.x,spot.y,spot.z); bunker.rotation.y=0; layoutSeaSites(s.rng,spot.x,spot.z)} else {spot=pickSpot(s.rng,s.kind); BUNK.set(spot.x,spot.y,spot.z); bunker.rotation.y=spot.side>0?Math.PI/2:-Math.PI/2; layoutSites(s.rng,spot.z)}
+ syncTargetVisual(); applyLook(s);
+ const line=$('sortieLine'); if(line)line.textContent='SORTIE '+s.seed+' · '+(s.sea?'SEA':'LAND')+' · '+s.timeName+' · '+s.skyName+' · TARGET: '+s.targetName; paintRank(); paintStory(s);
  const tgt=$('tgtLine'); if(tgt)tgt.textContent=s.targetLong;
  return SORTIE}
 function rollSortie(){const url=pageSeed(); if(url!=null)return applySortie(url); let c=campRec(); if(!c.seed){c.seed=1000+((Math.random()*9000)|0); c.n=c.n||1; saveCamp(c)} return applySortie(c.seed)}
