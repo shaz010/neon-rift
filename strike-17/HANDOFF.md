@@ -5,6 +5,20 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x35 — the gauge up top, and every mission still fights
+
+The refuel clank is the same rumble. It no longer ticks on a fixed beat. The hits fall on an 8-bar pattern, then the pattern starts again. Nothing else in the sound set moved. The join itself is the same.
+
+The fuel gauge sits top middle, in portrait and in landscape, with the same amber-to-green face. The words for the target step aside while the gauge is up, so they do not cover the pounds.
+
+Missions 2 and 3 were quiet because a living bandit blocked every SAM launch, and a re-attack flag that only watched the north-south line kept the fight from starting on a sea target. SAMs launch again with the bandit in the air. A sea mission puts one battery on the way in. If Raven is saved for the road home, a bandit still comes during the strike. The SIX wait is still 2.6 s and the SAM LOCK ON wait is still 2.8 s.
+
+A bandit, a wingman, or a bandit missile cannot take a hit unless it is on screen or on an edge arrow, and the warning has been up for 2.6 s. The next attack has to earn that wait again. Any bandit outside the view gets an arrow on the edge.
+
+The re-attack distance was falling and then rising on a straight valley heading because it treated “south of the target” as a miss, and the sea rock is not down the valley. The number is the straight-line range. It arms the re-attack only once that range is growing and the nose is off the target.
+
+Stamp `s17 · 17x35`.
+
 ## s17 · 17x34 — land, then sea, and you see what shoots
 
 Odd missions are the valley bunker again: low over the terrain, the target on the land. Even missions put that bunker on a sea rock. The ocean blast still stays on the sea when the target is the rock. The smoke over a valley strike is the same smoke.
