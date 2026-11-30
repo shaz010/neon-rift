@@ -5,6 +5,16 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x38 — the six is in the open, and the tanker slurps
+
+17x37 stays, including the lock range.
+
+On the way home the bandit mark was a small arrow on the screen edge. The big yellow turn chevron sits on that same edge, so the arrow was hidden while the guns still treated it as shown. A wingman was the one that got there: mission 1 and mission 3, behind the nose, after the warning clock had already run. The road home now paints SIX in the open glass, under the way-home card and clear of the chevron. The clock runs only while that line, or the jet itself, is on the glass. A bandit that is already close when the warning starts is pushed out, so there is room to break before the guns.
+
+While fuel is flowing, a short cartoon gulp sits on top of the existing clank. The gulps are uneven across about six seconds. At FULL there is one burp, next to the existing clunk. Both are synthesized in the game. No sound file was added or replaced.
+
+Stamp `s17 · 17x38`. Cache `strike-17-17x38`.
+
 ## s17 · 17x37 — the distance falls, and a missile has to show itself
 
 17x36 stays. The square icon, the lock, the trap, the haptics, and the menu glow are the same.
