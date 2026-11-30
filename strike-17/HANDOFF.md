@@ -5,6 +5,16 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x37 — the distance falls, and a missile has to show itself
+
+17x36 stays. The square icon, the lock, the trap, the haptics, and the menu glow are the same.
+
+Mission 2 puts the bunker on a sea rock about 11 km off the valley track. The jet was still launched down the valley. A steady heading therefore closed to about 10 km and then opened again, because that track never meets the rock. When the target is off the valley, the launch heading now points at it. Flying straight, the distance falls through 10 km.
+
+A SAM could hit from behind after 1.5 s without being on the glass. Flak and AAA do not take hit points. The missile now has to be on screen or on an arrow for 2.6 s, and until then it is pushed off the jet. A bandit that is already too close when the SIX starts is pushed out so there is room to break. From mission 2 on, a new fighter appears ahead or to the side.
+
+Stamp `s17 · 17x37`. Cache `strike-17-17x37`.
+
 ## s17 · 17x36 — the wire tells you, and the menu answers the tap
 
 17x35 is unchanged underneath this. The wires, the landing guide, and the decision (trap, bolter, or crash) are the same windows.
