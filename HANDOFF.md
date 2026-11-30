@@ -5,6 +5,20 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x36 — the wire tells you, and the menu answers the tap
+
+17x35 is unchanged underneath this. The wires, the landing guide, and the decision (trap, bolter, or crash) are the same windows.
+
+A good trap stretches the cable the hook caught, nudges the camera forward for a third of a second, then the chase camera is steady again. A new layer plays a cable snag and a short run-out from the Sonniss clips already in the game. The old trap thud is still there. A glass banner reads TRAPPED - SAFE and the wire number. A bolter reads BOLTER. A crash on the way aboard reads CRASH.
+
+Haptics default to on. The web uses vibrate where the browser has it. The iOS wrapper can take the same events through a message named haptic. A Haptics row in the existing sound menu turns them off. Gun ticks, a release, a hit, a close call, a lock, SAM LOCK ON, a kill, refuel contact, FULL, the wire, and a crash each fire once.
+
+A menu option glows as soon as it is tapped, and LOADING stays up until the next screen or the mission appears. A second tap while that load is running does nothing.
+
+After the strike, the blast camera was still letting a bandit's guns clock run while the jet, the edge arrow, and the controls were off the screen. The clock now waits until the bandit or the arrow is actually on the glass, and it starts again when the chase view comes back. A new fighter after the strike appears ahead or to the side. One already on the tail is pushed out so there is room to break, and it still needs 2.6 s of that warning before it can hit.
+
+Stamp `s17 · 17x36`. Cache `strike-17-17x36`.
+
 ## s17 · 17x35 — the gauge up top, and every mission still fights
 
 The refuel clank is the same rumble. It no longer ticks on a fixed beat. The hits fall on an 8-bar pattern, then the pattern starts again. Nothing else in the sound set moved. The join itself is the same.
