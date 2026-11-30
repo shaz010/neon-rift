@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x38';
+const BUILD_V='17x39';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x38';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x38';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x38';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x38';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x38';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x38';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x38';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x38';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x39';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x39';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x39';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x39';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x39';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x39';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x39';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x39';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x38').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x39').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x38').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x39').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1578,7 +1578,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x38').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x39').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -2045,8 +2045,8 @@ function breakTanker(why){if(!S||S.fuelFail||S.fuelDone)return; S.fuelFail=1; if
 function lockClick(){if(!AC)return; sfxLog('lockclick'); blip(280,.08,.06); thud(AC.tone||AC.out,.22,90,24,.16)}
 function lockClunk(){if(!AC)return; sfxLog('lockclunk'); thud(AC.out,.6,68,26,.32); thud(AC.out,.35,40,16,.48)}
 function fuelRumble(){if(!AC||!S)return; const bar=1.2, cycle=bar*8, marks=[0,1.1,2.7,3.5,5.4,6.2,7.6,8.7]; const u=S.t%cycle; const prev=S._fuelPhase; S._fuelPhase=u; let hit=false; if(prev==null)hit=u<0.05; else for(const m of marks){ if(prev<u){ if(prev<m&&u>=m)hit=true } else if(m>prev||m<=u)hit=true } if(!hit)return; const t=AC.currentTime, dur=.72; const n=AC.createBufferSource(); n.buffer=noiseBuf(1); const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(80,t); f.frequency.linearRampToValueAtTime(55,t+dur); const g=AC.createGain(); g.gain.setValueAtTime(.0008,t); g.gain.linearRampToValueAtTime(.028,t+.14); g.gain.linearRampToValueAtTime(.016,t+dur-.2); g.gain.linearRampToValueAtTime(.0008,t+dur); n.connect(f).connect(g).connect(AC.out); n.start(t,0); n.stop(t+dur+.02)}
-function fuelSlurp(){if(!AC||!S)return; const tk=S.tanker; if(!tk||!(tk.flow>0)||tk.lock!=='hold'){S._slurpPhase=null; return} const cycle=6.5, marks=[0.2,0.85,1.7,2.35,3.6,4.15,5.25,5.95]; const u=S.t%cycle, prev=S._slurpPhase; S._slurpPhase=u; let hit=false; if(prev==null)hit=u<0.04; else for(const m of marks){ if(prev<u){ if(prev<m&&u>=m)hit=true } else if(m>prev||m<=u)hit=true } if(!hit)return; const t=AC.currentTime, pitch=78+((S.t*17)%1)*90; const o=AC.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(pitch*1.7,t); o.frequency.exponentialRampToValueAtTime(Math.max(36,pitch*0.42),t+0.2); const g=AC.createGain(); g.gain.setValueAtTime(.0008,t); g.gain.linearRampToValueAtTime(.055,t+.018); g.gain.exponentialRampToValueAtTime(.0008,t+.22); o.connect(g).connect(AC.tone||AC.out); o.start(t); o.stop(t+.24); const n=AC.createBufferSource(); n.buffer=noiseBuf(.25); const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(pitch*2.4,t); f.frequency.exponentialRampToValueAtTime(Math.max(80,pitch),t+.12); f.Q.value=1.6; const ng=AC.createGain(); ng.gain.setValueAtTime(.0008,t); ng.gain.linearRampToValueAtTime(.028,t+.012); ng.gain.exponentialRampToValueAtTime(.0008,t+.11); n.connect(f).connect(ng).connect(AC.out); n.start(t); n.stop(t+.14); sfxLog('slurp',{pitch:Math.round(pitch)})}
-function fuelBurp(){if(!AC||!S||S._burped)return; S._burped=1; const t=AC.currentTime; const o=AC.createOscillator(); o.type='triangle'; o.frequency.setValueAtTime(168,t); o.frequency.exponentialRampToValueAtTime(48,t+.48); const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(880,t); f.frequency.exponentialRampToValueAtTime(160,t+.42); const g=AC.createGain(); g.gain.setValueAtTime(.0008,t); g.gain.linearRampToValueAtTime(.09,t+.035); g.gain.exponentialRampToValueAtTime(.0008,t+.55); o.connect(f).connect(g).connect(AC.out); o.start(t); o.stop(t+.58); const n=AC.createBufferSource(); n.buffer=noiseBuf(.45); const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(420,t); bp.frequency.exponentialRampToValueAtTime(110,t+.4); bp.Q.value=1.1; const ng=AC.createGain(); ng.gain.setValueAtTime(.0008,t); ng.gain.linearRampToValueAtTime(.04,t+.03); ng.gain.exponentialRampToValueAtTime(.0008,t+.4); n.connect(bp).connect(ng).connect(AC.out); n.start(t); n.stop(t+.46); sfxLog('burp',{})}
+function fuelSlurp(){if(!AC||!S||!AC.out)return; const tk=S.tanker; if(!tk||!(tk.flow>0)||tk.lock!=='hold'){S._slurpPhase=null; return} const cycle=6.5, marks=[0.2,0.85,1.7,2.35,3.6,4.15,5.25,5.95]; const u=S.t%cycle, prev=S._slurpPhase; S._slurpPhase=u; let hit=false; if(prev==null)hit=u<0.04; else for(const m of marks){ if(prev<u){ if(prev<m&&u>=m)hit=true } else if(m>prev||m<=u)hit=true } if(!hit)return; const t=AC.currentTime, pitch=78+((S.t*17)%1)*90; const o=AC.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(pitch*1.7,t); o.frequency.exponentialRampToValueAtTime(Math.max(36,pitch*0.42),t+0.2); const g=AC.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.26,t+.02); g.gain.linearRampToValueAtTime(.0008,t+.22); o.connect(g).connect(AC.out); o.start(t); o.stop(t+.24); const n=AC.createBufferSource(); n.buffer=noiseBuf(.25); const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(pitch*2.4,t); f.frequency.exponentialRampToValueAtTime(Math.max(80,pitch),t+.12); f.Q.value=1.6; const ng=AC.createGain(); ng.gain.setValueAtTime(0,t); ng.gain.linearRampToValueAtTime(.12,t+.015); ng.gain.linearRampToValueAtTime(.0008,t+.12); n.connect(f).connect(ng).connect(AC.out); n.start(t); n.stop(t+.14); sfxLog('slurp',{pitch:Math.round(pitch),peak:.26,bus:'out'})}
+function fuelBurp(){if(!AC||!S||!AC.out||S._burped)return; S._burped=1; setTimeout(()=>{ if(!AC||!S||!AC.out)return; const t=AC.currentTime; const o=AC.createOscillator(); o.type='triangle'; o.frequency.setValueAtTime(168,t); o.frequency.exponentialRampToValueAtTime(48,t+.48); const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(880,t); f.frequency.exponentialRampToValueAtTime(160,t+.42); const g=AC.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.30,t+.04); g.gain.linearRampToValueAtTime(.0008,t+.55); o.connect(f).connect(g).connect(AC.out); o.start(t); o.stop(t+.58); const n=AC.createBufferSource(); n.buffer=noiseBuf(.45); const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(420,t); bp.frequency.exponentialRampToValueAtTime(110,t+.4); bp.Q.value=1.1; const ng=AC.createGain(); ng.gain.setValueAtTime(0,t); ng.gain.linearRampToValueAtTime(.16,t+.03); ng.gain.linearRampToValueAtTime(.0008,t+.42); n.connect(bp).connect(ng).connect(AC.out); n.start(t); n.stop(t+.46); sfxLog('burp',{delay:.4,peak:.30,bus:'out'}) },400)}
 function fuelClunk(){if(!AC||!S)return; if(S.t-(S._clunk||-9)<.85)return; S._clunk=S.t; thud(AC.out,.32,44,26,.34)}
 function fuelLatch(){if(!AC||!S)return; if(S.t-(S._latch||-9)<1.2)return; S._latch=S.t; haptic('fuel'); const play=k=>{SB.get(k).then(buf=>{if(!buf||!AC)return; const hiss=k.indexOf('hiss')>=0; src(buf,hiss?.2:.46,AC.out,{pri:1,fadeIn:.01,tag:'latch'})})}; play('sn_impact_metal_thud'); play('nb_fl_hiss')}
 function setDirLights(mode){const g=tankerMesh&&tankerMesh.userData.dir; if(!g)return; const col={c:0x2a1408,u:0x2a1408,d:0x2a1408,f:0x2a1408,a:0x2a1408};
@@ -2169,7 +2169,7 @@ function updTanker(dt,rdt){if(!S||takingOff()){hideTankerRig();return} if(S.phas
   hideFuelFx(); setDirLights(capture?mode:'');
   const near=capture&&dist<130;
   tk.why=near?'HOLD STEADY':'CLOSER';
-  if(near){ tk.miss=0; tk.lockT=(tk.lockT||0)+(rdt||dt); const was=tk.lock; tk.lock='arm'; if(!tk._warm){tk._warm=1; SB.get('sn_impact_metal_thud').catch(()=>{}); SB.get('nb_fl_hiss').catch(()=>{})} if(tk.lockT>=.75){tk.lock='hold'; tk.contact=1; tk.outT=0; tk.wave=1; tk.why=''; fuelClunk(); if(was!=='hold')fuelLatch(); S.shake=Math.max(S.shake,.04); msg('CONTACT'); S.msgT=1.6} }
+  if(near){ tk.miss=0; tk.lockT=(tk.lockT||0)+(rdt||dt); const was=tk.lock; tk.lock='arm'; if(!tk._warm){tk._warm=1; SB.get('sn_impact_metal_thud').catch(()=>{}); SB.get('nb_fl_hiss').catch(()=>{})} if(tk.lockT>=.75){tk.lock='hold'; tk.contact=1; tk.outT=0; tk.wave=1; tk.why=''; fuelClunk(); if(was!=='hold'){S._burped=0; S._slurpPhase=null; fuelLatch();} S.shake=Math.max(S.shake,.04); msg('CONTACT'); S.msgT=1.6} }
   else { tk.miss=(tk.miss||0)+(rdt||dt); if(tk.miss>1) tk.lockT=Math.max(0,(tk.lockT||0)-(rdt||dt)*.35); if((tk.lockT||0)<=0) tk.lock=''; }
  }
  refreshCalm(0);

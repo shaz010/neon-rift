@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x39 — the slurp is loud enough to hear
+
+17x38 stays, except the funny refuel layer. The gulp was on the muffled tone bus at a small gain, and the burp fired in the same instant as the clunk. Both now play on the main output. The gulp peaks at 0.26. The burp peaks at 0.30 and starts 0.4 s after the clunk. A new contact clears the burp flag so the next tank can burp too. The clank, the latch, and the hiss are the same.
+
+Stamp `s17 · 17x39`. Cache `strike-17-17x39`.
+
 ## s17 · 17x38 — the six is in the open, and the tanker slurps
 
 17x37 stays, including the lock range.
