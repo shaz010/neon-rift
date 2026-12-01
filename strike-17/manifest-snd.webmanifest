@@ -1,14 +1,14 @@
 {
-  "name": "DEEP STRIKE SND 17x39",
-  "short_name": "SND 17x39",
-  "start_url": "./sounds.html?v=17x39",
+  "name": "DEEP STRIKE SND 17x40",
+  "short_name": "SND 17x40",
+  "start_url": "./sounds.html?v=17x40",
   "scope": "./",
   "display": "standalone",
   "background_color": "#14305c",
   "theme_color": "#14305c",
   "icons": [
-    {"src": "icons/icon-snd-17x39-192.png?v=17x39", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-snd-17x39-512.png?v=17x39", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-snd-17x39-180.png?v=17x39", "sizes": "180x180", "type": "image/png"}
+    {"src": "icons/icon-snd-17x40-192.png?v=17x40", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-snd-17x40-512.png?v=17x40", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-snd-17x40-180.png?v=17x40", "sizes": "180x180", "type": "image/png"}
   ]
 }
