@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x47 — a joke on some missions, and two missiles you can kill
+
+17x46 stays quiet on the way home, and the way-home aim is the same. The funny refuel plays on practice and on missions 1, 6, and 11. Other missions keep the clank and the horn. Two missiles launch on the way home, outside 8 km. Shooting one destroys it. Letting one come close does not take a hit.
+
+Stamp `s17 · 17x47`. Cache `strike-17-17x47`.
+
 ## s17 · 17x46 — the way home is quiet
 
 17x45 stays, including the way-home aim and every sound. After the bunker, the missiles and the fighters stand down for the whole return, not only inside 8 km. The valley fight is the same.
