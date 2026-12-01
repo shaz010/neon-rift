@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x41';
+const BUILD_V='17x42';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x41';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x41';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x41';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x41';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x41';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x41';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x41';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x41';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x42';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x42';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x42';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x42';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x42';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x42';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x42';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x42';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x41').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x42').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x41').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x42').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1578,7 +1578,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x41').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x42').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -2232,13 +2232,13 @@ function fuelLatch(){if(!AC||!S)return; if(S.t-(S._latch||-9)<1.2)return; S._lat
 function playHorn(which, why){
   if(!AC||!AC.out)return;
   const up=which==='up';
-  const f0=up?450:1800, f1=up?1800:380, dur=up?.50:.75, t=AC.currentTime;
+  const f0=up?450:1800, f1=up?1800:380, dur=up?.125:.25, t=AC.currentTime;
   const a=1-Math.exp(-2*Math.PI*2600/AC.sampleRate);
   const lp=AC.createIIRFilter([a],[-(1-a)]);
   const g=AC.createGain();
   g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(.32,t+.012);
-  g.gain.linearRampToValueAtTime(.32,t+dur-.035);
+  g.gain.linearRampToValueAtTime(.16,t+.012);
+  g.gain.linearRampToValueAtTime(.16,t+dur-.015);
   g.gain.linearRampToValueAtTime(0,t+dur);
   lp.connect(g).connect(AC.out);
   const n=64;
@@ -2251,7 +2251,7 @@ function playHorn(which, why){
     o.connect(og).connect(lp);
     o.start(t); o.stop(t+dur+.02);
   }
-  sfxLog(up?'horn-up':'horn-down',{why,f0,f1,dur,peak:.32,bus:'out',gt:+S.t.toFixed(2)});
+  sfxLog(up?'horn-up':'horn-down',{why,f0,f1,dur,peak:.16,bus:'out',gt:+S.t.toFixed(2)});
 }
 function swayHorn(tk){
   if(!AC||!S||!AC.out||!tk)return;

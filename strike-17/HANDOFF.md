@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x42 — a shorter, quieter sway horn
+
+17x41 stays. The horn is the same note, half as loud, and much shorter. Up lasts an eighth of a second. Down lasts a quarter of a second. The clanks and the three funny refuels are the same.
+
+Stamp `s17 · 17x42`. Cache `strike-17-17x42`.
+
 ## s17 · 17x41 — a horn on the basket sway
 
 17x40 stays, including the three funny refuels. Before the hose is on, the basket’s left-right sway now gets one cartoon horn each time it changes direction. Sliding toward the jet is the falling horn. Sliding away is the rising horn. It stops once you are in close, and it does not play during the fill. The clank, the rumble, the latch, and the hiss are the same.
