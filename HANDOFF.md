@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x45 — the old way home is back
+
+17x44 was sending the cue past the ship, so the distance fell and then grew and the carrier never came into view. The way-home aim is the one from 17x43 again. Sounds are unchanged.
+
+Stamp `s17 · 17x45`. Cache `strike-17-17x45`.
+
 ## s17 · 17x44 — the way-home arrow stays ahead
 
 17x43 stays, including the sounds. Close to the carrier, the turn cue was aiming at the runway mouth miles behind the jet, so left and right swapped whenever he was a little off the line. Past the mouth it now looks down the landing line, always ahead of the jet. The valley route before the mouth is the same.
