@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x46 — the way home is quiet
+
+17x45 stays, including the way-home aim and every sound. After the bunker, the missiles and the fighters stand down for the whole return, not only inside 8 km. The valley fight is the same.
+
+Stamp `s17 · 17x46`. Cache `strike-17-17x46`.
+
 ## s17 · 17x45 — the old way home is back
 
 17x44 was sending the cue past the ship, so the distance fell and then grew and the carrier never came into view. The way-home aim is the one from 17x43 again. Sounds are unchanged.
