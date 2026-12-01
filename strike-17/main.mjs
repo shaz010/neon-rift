@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x43';
+const BUILD_V='17x44';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x43';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x43';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x43';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x43';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x43';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x43';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x43';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x43';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x44';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x44';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x44';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x44';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x44';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x44';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x44';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x44';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x43').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x44').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x43').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x44').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1582,7 +1582,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x43').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x44').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -2648,14 +2648,15 @@ function goAim(){const yaw=S.yaw||0; const south=Math.abs(Math.atan2(Math.sin(ya
  if(S.goLeg===1){if(S.pos.z<AIM_Z-1900)S.goLeg=2; else return _rtbP.set(Math.min(S.pos.x,WIRE_X-550),250,S.pos.z-700)}
  if(south<0.4&&Math.abs(S.pos.x-WIRE_X)<90&&S.pos.z<AIM_Z-1500)S.goAround=0;
  return _rtbP.set(WIRE_X,CVN.deckY+28+1800*GS,AIM_Z-1800)}
-function rtbAim(){if(S&&S.goAround)return goAim(); if(!S||S.pos.z<MOUTH_Z-350){const z=Math.min(MOUTH_Z,(S?S.pos.z:0)+1700); const x=vx(z); return _rtbP.set(x,Math.max(H(x,z)+180,240),z)} if(Math.abs(S.pos.x-WIRE_X)>700)return _rtbP.set(WIRE_X,360,MOUTH_Z); const dist=Math.max(0,AIM_Z-S.pos.z); return _rtbP.set(WIRE_X,CVN.deckY+16+dist*GS,Math.min(S.pos.z+1600,AIM_Z))}
+function rtbAim(){if(S&&S.goAround)return goAim(); if(!S||S.pos.z<MOUTH_Z-350){const z=Math.min(MOUTH_Z,(S?S.pos.z:0)+1700); const x=vx(z); return _rtbP.set(x,Math.max(H(x,z)+180,240),z)} const gap=AIM_Z-S.pos.z; const lead=Math.max(800, Math.min(1600, Math.max(0,gap))); const az=S.pos.z+lead; return _rtbP.set(WIRE_X, CVN.deckY+16+Math.max(0,AIM_Z-az)*GS, az)}
 function rtbBearing(){const p=rtbAim(); const dx=p.x-S.pos.x, dz=p.z-S.pos.z; const want=Math.atan2(-dx,-dz); const err=Math.atan2(Math.sin(want-(S.yaw||0)), Math.cos(want-(S.yaw||0))); return {err,p}}
 function drawDiamond(x,y,r,col){hx.beginPath(); hx.moveTo(x,y-r); hx.lineTo(x+r*0.72,y); hx.lineTo(x,y+r); hx.lineTo(x-r*0.72,y); hx.closePath(); hx.fillStyle=col; hx.fill(); hx.strokeStyle='rgba(0,0,0,.75)'; hx.lineWidth=2; hx.stroke()}
 function drawRtb(){if(!S||!S.home||S.trapped||S.dead)return; const {err}=rtbBearing(); const cx=W/2, y=112, half=Math.min(108,W*0.26); const k=clamp(err/(26*D2R),-1,1); hx.save(); hx.shadowBlur=0; hx.fillStyle='rgba(8,12,10,.55)'; hx.fillRect(cx-half-14,y-18,(half+14)*2,36); hx.strokeStyle='rgba(226,236,220,.5)'; hx.strokeRect(cx-half-14+.5,y-18+.5,(half+14)*2-1,35); hx.strokeStyle='rgba(226,236,220,.85)'; hx.beginPath(); hx.moveTo(cx,y-12); hx.lineTo(cx,y+10); hx.stroke(); const x=cx-k*half; const on=Math.abs(err)<0.14; drawDiamond(x,y,8,on?'#d8ffe4':'#ffd27a'); if(k>0.55){hx.fillStyle='#ffd27a'; hx.beginPath(); hx.moveTo(cx-half+4,y); hx.lineTo(cx-half+16,y-7); hx.lineTo(cx-half+16,y+7); hx.closePath(); hx.fill()} else if(k<-0.55){hx.fillStyle='#ffd27a'; hx.beginPath(); hx.moveTo(cx+half-4,y); hx.lineTo(cx+half-16,y-7); hx.lineTo(cx+half-16,y+7); hx.closePath(); hx.fill()} hx.restore(); const s=scr(_shipP); if(s&&s.x>20&&s.x<W-20&&s.y>20&&s.y<Hh-20&&(boatDist()<2800||los(S.pos,_shipP))){hx.save(); hx.shadowBlur=0; drawDiamond(s.x,s.y,9,'#ffd27a'); hx.restore()}}
-window.__cue=()=>{if(!S||!S.home)return {err:0,arrow:'ON',km:0}; const e=rtbBearing().err; return {err:e, arrow:e>0.15?'L':e<-0.15?'R':'ON', km:+(boatDist()/1000).toFixed(1)}};
+window.__cue=()=>{if(!S||!S.home)return {err:0,arrow:'ON',km:0,ax:0,az:0}; const b=rtbBearing(); const e=b.err; return {err:+e.toFixed(3), arrow:e>0.15?'L':e<-0.15?'R':'ON', km:+(boatDist()/1000).toFixed(1), ax:+b.p.x.toFixed(1), az:+b.p.z.toFixed(1)}};
 function syncRtb(){const el=$('rtb'); if(!el)return; const show=!!(S&&S.home&&!S.trapped&&!S.dead&&S.phase!=='done'); window.__rtbShow=show?1:0; el.classList.toggle('on',show); const edge=$('rtbEdge'), gem=$('rtbGem'); if(!show){if(edge)edge.className=''; if(gem)gem.classList.remove('on'); return} const e=rtbBearing().err; const left=e>0.18, right=e<-0.18; el.classList.toggle('right',right); el.classList.toggle('ok',!left&&!right); if(!left&&!right){if(!S._rtbOkAt)S._rtbOkAt=performance.now()} else S._rtbOkAt=0; el.classList.toggle('quiet',!left&&!right&&!!S._rtbOkAt&&performance.now()-S._rtbOkAt>3200); const km=(boatDist()/1000).toFixed(1); const hint=$('rtbHint'), lab=$('rtbKm'); if(lab)lab.textContent=km+' KM'; if(hint)hint.textContent=S.goAround?'GO AROUND':left?'TURN LEFT':right?'TURN RIGHT':'ON COURSE'; if(edge)edge.className=left?'left':right?'right':''; if(gem){const s=scr(_shipP); const vis=!!(s&&s.x>18&&s.x<W-18&&s.y>18&&s.y<Hh-18&&(boatDist()<2800||los(S.pos,_shipP))); gem.classList.toggle('on',vis); if(vis){gem.style.left=s.x+'px'; gem.style.top=s.y+'px'}}}
 const APP_MS=125;
-function landCue(){const dist=Math.max(0,AIM_Z-(S?S.pos.z:0)); const gsY=CVN.deckY+1.2+dist*GS; const gsErr=(S?S.pos.y:0)-gsY; const lineErr=(S?S.pos.x:0)-WIRE_X; const spd=S?(S.spd||0):0; const near=!!(S&&S.home&&!S.trapped&&!S.dead&&!S.cine&&(S.boat||9e9)<5600&&S.pos.z<CVN.sternZ+300&&S.pos.z>AIM_Z-7000); return {on:near&&!S.goAround, go:!!(S&&S.goAround&&!S.trapped&&!S.dead), gs:gsErr>10?'HIGH':gsErr<-10?'LOW':'ON', line:lineErr>16?'RIGHT':lineErr<-16?'LEFT':'ON', slow:spd>145?1:0, alt:Math.round(gsY), kts:Math.round(APP_MS*1.94)}}
+function landLine(err){const prev=S&&S._lineSide||'ON'; let line='ON'; if(prev==='RIGHT')line=err>10?'RIGHT':err<-18?'LEFT':'ON'; else if(prev==='LEFT')line=err<-10?'LEFT':err>18?'RIGHT':'ON'; else line=err>18?'RIGHT':err<-18?'LEFT':'ON'; if(S)S._lineSide=line; return line}
+function landCue(){const dist=Math.max(0,AIM_Z-(S?S.pos.z:0)); const gsY=CVN.deckY+1.2+dist*GS; const gsErr=(S?S.pos.y:0)-gsY; const lineErr=(S?S.pos.x:0)-WIRE_X; const spd=S?(S.spd||0):0; const near=!!(S&&S.home&&!S.trapped&&!S.dead&&!S.cine&&(S.boat||9e9)<5600&&S.pos.z<CVN.sternZ+300&&S.pos.z>AIM_Z-7000); return {on:near&&!S.goAround, go:!!(S&&S.goAround&&!S.trapped&&!S.dead), gs:gsErr>10?'HIGH':gsErr<-10?'LOW':'ON', line:landLine(lineErr), slow:spd>145?1:0, alt:Math.round(gsY), kts:Math.round(APP_MS*1.94)}}
 function syncLand(){const el=$('lnd'); if(!el||!S)return; const c=landCue(); const show=!!(S.home&&!S.trapped&&!S.dead&&(c.on||c.go)); el.classList.toggle('on',show); el.classList.toggle('go',!!c.go); if(!show)return; if(c.on&&!S.landTold){S.landTold=1; S.landSay=(S.t||0)+8} const say=$('lndSay'); if(say)say.style.display=(c.on&&S.landSay&&S.t<S.landSay)?'block':'none'; const gs=$('lndGs'), ln=$('lndLn'), sp=$('lndSp'), num=$('lndNum'); if(gs){gs.textContent=c.gs==='ON'?'ON GLIDE':c.gs; gs.className=c.gs==='ON'?'ok':'bad'} if(ln){ln.textContent=c.line==='ON'?'LINE UP':c.line; ln.className=c.line==='ON'?'ok':'bad'} if(sp){sp.textContent=c.slow?'SLOW DOWN':c.kts+' KT'; sp.className=c.slow?'bad':'ok'} if(num)num.textContent='ALT '+c.alt+' M · '+c.kts+' KT'}
 window.__land=()=>S?landCue():{on:false,go:false,gs:'ON',line:'ON',slow:0,alt:0,kts:0};
 function knotsLabel(){const now=performance.now(); if(now-(_hud.kAt||0)<100)return; _hud.kAt=now; const el=$('thrl'); if(el&&S){const t=String(Math.round((S.spd||0)*1.94)); if(el.textContent!==t)el.textContent=t}}
