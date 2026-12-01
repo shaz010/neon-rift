@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x43 — a recorded refuel joke, with a switch
+
+17x42 stays, including the sway horn and every clank. The synthesized gulp, fizz, and burp are gone. One recorded sequence plays on every refuel: a few hiccups while you close and connect, then a mug slurp, then the straw, then the short “ahhh” at full. SOUND / FX has FUNNY REFUEL, on by default. Off stops that layer only.
+
+Stamp `s17 · 17x43`. Cache `strike-17-17x43`.
+
 ## s17 · 17x42 — a shorter, quieter sway horn
 
 17x41 stays. The horn is the same note, half as loud, and much shorter. Up lasts an eighth of a second. Down lasts a quarter of a second. The clanks and the three funny refuels are the same.

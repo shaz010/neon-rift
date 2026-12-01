@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x42';
+const BUILD_V='17x43';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x42';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x42';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x42';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x42';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x42';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x42';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x42';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x42';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x43';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x43';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x43';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x43';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x43';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x43';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x43';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x43';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x42').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x43').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x42').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x43').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -906,7 +906,7 @@ const SB={b:{},load(){for(const k of[BRIEF_TRACK,'nuke','sub01','sub08','jet','a
   return this.b[k]=chain.then(b=>(this[k]=b)).catch(()=>null)}};
 window.__sfxLog=[];function sfxLog(name,extra={}){try{window.__sfxLog.push(Object.assign({t:AC?AC.currentTime:0,name},extra));if(window.__sfxLog.length>400)window.__sfxLog.shift()}catch(e){}}
 function src(buf,vol,dest,opt={}){if(!AC||!buf)return {onended:null,stop(){}}; const s=AC.createBufferSource();s.buffer=buf;s.loop=!!opt.loop;s.playbackRate.value=opt.rate||1;const g=AC.createGain(),t0=opt.when||AC.currentTime; const cap=!opt.loop&&!opt.pri&&AC.voices>=18; if(cap){sfxLog(opt.tag||'buf',{vol:0,skipped:1}); return {onended:null,stop(){}}; } const fi=opt.fadeIn!=null?opt.fadeIn:0.008; // 8ms declick only — preserve Logic attack
-  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+Math.max(.005,fi)); sfxLog(opt.tag||'buf',{vol,rate:opt.rate||1,fadeIn:fi,pri:!!opt.pri}); if(!opt.loop){AC.voices++; s.onended=()=>{AC.voices--; try{g.disconnect()}catch(e){}}} s.connect(g).connect(dest||AC.out); s.start(t0); s.g=g; return s}
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+Math.max(.005,fi)); sfxLog(opt.tag||'buf',{vol,rate:opt.rate||1,fadeIn:fi,pri:!!opt.pri}); if(!opt.loop){AC.voices++; s.onended=()=>{AC.voices--; try{g.disconnect()}catch(e){}}} s.connect(g).connect(dest||AC.out); if(opt.dur)s.start(t0, opt.off||0, opt.dur); else if(opt.off)s.start(t0, opt.off); else s.start(t0); s.g=g; return s}
 function psrc(k,vol,P,hrtf,o={}){if(!AC||!SB[k])return null;o.tag=o.tag||('psrc:'+k);const pn=mkPan(hrtf,o.ref||150);setP0(pn,P);pn.connect(AC.out);const s=src(SB[k],vol,pn,o);const e=s.onended;s.onended=()=>{if(pn._hrtf)hrtfN=Math.max(0,hrtfN-1); e&&e(); try{pn.disconnect()}catch(x){}};return s}
 window.__aud=()=>({st:AC&&AC.state,loaded:Object.keys(SB).filter(k=>SB[k]&&SB[k].duration),jet:!!JET,brief:!!briefSrc,riser:!!riserS,jg:AC&&AC.jet&&+AC.jet.gain.value.toFixed(3),amb:AC&&AC.amb&&+AC.amb.gain.value.toFixed(3),rate:JET&&+((JET.a||JET).playbackRate.value).toFixed(3),musdb:+(20*Math.log10(musRMS()+1e-9)).toFixed(1),dk:AC&&+AC.dk.gain.value.toFixed(2),flyCD:+flyCD.toFixed(1)});
 // ---- 3D audio: HRTF for few key sources, equal-power for the rest ----
@@ -974,6 +974,10 @@ const HAPTIC_PAT={gun:[8],menu:[10],close:[12],lock:[14],release:[18],fuel:[20],
 function haptic(kind){if(!HAPTICS)return; const k=kind||'menu'; try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic; if(h&&h.postMessage){h.postMessage({kind:k}); return}}catch(e){} try{if(navigator.vibrate)navigator.vibrate(HAPTIC_PAT[k]||[12])}catch(e){}}
 function setHaptics(on){HAPTICS=on?1:0; try{localStorage.ds17x_haptics=HAPTICS?'1':'0'}catch(e){} const sel=$('s_haptics'); if(sel&&sel.value!==(HAPTICS?'1':'0'))sel.value=HAPTICS?'1':'0'}
 if($('s_haptics')){$('s_haptics').value=HAPTICS?'1':'0'; $('s_haptics').addEventListener('change',e=>{setHaptics(e.target.value!=='0')})}
+function readFunny(){try{const v=localStorage.ds17x_funny; if(v==='0'||v==='1')return v!=='0'}catch(e){} try{const m=/(?:^|; )ds17xf=([01])/.exec(document.cookie||''); if(m)return m[1]!=='0'}catch(e){} return true}
+let FUNNY=readFunny()?1:0;
+function setFunny(on){FUNNY=on?1:0; try{localStorage.ds17x_funny=FUNNY?'1':'0'}catch(e){} try{document.cookie='ds17xf='+(FUNNY?'1':'0')+'; Max-Age=31536000; Path=/; SameSite=Lax'}catch(e){} const sel=$('s_funny'); if(sel&&sel.value!==(FUNNY?'1':'0'))sel.value=FUNNY?'1':'0'; if(!FUNNY&&S&&S.tanker)gagHalt(S.tanker)}
+if($('s_funny')){$('s_funny').value=FUNNY?'1':'0'; $('s_funny').addEventListener('change',e=>{setFunny(e.target.value!=='0')})}
 function musRMS(){if(!AC||!AC.an)return 0;const a=new Float32Array(AC.an.fftSize);AC.an.getFloatTimeDomainData(a);let s=0;for(const v of a)s+=v*v;return Math.sqrt(s/a.length)}
 let JET=null,briefSrc=null,briefT=null,riserS=null,flyCD=0,ambS=null;
 async function prewarmAudio(){if(!AC||AC._pw)return;AC._pw=1;
@@ -1578,7 +1582,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x42').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x43').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -2045,187 +2049,93 @@ function breakTanker(why){if(!S||S.fuelFail||S.fuelDone)return; S.fuelFail=1; if
 function lockClick(){if(!AC)return; sfxLog('lockclick'); blip(280,.08,.06); thud(AC.tone||AC.out,.22,90,24,.16)}
 function lockClunk(){if(!AC)return; sfxLog('lockclunk'); thud(AC.out,.6,68,26,.32); thud(AC.out,.35,40,16,.48)}
 function fuelRumble(){if(!AC||!S)return; const bar=1.2, cycle=bar*8, marks=[0,1.1,2.7,3.5,5.4,6.2,7.6,8.7]; const u=S.t%cycle; const prev=S._fuelPhase; S._fuelPhase=u; let hit=false; if(prev==null)hit=u<0.05; else for(const m of marks){ if(prev<u){ if(prev<m&&u>=m)hit=true } else if(m>prev||m<=u)hit=true } if(!hit)return; const t=AC.currentTime, dur=.72; const n=AC.createBufferSource(); n.buffer=noiseBuf(1); const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(80,t); f.frequency.linearRampToValueAtTime(55,t+dur); const g=AC.createGain(); g.gain.setValueAtTime(.0008,t); g.gain.linearRampToValueAtTime(.028,t+.14); g.gain.linearRampToValueAtTime(.016,t+dur-.2); g.gain.linearRampToValueAtTime(.0008,t+dur); n.connect(f).connect(g).connect(AC.out); n.start(t,0); n.stop(t+dur+.02)}
-function gagDrop(t0, t, f0, f1, dur, peak, type){
-  const o=AC.createOscillator(); o.type=type||'triangle';
-  o.frequency.setValueAtTime(Math.max(48,f0), t);
-  o.frequency.exponentialRampToValueAtTime(Math.max(48,f1), t+dur);
-  const g=AC.createGain();
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(peak, t+Math.min(.02, dur*.3));
-  g.gain.linearRampToValueAtTime(.0008, t+dur);
-  o.connect(g).connect(AC.out);
-  o.start(t); o.stop(t+dur+.02);
-  return {kind:'tone', type:o.type, at:+(t-t0).toFixed(3), f0:Math.round(f0), f1:Math.round(Math.max(48,f1)), dur, peak};
+const GAG_HIC=[
+ {off:0.70, len:0.36, gain:0.50},
+ {off:2.18, len:0.36, gain:1.10},
+ {off:3.99, len:0.36, gain:1.50},
+ {off:6.07, len:0.36, gain:0.40},
+ {off:7.56, len:0.36, gain:0.85}
+];
+function gagState(tk){ if(!tk._gag) tk._gag={phase:'hic', i:0, until:0, didMug:0, didStraw:0}; return tk._gag }
+function gagHalt(tk){ const n=tk&&tk._gagNode; if(!n)return; try{n.stop(0)}catch(e){} try{n.g&&n.g.disconnect()}catch(e){} tk._gagNode=null }
+function gagSlice(tk, key, off, len, gain, part, when){
+ const buf=SB[key]; if(!buf||!AC||!AC.out)return false;
+ const use=Math.min(len, Math.max(0.05, buf.duration-off));
+ const node=src(buf, gain, AC.out, {pri:1, fadeIn:0.01, off, dur:use, tag:'gag-'+part});
+ if(node&&node.g){ const t=AC.currentTime, tail=Math.min(0.045, use*0.3); node.g.gain.setValueAtTime(gain, t+Math.max(0.02, use-tail)); node.g.gain.linearRampToValueAtTime(0, t+use) }
+ tk._gagNode=node;
+ const g=gagState(tk);
+ g.t0=S.t; g.off=off; g.len=use; g.key=key; g.gain=gain; g.part=part; g.until=S.t+use;
+ sfxLog('gag',{part, off:+off.toFixed(2), len:+use.toFixed(2), gain, when, bus:'out'});
+ return true;
 }
-function gagWet(t0, t, f0, f1, dur, peak, q){
-  const n=AC.createBufferSource(); n.buffer=noiseBuf(Math.min(2.4, dur+.25));
-  const f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=q||2;
-  f.frequency.setValueAtTime(Math.max(70,f0), t);
-  f.frequency.exponentialRampToValueAtTime(Math.max(70,f1), t+dur);
-  const g=AC.createGain();
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(peak, t+Math.min(.018, dur*.25));
-  g.gain.linearRampToValueAtTime(.0008, t+dur);
-  n.connect(f).connect(g).connect(AC.out);
-  n.start(t); n.stop(t+dur+.02);
-  return {kind:'noise', at:+(t-t0).toFixed(3), f0:Math.round(f0), f1:Math.round(f1), dur, peak, q:q||2};
+function gagAhh(){
+ if(!S||!S.tanker)return;
+ const tk=S.tanker, g=gagState(tk);
+ if(!FUNNY){gagHalt(tk); return}
+ g.phase='ahh'; g.paused=0; gagHalt(tk);
+ const tok=S;
+ setTimeout(()=>{
+  if(!FUNNY||!AC||!AC.out||S!==tok||!S.fuelDone)return;
+  const tk2=S.tanker;
+  if(!(tk2&&tk2.lock==='done'&&(tk2.fuel||0)>=1))return;
+  const play=()=>gagSlice(tk2, 'gag_straw_end', 0, 0.70, 1.25, 'ahh', 'full');
+  if(SB.gag_straw_end) play(); else SB.get('gag_straw_end').then(b=>{ if(b) play() });
+ },400);
 }
-function gagStraw(t){
-  const voices=[];
-  const base=640+((S.t*13)%1)*170;
-  const gaps=[0, .09+((S.t*3)%1)*.025, .19, .31+((S.t*5)%1)*.03];
-  for(let i=0;i<4;i++){
-    const tt=t+gaps[i], f0=base*(1-i*.08);
-    voices.push(gagDrop(t, tt, f0, f0*.3, .08, .38, 'triangle'));
-    voices.push(gagWet(t, tt, f0*1.4, f0*.48, .065, .24, 3.6));
+function gagLayer(tk){
+ if(!AC||!S||!AC.out||!tk)return;
+ if(!FUNNY){ gagHalt(tk); return }
+ if(S.dead||S.cine||S.fuelFail){ gagHalt(tk); return }
+ if(S.fuelDone)return;
+ const g=gagState(tk);
+ if(g.phase==='ahh'||g.phase==='wait')return;
+ const dist=tk.dist!=null?tk.dist:1e9;
+ const hold=tk.lock==='hold'&&tk.flow>0;
+ const arm=tk.lock==='arm';
+ const near=dist<1600||arm||hold;
+ const when=hold?'hold':arm?'contact':'approach';
+ if(g.paused&&hold&&(g.phase==='mug'||g.phase==='straw')){
+  g.paused=0;
+  if(gagSlice(tk, g.key, g.resume, g.left, g.gain, g.part, 'hold')) return;
+ }
+ if((g.phase==='mug'||g.phase==='straw')&&!hold&&g.t0&&S.t<g.until&&!g.paused){
+  g.resume=g.off+Math.min(g.len, Math.max(0, S.t-g.t0));
+  g.left=Math.max(0.12, g.until-S.t);
+  g.paused=1; gagHalt(tk); return;
+ }
+ if(S.t<g.until)return;
+ if(g.phase==='hic'){
+  const flow=hold?(tk.flow||1):0;
+  const remain=flow>0?(1-(tk.fuel||0))/(flow/13):99;
+  const need=1.95+3.95+0.5;
+  const room=hold?remain>need+0.5:g.i<3;
+  if(g.i<GAG_HIC.length&&room&&near){
+   const h=GAG_HIC[g.i];
+   if(!SB.gag_hiccup){ SB.get('gag_hiccup'); return }
+   if(gagSlice(tk, 'gag_hiccup', h.off, h.len, h.gain, 'hic', when)){ g.i++; g.until=S.t+1.15; return }
   }
-  sfxLog('slurp',{gag:'A', kind:'straw', bus:'out', peak:.38, n:voices.length, voices});
-}
-function gagBelch(t){
-  const voices=[];
-  const o=AC.createOscillator(); o.type='sawtooth';
-  o.frequency.setValueAtTime(124, t);
-  o.frequency.linearRampToValueAtTime(78, t+.8);
-  const lfo=AC.createOscillator(); lfo.frequency.value=14;
-  const lg=AC.createGain(); lg.gain.value=26;
-  lfo.connect(lg).connect(o.frequency);
-  const g=AC.createGain();
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(.40, t+.07);
-  g.gain.linearRampToValueAtTime(.30, t+.46);
-  g.gain.linearRampToValueAtTime(.0008, t+.82);
-  const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(980, t);
-  o.connect(lp).connect(g).connect(AC.out);
-  const o2=AC.createOscillator(); o2.type='square';
-  o2.frequency.setValueAtTime(196, t);
-  o2.frequency.linearRampToValueAtTime(118, t+.8);
-  const lfo2=AC.createOscillator(); lfo2.frequency.value=9;
-  const lg2=AC.createGain(); lg2.gain.value=18;
-  lfo2.connect(lg2).connect(o2.frequency);
-  const g2=AC.createGain();
-  g2.gain.setValueAtTime(0, t);
-  g2.gain.linearRampToValueAtTime(.14, t+.08);
-  g2.gain.linearRampToValueAtTime(.0008, t+.82);
-  o2.connect(g2).connect(AC.out);
-  const n=AC.createBufferSource(); n.buffer=noiseBuf(1);
-  const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.3;
-  bp.frequency.setValueAtTime(420, t);
-  bp.frequency.linearRampToValueAtTime(240, t+.8);
-  const nl=AC.createOscillator(); nl.frequency.value=11;
-  const nlg=AC.createGain(); nlg.gain.value=90;
-  nl.connect(nlg).connect(bp.frequency);
-  const ng=AC.createGain();
-  ng.gain.setValueAtTime(0, t);
-  ng.gain.linearRampToValueAtTime(.22, t+.09);
-  ng.gain.linearRampToValueAtTime(.0008, t+.8);
-  n.connect(bp).connect(ng).connect(AC.out);
-  o.start(t); o2.start(t); lfo.start(t); lfo2.start(t); nl.start(t); n.start(t);
-  const stop=t+.86;
-  o.stop(stop); o2.stop(stop); lfo.stop(stop); lfo2.stop(stop); nl.stop(stop); n.stop(stop);
-  voices.push({kind:'tone', type:'sawtooth', at:0, f0:124, f1:78, dur:.82, peak:.40, lfo:14, wobble:26});
-  voices.push({kind:'tone', type:'square', at:0, f0:196, f1:118, dur:.82, peak:.14, lfo:9, wobble:18});
-  voices.push({kind:'noise', at:0, f0:420, f1:240, dur:.8, peak:.22, q:1.3, lfo:11, wobble:90});
-  sfxLog('belch',{gag:'A', kind:'belch', bus:'out', peak:.40, delay:.4, dur:.82, n:voices.length, voices});
-}
-function gagFizz(t){
-  const voices=[];
-  const n=AC.createBufferSource(); n.buffer=noiseBuf(.5);
-  const hp=AC.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1600;
-  const bp=AC.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=3600; bp.Q.value=.8;
-  const ng=AC.createGain();
-  ng.gain.setValueAtTime(0, t);
-  ng.gain.linearRampToValueAtTime(.36, t+.02);
-  ng.gain.linearRampToValueAtTime(.0008, t+.36);
-  const trem=AC.createGain(); trem.gain.value=.7;
-  const lfo=AC.createOscillator(); lfo.frequency.value=48;
-  const lg=AC.createGain(); lg.gain.value=.24;
-  lfo.connect(lg).connect(trem.gain);
-  n.connect(hp).connect(bp).connect(ng).connect(trem).connect(AC.out);
-  n.start(t); n.stop(t+.38); lfo.start(t); lfo.stop(t+.38);
-  voices.push({kind:'noise', at:0, f0:3600, f1:3600, dur:.36, peak:.36, q:.8, hp:1600, trem:48});
-  const base=300+((S.t*9)%1)*70;
-  const gaps=[.04, .15+((S.t*4)%1)*.02, .27];
-  for(let i=0;i<3;i++){
-    const tt=t+gaps[i], f0=base*(1-i*.05);
-    voices.push(gagDrop(t, tt, f0, 86, .09, .40, 'sine'));
-    voices.push(gagWet(t, tt, 620, 180, .07, .16, 1.6));
+  if(!hold)return;
+  g.phase='mug';
+ }
+ if(g.phase==='mug'){
+  if(!hold)return;
+  if(!g.didMug){
+   if(!SB.gag_mug){ SB.get('gag_mug'); return }
+   if(gagSlice(tk, 'gag_mug', 1.05, 1.90, 1.9, 'mug', 'hold')) g.didMug=1;
+   return;
   }
-  sfxLog('fizz',{gag:'B', kind:'fizz', bus:'out', peak:.40, n:voices.length, voices});
-}
-function gagHic(t){
-  const voices=[];
-  [0, .22].forEach((d,i)=>{
-    const tt=t+d, f=i?720:520;
-    voices.push(gagDrop(t, tt, f*.45, f, .055, .22, 'sine'));
-    voices.push(gagDrop(t, tt+.03, f, f*.62, .07, .42, 'square'));
-    voices.push(gagWet(t, tt+.03, 1600, 780, .04, .26, 1.1));
-  });
-  sfxLog('hiccup',{gag:'B', kind:'hiccup', bus:'out', peak:.42, delay:.4, n:voices.length, voices});
-}
-function gagGulp(t){
-  const voices=[];
-  const base=420+((S.t*11)%1)*150;
-  const gaps=[0, .14+((S.t*5)%1)*.03, .30];
-  for(let i=0;i<3;i++){
-    const tt=t+gaps[i], f0=base*(1-i*.06);
-    voices.push(gagDrop(t, tt, f0, 74, .12, .40, 'triangle'));
-    voices.push(gagDrop(t, tt, f0*.5, 58, .11, .16, 'sine'));
-    voices.push(gagWet(t, tt, f0*1.5, 150, .09, .18, 2.2));
+  g.phase='straw';
+ }
+ if(g.phase==='straw'){
+  if(!hold)return;
+  if(!g.didStraw){
+   if(!SB.gag_straw){ SB.get('gag_straw'); return }
+   if(gagSlice(tk, 'gag_straw', 0, 3.90, 1.0, 'straw', 'hold')) g.didStraw=1;
+   return;
   }
-  sfxLog('gulp',{gag:'C', kind:'gulp', bus:'out', peak:.40, n:voices.length, voices});
-}
-function gagAaah(t){
-  const voices=[];
-  const parts=[[250,.36],[500,.11],[760,.16],[1200,.08]];
-  const dur=.92;
-  for(const [f,peak] of parts){
-    const o=AC.createOscillator(); o.type='sine';
-    o.frequency.setValueAtTime(f, t);
-    o.frequency.exponentialRampToValueAtTime(f*.74, t+dur);
-    const g=AC.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(peak, t+.2);
-    g.gain.linearRampToValueAtTime(peak*.72, t+.55);
-    g.gain.linearRampToValueAtTime(.0008, t+dur);
-    o.connect(g).connect(AC.out);
-    o.start(t); o.stop(t+dur+.02);
-    voices.push({kind:'tone', type:'sine', at:0, f0:f, f1:Math.round(f*.74), dur, peak, bloom:.2});
-  }
-  voices.push(gagWet(t, t, 1500, 980, .7, .09, .7));
-  sfxLog('aaah',{gag:'C', kind:'aaah', bus:'out', peak:.36, delay:.4, dur, n:voices.length, voices});
-}
-function fuelSlurp(){
-  if(!AC||!S||!AC.out)return;
-  const tk=S.tanker;
-  if(!tk||!(tk.flow>0)||tk.lock!=='hold'){S._slurpPhase=null; return}
-  const gag=S.gag||'A';
-  const plan=gag==='B'?{cycle:6.8, marks:[0.25,0.95,1.8,2.9,3.55,4.6,5.4,6.35]}:gag==='C'?{cycle:5.9, marks:[0.12,0.7,1.45,2.2,3.35,4.05,5.15]}:{cycle:7.4, marks:[0.18,1.15,2.55,3.35,4.9,5.7,6.85]};
-  const u=S.t%plan.cycle, prev=S._slurpPhase; S._slurpPhase=u;
-  let hit=false;
-  if(prev==null)hit=u<0.04;
-  else for(const m of plan.marks){ if(prev<u){ if(prev<m&&u>=m)hit=true } else if(m>prev||m<=u)hit=true }
-  if(!hit)return;
-  const t=AC.currentTime;
-  if(gag==='B') gagFizz(t);
-  else if(gag==='C') gagGulp(t);
-  else gagStraw(t);
-}
-function fuelBurp(){
-  if(!AC||!S||!AC.out||S._burped)return;
-  const tk=S.tanker;
-  if(!(tk&&tk.lock==='done'&&(tk.fuel||0)>=1&&S.fuelDone))return;
-  S._burped=1;
-  const gag=S.gag||'A';
-  const tok=S;
-  setTimeout(()=>{
-    if(!AC||!AC.out||S!==tok||!S.fuelDone)return;
-    const tk2=S.tanker;
-    if(!(tk2&&tk2.lock==='done'))return;
-    const t=AC.currentTime;
-    if(gag==='B') gagHic(t);
-    else if(gag==='C') gagAaah(t);
-    else gagBelch(t);
-  },400);
+  g.phase='wait';
+ }
 }
 function fuelClunk(){if(!AC||!S)return; if(S.t-(S._clunk||-9)<.85)return; S._clunk=S.t; thud(AC.out,.32,44,26,.34)}
 function fuelLatch(){if(!AC||!S)return; if(S.t-(S._latch||-9)<1.2)return; S._latch=S.t; haptic('fuel'); const play=k=>{SB.get(k).then(buf=>{if(!buf||!AC)return; const hiss=k.indexOf('hiss')>=0; src(buf,hiss?.2:.46,AC.out,{pri:1,fadeIn:.01,tag:'latch'})})}; play('sn_impact_metal_thud'); play('nb_fl_hiss')}
@@ -2271,8 +2181,6 @@ function setDirLights(mode){const g=tankerMesh&&tankerMesh.userData.dir; if(!g)r
  if(mode==='HOLD')col.c=0x3dff78; else if(mode==='UP')col.u=0xffc24a; else if(mode==='DOWN')col.d=0xffc24a; else if(mode==='FWD')col.f=0xffc24a; else if(mode==='AFT')col.a=0xffc24a; else if(mode==='OFF')col.c=0xff5a3a;
  g.children.forEach(m=>{if(m.material&&m.material.color)m.material.color.setHex(col[m.name]||0x2a1408)})}
 function hideFuelFx(){fuelGlow.visible=false; fuelMist.visible=false}
-function gagIndex(){try{const n=+localStorage.ds17j_gag; if(n===0||n===1||n===2)return n}catch(e){} try{const m=/(?:^|; )ds17jg=([012])/.exec(document.cookie||''); if(m)return +m[1]}catch(e){} return 0}
-function takeGag(){const i=gagIndex(); const next=(i+1)%3; try{localStorage.ds17j_gag=String(next)}catch(e){} try{document.cookie='ds17jg='+next+'; Max-Age=31536000; Path=/; SameSite=Lax'}catch(e){} return i===1?'B':i===2?'C':'A'}
 function tankerLearned(){try{if(localStorage.ds17j_tanker==='1')return true}catch(e){} try{if(/(?:^|; )ds17jt=1/.test(document.cookie))return true}catch(e){} return false}
 function rememberTanker(){try{localStorage.ds17j_tanker='1'}catch(e){} try{document.cookie='ds17jt=1; Max-Age=31536000; Path=/; SameSite=Lax'}catch(e){}}
 function forgetTanker(){try{localStorage.removeItem('ds17j_tanker')}catch(e){} try{document.cookie='ds17jt=; Max-Age=0; Path=/; SameSite=Lax'}catch(e){}}
@@ -2377,10 +2285,10 @@ function updTanker(dt,rdt){if(!S||takingOff()){hideTankerRig();return} if(S.phas
   const flown=dist>90||pd>24||(tk._leave||0)>1.1;
   const snug=pd<14;
   if(!flown){
-    tk.outT=0; tk.contact=1; tk.flow=snug?1:0.5; tk.why=''; tk.fuel=Math.min(1,(tk.fuel||0)+(dt/13)*tk.flow); fuelRumble(); fuelSlurp();
+    tk.outT=0; tk.contact=1; tk.flow=snug?1:0.5; tk.why=''; tk.fuel=Math.min(1,(tk.fuel||0)+(dt/13)*tk.flow); fuelRumble();
     fuelGlow.visible=true; fuelGlow.material.opacity=.05; fuelGlow.position.set(bx+(podPoint().x-bx)*.45, by+(podPoint().y-by)*.45, bz+(podPoint().z-bz)*.45); fuelGlow.scale.setScalar(1.15);
     fuelMist.visible=false;
-    if(tk.fuel>=1){S.fuelDone=1; S.refuelSafe=8; S.calmLeft=8; tk.lock='done'; tk.fullAt=S.t; tk.hideAt=S.t+3.6; tk.flow=0; tk.breakSide=0; const _rp=podPoint(); tk.reelFrom={x:bx-_rp.x,y:by-_rp.y,z:bz-_rp.z}; if(practice!=='tanker')rememberTanker(); S.score=(S.score||0)+4000; fuelClunk(); S.shake=Math.max(S.shake,.06); hideFuelFx(); setDirLights('HOLD'); haptic('full'); fuelBurp(); msg('TANK FULL'); S.msgT=2.4}
+    if(tk.fuel>=1){S.fuelDone=1; S.refuelSafe=8; S.calmLeft=8; tk.lock='done'; tk.fullAt=S.t; tk.hideAt=S.t+3.6; tk.flow=0; tk.breakSide=0; const _rp=podPoint(); tk.reelFrom={x:bx-_rp.x,y:by-_rp.y,z:bz-_rp.z}; if(practice!=='tanker')rememberTanker(); S.score=(S.score||0)+4000; fuelClunk(); S.shake=Math.max(S.shake,.06); hideFuelFx(); setDirLights('HOLD'); haptic('full'); gagAhh(); msg('TANK FULL'); S.msgT=2.4}
   } else {
     tk.flow=Math.max(0,(tk.flow||0)-dt*.5); tk.contact=1; hideFuelFx(); tk.outT=(tk.outT||0)+(rdt||dt);
     if(tk.outT>1&&flown){releaseContact(tk); fuelClunk(); S.shake=Math.max(S.shake,.06); setDirLights(''); msg('DISCONNECT')}
@@ -2389,10 +2297,11 @@ function updTanker(dt,rdt){if(!S||takingOff()){hideTankerRig();return} if(S.phas
   hideFuelFx(); setDirLights(capture?mode:'');
   const near=capture&&dist<130;
   tk.why=near?'HOLD STEADY':'CLOSER';
-  if(near){ tk.miss=0; tk.lockT=(tk.lockT||0)+(rdt||dt); const was=tk.lock; tk.lock='arm'; if(!tk._warm){tk._warm=1; SB.get('sn_impact_metal_thud').catch(()=>{}); SB.get('nb_fl_hiss').catch(()=>{})} if(tk.lockT>=.75){tk.lock='hold'; tk.contact=1; tk.outT=0; tk.wave=1; tk.why=''; fuelClunk(); if(was!=='hold'){S._burped=0; S._slurpPhase=null; fuelLatch();} S.shake=Math.max(S.shake,.04); msg('CONTACT'); S.msgT=1.6} }
+  if(near){ tk.miss=0; tk.lockT=(tk.lockT||0)+(rdt||dt); const was=tk.lock; tk.lock='arm'; if(!tk._warm){tk._warm=1; SB.get('sn_impact_metal_thud').catch(()=>{}); SB.get('nb_fl_hiss').catch(()=>{})} if(tk.lockT>=.75){tk.lock='hold'; tk.contact=1; tk.outT=0; tk.wave=1; tk.why=''; fuelClunk(); if(was!=='hold')fuelLatch(); S.shake=Math.max(S.shake,.04); msg('CONTACT'); S.msgT=1.6} }
   else { tk.miss=(tk.miss||0)+(rdt||dt); if(tk.miss>1) tk.lockT=Math.max(0,(tk.lockT||0)-(rdt||dt)*.35); if((tk.lockT||0)<=0) tk.lock=''; }
   swayHorn(tk);
  }
+ gagLayer(tk);
  refreshCalm(0);
 }
 function inRefuelContact(){const tk=S&&S.tanker; return !!(S&&!S.dead&&!S.cine&&S.phase==='ingress'&&tk&&tk.lock==='hold')}
@@ -2965,7 +2874,7 @@ document.addEventListener('touchend',e=>{
 addEventListener('resize',fitSoon);
 addEventListener('orientationchange',()=>{resetTouch(); fitSoon()});
 if(window.visualViewport){visualViewport.addEventListener('resize',fitSoon); visualViewport.addEventListener('scroll',fitSoon)}
-async function begin(){if(AC&&AC.state==='suspended')AC.resume(); reset(); S.gag=takeGag(); S.tankerLesson=practice!=='tanker'&&tankerLearned(); jet.visible=true; if(practice==='tanker'){const p=meetPos(); S.phase='ingress'; S.pos.set(p.x,p.y,p.z); S.yaw=0; S.pitch=0; S.thr=.5; S.spd=160} else if(practice==='deck'){S.phase='egress'; S.boomT=30; S.cine=false; S.safe=false; S.home=1; S.gas=0.7; S._homeSaid=1; S.pos.set(WIRE_X, CVN.deckY+1.2+5200*GS, AIM_Z-5200); S.yaw=Math.PI; S.pitch=-0.06; S.roll=0; S.thr=.2; S.spd=125; bunker.visible=false; carrier.visible=true; if(CVN.sea)CVN.sea.visible=true; if(CVN.lights)CVN.lights.visible=true; if(CVN.wakeMesh)CVN.wakeMesh.visible=true; if(CVN.gates)CVN.gates.visible=true; if(window.__tmesh)window.__tmesh.visible=false; S.bandit={dead:1,timer:30,impact:1,hp:0,p:new THREE.Vector3(0,-500,0),yaw:0,pitch:0,roll:0,state:'merge'}} else if(practice==='fight'){const z=BZ+900; S.phase='egress'; S.boomT=12; S.cine=false; S.safe=false; S.graceHold=0; S.pos.set(vx(z),groundY(vx(z),z)+140,z); S.yaw=0; S.pitch=0; S.thr=.7; S.spd=220; bunker.visible=false} else if(practice==='grid'){S.phase='egress'; S.boomT=20; S.cine=false; S.safe=false; S.graceHold=0; S.gridOn=1; bunker.visible=false; makeGrids(); const g0=S.grids[0]; const z=g0.z+2400; S.pos.set(vx(z), g0.gy, z); S.yaw=0; S.pitch=0; S.thr=.65; S.spd=200; S.bandit={dead:1,timer:30,impact:1,hp:0,p:new THREE.Vector3(0,-500,0),yaw:0,pitch:0,roll:0,state:'merge'}} const keep=musicRoll.prev; musicRoll={prev:keep}; const musicId=takingOff()?resolveMusic('intro'):resolveMusic('mood'); const musicKeys=(MUSIC_LAY[musicId]||[]).map(l=>l.k); const bunk=(sndChoice('bunker').layers||[]).map(l=>l.k); const nbK=nbKeys(); const sndK=[]; for(const s of SND){const c=sndChoice(s.id); if(c&&c.key)sndK.push(c.key)} if(AC){AC.resume(); const deckKeys=['deck_jet','deck_rotor','deck_clank','deck_steam','deck_call']; if(INTRO_TRACK)deckKeys.push(INTRO_TRACK); await Promise.race([Promise.all(['jet8','jet','ambient','aaaw','sub08',...deckKeys,...musicKeys,...bunk,...nbK,...sndK].map(k=>SB.get(k).catch(()=>null))), new Promise(r=>setTimeout(r,8000))]); try{ if(SB.jet8) SB.jet8=mkSeamless(SB.jet8,.3); else if(SB.jet) SB.jet=mkSeamless(SB.jet,.3);}catch(e){} const fk=flareChoice().key; if(fk)SB.get(fk).catch(()=>{}); try{for(const s of SND){const c=sndChoice(s.id); if(c&&c.key)SB.get(c.key).catch(()=>{})}}catch(e){} prewarmAudio(); } prewarmGfx(); if(takingOff()){startDeckAmbience(); startIntroMusic()} else startMood(); running=true;last=performance.now();wake(); if(practice==='fight')spawnBandit(); hideLoading()}
+async function begin(){if(AC&&AC.state==='suspended')AC.resume(); reset(); S.tankerLesson=practice!=='tanker'&&tankerLearned(); jet.visible=true; if(practice==='tanker'){const p=meetPos(); S.phase='ingress'; S.pos.set(p.x,p.y,p.z); S.yaw=0; S.pitch=0; S.thr=.5; S.spd=160} else if(practice==='deck'){S.phase='egress'; S.boomT=30; S.cine=false; S.safe=false; S.home=1; S.gas=0.7; S._homeSaid=1; S.pos.set(WIRE_X, CVN.deckY+1.2+5200*GS, AIM_Z-5200); S.yaw=Math.PI; S.pitch=-0.06; S.roll=0; S.thr=.2; S.spd=125; bunker.visible=false; carrier.visible=true; if(CVN.sea)CVN.sea.visible=true; if(CVN.lights)CVN.lights.visible=true; if(CVN.wakeMesh)CVN.wakeMesh.visible=true; if(CVN.gates)CVN.gates.visible=true; if(window.__tmesh)window.__tmesh.visible=false; S.bandit={dead:1,timer:30,impact:1,hp:0,p:new THREE.Vector3(0,-500,0),yaw:0,pitch:0,roll:0,state:'merge'}} else if(practice==='fight'){const z=BZ+900; S.phase='egress'; S.boomT=12; S.cine=false; S.safe=false; S.graceHold=0; S.pos.set(vx(z),groundY(vx(z),z)+140,z); S.yaw=0; S.pitch=0; S.thr=.7; S.spd=220; bunker.visible=false} else if(practice==='grid'){S.phase='egress'; S.boomT=20; S.cine=false; S.safe=false; S.graceHold=0; S.gridOn=1; bunker.visible=false; makeGrids(); const g0=S.grids[0]; const z=g0.z+2400; S.pos.set(vx(z), g0.gy, z); S.yaw=0; S.pitch=0; S.thr=.65; S.spd=200; S.bandit={dead:1,timer:30,impact:1,hp:0,p:new THREE.Vector3(0,-500,0),yaw:0,pitch:0,roll:0,state:'merge'}} const keep=musicRoll.prev; musicRoll={prev:keep}; const musicId=takingOff()?resolveMusic('intro'):resolveMusic('mood'); const musicKeys=(MUSIC_LAY[musicId]||[]).map(l=>l.k); const bunk=(sndChoice('bunker').layers||[]).map(l=>l.k); const nbK=nbKeys(); const sndK=[]; for(const s of SND){const c=sndChoice(s.id); if(c&&c.key)sndK.push(c.key)} if(AC){AC.resume(); const deckKeys=['deck_jet','deck_rotor','deck_clank','deck_steam','deck_call']; if(INTRO_TRACK)deckKeys.push(INTRO_TRACK); await Promise.race([Promise.all(['jet8','jet','ambient','aaaw','sub08','gag_hiccup','gag_mug','gag_straw','gag_straw_end',...deckKeys,...musicKeys,...bunk,...nbK,...sndK].map(k=>SB.get(k).catch(()=>null))), new Promise(r=>setTimeout(r,8000))]); try{ if(SB.jet8) SB.jet8=mkSeamless(SB.jet8,.3); else if(SB.jet) SB.jet=mkSeamless(SB.jet,.3);}catch(e){} const fk=flareChoice().key; if(fk)SB.get(fk).catch(()=>{}); try{for(const s of SND){const c=sndChoice(s.id); if(c&&c.key)SB.get(c.key).catch(()=>{})}}catch(e){} prewarmAudio(); } prewarmGfx(); if(takingOff()){startDeckAmbience(); startIntroMusic()} else startMood(); running=true;last=performance.now();wake(); if(practice==='fight')spawnBandit(); hideLoading()}
 reset();
 if(DS_MODE==='game'){clock();drawMap();chat();addEventListener('resize',()=>{if(!$('brief').classList.contains('hide'))drawMap()});wake()}
 
