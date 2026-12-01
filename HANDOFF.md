@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x44 — the way-home arrow stays ahead
+
+17x43 stays, including the sounds. Close to the carrier, the turn cue was aiming at the runway mouth miles behind the jet, so left and right swapped whenever he was a little off the line. Past the mouth it now looks down the landing line, always ahead of the jet. The valley route before the mouth is the same.
+
+Stamp `s17 · 17x44`. Cache `strike-17-17x44`.
+
 ## s17 · 17x43 — a recorded refuel joke, with a switch
 
 17x42 stays, including the sway horn and every clank. The synthesized gulp, fizz, and burp are gone. One recorded sequence plays on every refuel: a few hiccups while you close and connect, then a mug slurp, then the straw, then the short “ahhh” at full. SOUND / FX has FUNNY REFUEL, on by default. Off stops that layer only.
