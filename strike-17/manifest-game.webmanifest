@@ -1,14 +1,14 @@
 {
-  "name": "DEEP STRIKE 17x49",
-  "short_name": "DS 17x49",
-  "start_url": "./index.html?v=17x49",
+  "name": "DEEP STRIKE 17x50",
+  "short_name": "DS 17x50",
+  "start_url": "./index.html?v=17x50",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0c3a48",
   "theme_color": "#0c3a48",
   "icons": [
-    {"src": "icons/icon-game-17x49-192.png?v=17x49", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-game-17x49-512.png?v=17x49", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-game-17x49-180.png?v=17x49", "sizes": "180x180", "type": "image/png"}
+    {"src": "icons/icon-game-17x50-192.png?v=17x50", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-game-17x50-512.png?v=17x50", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-game-17x50-180.png?v=17x50", "sizes": "180x180", "type": "image/png"}
   ]
 }

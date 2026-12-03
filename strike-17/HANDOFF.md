@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x50 — the tanker holds until the tank is full
+
+17x49 stays, including mission 1's flight and the way home. Once the basket has hold of the jet, it does not let go until the tank is actually full. The gauge says FULL at that same moment. On mission 2 and later, that is when the jet is set low and pointed at the target. A sea missile counts only while it is in front of the nose, and a battery behind the jet does not launch.
+
+Stamp `s17 · 17x50`. Cache `strike-17-17x50`.
+
 ## s17 · 17x49 — a low run-in after the tanker
 
 17x48 stays, including mission 1, the way home, and every sound. On mission 2 and later, a full tank puts the jet low and pointed at the target. A valley target uses the old run-in. A sea rock starts nine kilometres out over the water, with two batteries on that run-in. Their missiles use the sea as the ground, so they can be shot down.
