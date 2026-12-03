@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x52 — fighters spawn like mission 1
+
+17x51 stays. On mission 2 and later, a new fighter uses the same nose and beam offset as mission 1. The rear offset that was added for those missions is only used on the way home.
+
+Stamp `s17 · 17x52`. Cache `strike-17-17x52`.
+
 ## s17 · 17x51 — mission 1 drops in low, and a missile from the front
 
 17x50 stays, including the tanker hold and the way home. Mission 1 now uses the same low valley run-in after a full tank. A fighter ahead can fire a missile you can shoot down. One from behind is still the flare-or-break shot.
