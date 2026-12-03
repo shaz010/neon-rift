@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x54 — a set look for each mission, and snow
+
+17x53 stays. Missions 2 through 12 each use one existing time and sky. Missions 5 and 9 lower the existing snow onto the valley. Mission 1 is unchanged.
+
+Stamp `s17 · 17x54`. Cache `strike-17-17x54`.
+
 ## s17 · 17x53 — fighters spawn in front
 
 17x52 stays. During the run in, a fighter is placed in front of the jet, on every mission including mission 1. The way home keeps the offset it has now.

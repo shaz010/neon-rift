@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x53';
+const BUILD_V='17x54';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x53';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x53';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x53';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x53';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x53';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x53';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x53';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x53';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x54';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x54';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x54';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x54';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x54';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x54';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x54';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x54';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x53').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x54').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x53').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x54').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1585,7 +1585,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x53').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x54').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -1638,14 +1638,15 @@ function campStory(n){const m=Math.max(1,Math.min(8,n|0));
   'This is the push. Night, low cloud, heavier flak, less fuel. The brief, the lock, and the way home are the same tools.'
  ];
  return lines[m-1]}
-function dressCampaign(s){s.fuelK=1; s.aaaK=1; s.samK=1; const m=s.campN|0; if(s.fromUrl||m<3)return;
+function dressCampaign(s){s.fuelK=1; s.aaaK=1; s.samK=1; const m=s.campN|0; if(s.fromUrl)return;
+ const LOOK={2:['dusk','clear'],3:['night','clear'],4:['day','haze'],5:['dusk','cloud'],6:['night','haze'],7:['day','cloud'],8:['dusk','haze'],9:['night','cloud'],10:['day','clear'],11:['night','clear'],12:['dusk','cloud']};
+ const look=LOOK[m]; if(look){s.time=look[0]; s.sky=look[1]}
+ const times={day:'DAY',dusk:'DUSK',night:'NIGHT'}, skies={clear:'CLEAR',haze:'HAZE',cloud:'LOW CLOUD'};
+ if(m>=2){s.timeName=times[s.time]||s.timeName; s.skyName=skies[s.sky]||s.skyName; if((m===5||m===9)&&!seaMission(s))s.skyName+=' · SNOW'}
+ if(m<3)return;
  if(m>=3)s.aaaK=0.9; if(m>=4)s.aaaK=0.82; if(m>=7)s.aaaK=0.7; if(m>=6)s.samK=0.85;
  if(m>=4&&!s.ace){s.ace=true; s.aceHome=m>=7} else if(m>=7&&s.ace)s.aceHome=true;
- if(m>=5)s.fuelK=1.08; if(m>=8)s.fuelK=1.14;
- if(m>=8&&s.time==='day')s.time='night'; else if(m>=6&&s.time==='day'&&s.sky==='clear')s.time='dusk';
- if(m>=8&&(s.sky==='clear'||s.sky==='haze'))s.sky='cloud'; else if(m>=6&&s.sky==='clear')s.sky='haze';
- const times={day:'DAY',dusk:'DUSK',night:'NIGHT'}, skies={clear:'CLEAR',haze:'HAZE',cloud:'LOW CLOUD'};
- s.timeName=times[s.time]||s.timeName; s.skyName=skies[s.sky]||s.skyName}
+ if(m>=5)s.fuelK=1.08; if(m>=8)s.fuelK=1.14}
 function paintStory(s){const n=s&&s.campN||1; const nn=String(n).padStart(2,'0'); const el=$('story'); if(el)el.textContent=campStory(n);
  const op=$('opLine'); if(op)op.textContent='IRON VEIL // MISSION '+nn;
  const th=$('threatLine'); if(th)th.textContent=(s&&s.sea)?'SEA ROCK — BUNKER, 3x SA-CLASS, AAA ON THE ISLAND':n>=7?'3x SA-CLASS SAM, HEAVY AAA, RAVEN ON THE ROAD HOME':n>=4?'3x SA-CLASS SAM, HEAVIER AAA, RAVEN IN THE AREA':'3x SA-CLASS SAM TEL (VALLEY), AAA AT TARGET, EW RADAR RIDGE 2140';
@@ -2832,7 +2833,11 @@ function applyLook(s){const rain=$('rain'); if(rain)rain.classList.toggle('on',s
   const dusk=s.time==='dusk';
   Object.assign(SCEN,SCEN_DEFAULT,{turbidity:dusk?4.2:2.6,rayleigh:dusk?1.15:.95,mie:dusk?.004:.0025,sunEl:dusk?7:42,sunAz:dusk?1.1:2.2,sunInt:dusk?2.8:4.5,hemi:dusk?1.05:1.15,exposure:dusk?1.0:.9,env:.85,warmth:dusk?.42:0,fogDen:s.sky==='haze'?.0001:s.sky==='cloud'?.0002:0,clouds:s.sky==='cloud'?.45:0});
   applyScen(); if(scene.fog&&s.sky==='cloud')scene.fog.color.set(0x8e98a2); if(scene.fog&&s.sky==='haze')scene.fog.color.set(0xb7c0c6)}
-}
+ paintSnow(s)}
+function paintSnow(s){const on=!!(s&&!practice&&!s.fromUrl&&!s.sea&&((s.campN|0)===5||(s.campN|0)===9));
+ SCEN.snowAlt0=on?-480:SCEN_DEFAULT.snowAlt0; SCEN.snowAlt1=on?-80:SCEN_DEFAULT.snowAlt1; SCEN.snowAmt=on?1.15:SCEN_DEFAULT.snowAmt;
+ uSnowAlt0.value=SCEN.snowAlt0; uSnowAlt1.value=SCEN.snowAlt1; uSnowAmt.value=SCEN.snowAmt;
+ if(s)s.snow=on?1:0; SORTIE.snow=on?1:0; SORTIE.snowAlt0=SCEN.snowAlt0; SORTIE.snowAlt1=SCEN.snowAlt1; SORTIE.snowAmt=SCEN.snowAmt}
 function seaMission(s){return !!(s&&!s.fromUrl&&((s.campN|0)%2===0)&&(s.campN|0)>0)}
 function seaSpot(rng){return {x:-10400-rng()*2200, y:8, z:-4600+rng()*1800, side:1}}
 function seaRunIn(){const bx=BUNK.x,bz=BUNK.z,dist=9000,east=-5200-bx; let x,z; if(east>=dist){x=bx+dist; z=bz} else {const dx=east/dist, dz=Math.sqrt(Math.max(0,1-dx*dx)); x=-5200; z=bz+dz*dist} const yaw=Math.atan2(-(bx-x),-(bz-z)); return {x,y:70,z,yaw}}
