@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x51 — mission 1 drops in low, and a missile from the front
+
+17x50 stays, including the tanker hold and the way home. Mission 1 now uses the same low valley run-in after a full tank. A fighter ahead can fire a missile you can shoot down. One from behind is still the flare-or-break shot.
+
+Stamp `s17 · 17x51`. Cache `strike-17-17x51`.
+
 ## s17 · 17x50 — the tanker holds until the tank is full
 
 17x49 stays, including mission 1's flight and the way home. Once the basket has hold of the jet, it does not let go until the tank is actually full. The gauge says FULL at that same moment. On mission 2 and later, that is when the jet is set low and pointed at the target. A sea missile counts only while it is in front of the nose, and a battery behind the jet does not launch.
