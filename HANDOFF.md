@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x49 — a low run-in after the tanker
+
+17x48 stays, including mission 1, the way home, and every sound. On mission 2 and later, a full tank puts the jet low and pointed at the target. A valley target uses the old run-in. A sea rock starts nine kilometres out over the water, with two batteries on that run-in. Their missiles use the sea as the ground, so they can be shot down.
+
+Stamp `s17 · 17x49`. Cache `strike-17-17x49`.
+
 ## s17 · 17x48 — the joke starts on mission 6
 
 17x47 stays, including the way home and the two missiles you can shoot. The funny refuel now plays on mission 6, then every five missions (6, 11, 16). The campaign stops at 12 and does not wrap, so the joke is on 6 and 11. Mission 1 and the other missions keep the clank and the horn. Practice still plays it when FUNNY REFUEL is on. Off still mutes it everywhere.
