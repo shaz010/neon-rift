@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x48';
+const BUILD_V='17x49';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x48';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x48';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x48';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x48';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x48';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x48';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x48';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x48';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x49';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x49';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x49';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x49';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x49';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x49';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x49';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x49';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x48').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x49').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x48').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x49').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1582,7 +1582,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x48').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x49').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -2305,7 +2305,7 @@ function updTanker(dt,rdt){if(!S||takingOff()){hideTankerRig();return} if(S.phas
     tk.outT=0; tk.contact=1; tk.flow=snug?1:0.5; tk.why=''; tk.fuel=Math.min(1,(tk.fuel||0)+(dt/13)*tk.flow); fuelRumble();
     fuelGlow.visible=true; fuelGlow.material.opacity=.05; fuelGlow.position.set(bx+(podPoint().x-bx)*.45, by+(podPoint().y-by)*.45, bz+(podPoint().z-bz)*.45); fuelGlow.scale.setScalar(1.15);
     fuelMist.visible=false;
-    if(tk.fuel>=1){S.fuelDone=1; S.refuelSafe=8; S.calmLeft=8; tk.lock='done'; tk.fullAt=S.t; tk.hideAt=S.t+3.6; tk.flow=0; tk.breakSide=0; const _rp=podPoint(); tk.reelFrom={x:bx-_rp.x,y:by-_rp.y,z:bz-_rp.z}; if(practice!=='tanker')rememberTanker(); S.score=(S.score||0)+4000; fuelClunk(); S.shake=Math.max(S.shake,.06); hideFuelFx(); setDirLights('HOLD'); haptic('full'); gagAhh(); msg('TANK FULL'); S.msgT=2.4}
+    if(tk.fuel>=1){S.fuelDone=1; S.refuelSafe=8; S.calmLeft=8; tk.lock='done'; tk.fullAt=S.t; tk.hideAt=S.t+3.6; tk.flow=0; tk.breakSide=0; const _rp=podPoint(); tk.reelFrom={x:bx-_rp.x,y:by-_rp.y,z:bz-_rp.z}; if(practice!=='tanker')rememberTanker(); S.score=(S.score||0)+4000; fuelClunk(); S.shake=Math.max(S.shake,.06); hideFuelFx(); setDirLights('HOLD'); haptic('full'); gagAhh(); msg('TANK FULL'); S.msgT=2.4; placeRunIn()}
   } else {
     tk.flow=Math.max(0,(tk.flow||0)-dt*.5); tk.contact=1; hideFuelFx(); tk.outT=(tk.outT||0)+(rdt||dt);
     if(tk.outT>1&&flown){releaseContact(tk); fuelClunk(); S.shake=Math.max(S.shake,.06); setDirLights(''); msg('DISCONNECT')}
@@ -2498,7 +2498,7 @@ function update(rdt){
   mslAudioUpd(m,dt);{const dj=m.p.distanceTo(S.pos);if(!m.ws&&dj<260&&(m.decoy||m.lost)){m.ws=1; if(!useSnd('pass',m.p)){whoosh();passBy(m.p)} S.shake=Math.max(S.shake,.25)}}
   if(!m.decoy&&!m.lost&&!S.cine&&m.hud){m._warnShown=(m._warnShown||0)+dt; if(threatBehind(m.p))warnSix('SAM')}
   if(!m.decoy&&!m.lost&&Math.min(m.cpa??1e9,m.p.distanceTo(S.pos))<75){ if(m.homeShot){m.lost=true; if(!m._paid){m._paid=1; payClose('sam',450,'SAM — WIDE')} msg('SAM — WIDE')} else if(S.safe||S.cine){m.lost=true; msg('GRACE — SAM LOST')} else if(!m.hud||(m._warnShown||0)<2.6){m.p.addScaledVector(fwd,-55); if(threatBehind(m.p))warnSix('SAM')} else {mslAudioStop(m);S.missile=null;msl.visible=false;mslG.visible=false;S.sites[m.site].next=samNext(4);nightKick(.16);$('flash').style.transition='none';$('flash').style.background='#ffb070';$('flash').style.opacity=NIGHT_ON?.22:.85;setTimeout(()=>{$('flash').style.transition='opacity 1.4s';$('flash').style.opacity=0},NIGHT_ON?160:90);if(!useSnd('boom',S.pos)){src(SB.sub08,.8,AC.bigB,{pri:1,fadeIn:.008,tag:'heavy:sub08'});if(SB.hitsub)src(SB.hitsub,.85,AC.bigB,{pri:1,fadeIn:.008,tag:'heavy:hitsub'});if(AC){if(SB.impact)src(SB.impact,.9,AC.bigB,{pri:1,fadeIn:.008,tag:'heavy:impact'});else thud(AC.bigB,.9,55,22,1.6); }}S.shake=1;;noteHit('SAM',m.p,{hud:1,warn:m._warnShown||0});S.hp--;haptic('hit');if(S.hp>0){fire(tmp.copy(S.pos).addScaledVector(fwd,-30),.35);msg('HIT! AIRFRAME DAMAGED — ONE MORE HIT IS FATAL');S.dmgT=3;return}fire(S.pos,.9);return die('SAM', threatBehind(m.p)?'SIX O\'CLOCK':'')}}
-  if(m.p.y<H(m.p.x,m.p.z)||m.life<=0||(m.decoy&&m.dt<=0)){const pd=m.p.distanceTo(S.pos);fire(m.p,m.decoy?.45:.25);if(m.decoy){spr(m.p,0xfff0d0,90,.35,null,{add:true,tex:glowTex,fog:false,grow:120,must:1});for(let k=0;k<30;k++)spr(m.p,0xffc080,3,1.4,new THREE.Vector3(rnd(160),rnd(160),rnd(160)),{add:true,tex:glowTex,g:20,fog:false,must:1});if(pd<1200){S.shake=Math.max(S.shake,.2+.5*(1-pd/1200));heavy('sub08',.45*(1-pd/1500),1.35)}}boomSfx(false,m.p);if(AC&&pd<4000){psrc('hitsub',.4,m.p,true,{ref:280,rate:.95,pri:1,fadeIn:.008,tag:'psrc:hitsub'});if(!psrc('impact',.4,m.p,true,{ref:250,rate:.9,pri:1,fadeIn:.008,tag:'psrc:impact'})){const pn=mkPan(true,150);setP0(pn,m.p);pn.connect(AC.out);thud(pn,.85,55,24,1.3);setTimeout(()=>{if(pn._hrtf){hrtfN=Math.max(0,hrtfN-1);pn._hrtf=0} try{pn.disconnect()}catch(e){}},1800)}}mslAudioStop(m);if(!m.homeShot&&S.sites[m.site])S.sites[m.site].next=samNext(2.5);if(m.homeShot)S.homeSamNext=(S.t||0)+10;S.missile=null;msl.visible=false;mslG.visible=false;if(!S.dead&&!m.def){if(!m._paid&&(m.cpa||1e9)<220&&(m.cpa||0)>70){m._paid=1; payClose('sam',450,'SAM — CLOSE')} S.defeated++;msg(m.lost?'MISSILE LOST — TERRAIN MASK':'MISSILE DEFEATED')}}}
+  if(m.p.y<(m.homeShot?H(m.p.x,m.p.z):groundY(m.p.x,m.p.z))||m.life<=0||(m.decoy&&m.dt<=0)){const pd=m.p.distanceTo(S.pos);fire(m.p,m.decoy?.45:.25);if(m.decoy){spr(m.p,0xfff0d0,90,.35,null,{add:true,tex:glowTex,fog:false,grow:120,must:1});for(let k=0;k<30;k++)spr(m.p,0xffc080,3,1.4,new THREE.Vector3(rnd(160),rnd(160),rnd(160)),{add:true,tex:glowTex,g:20,fog:false,must:1});if(pd<1200){S.shake=Math.max(S.shake,.2+.5*(1-pd/1200));heavy('sub08',.45*(1-pd/1500),1.35)}}boomSfx(false,m.p);if(AC&&pd<4000){psrc('hitsub',.4,m.p,true,{ref:280,rate:.95,pri:1,fadeIn:.008,tag:'psrc:hitsub'});if(!psrc('impact',.4,m.p,true,{ref:250,rate:.9,pri:1,fadeIn:.008,tag:'psrc:impact'})){const pn=mkPan(true,150);setP0(pn,m.p);pn.connect(AC.out);thud(pn,.85,55,24,1.3);setTimeout(()=>{if(pn._hrtf){hrtfN=Math.max(0,hrtfN-1);pn._hrtf=0} try{pn.disconnect()}catch(e){}},1800)}}mslAudioStop(m);if(!m.homeShot&&S.sites[m.site])S.sites[m.site].next=samNext(2.5);if(m.homeShot)S.homeSamNext=(S.t||0)+10;S.missile=null;msl.visible=false;mslG.visible=false;if(!S.dead&&!m.def){if(!m._paid&&(m.cpa||1e9)<220&&(m.cpa||0)>70){m._paid=1; payClose('sam',450,'SAM — CLOSE')} S.defeated++;msg(m.lost?'MISSILE LOST — TERRAIN MASK':'MISSILE DEFEATED')}}}
  updRounds(rdt);
  S.brk=Math.max(0,S.brk-rdt);S.brkCD=Math.max(0,S.brkCD-rdt);S.ecm=Math.max(0,S.ecm-rdt);S.ecmCD=Math.max(0,S.ecmCD-rdt);S.teachT=Math.max(0,S.teachT-rdt);S.dmgT=Math.max(0,(S.dmgT||0)-rdt);
  S.exT=(S.exT||0)-rdt;if(!S.cine&&S.exT<=0){S.exT=MOB?.07:.045;const thr=S.thr,sz=1.5+thr*5,life=1.2+thr*2.2,op=.25+thr*.45;spr(tmp.copy(S.pos).addScaledVector(fwd,-8-thr*4),0x3a3732,sz,life,new THREE.Vector3(rnd(2+thr*3),1+thr*2,rnd(2+thr*3)),{grow:4+thr*10,o:op,drag:.4,must:thr>.55});if(thr>.75&&Math.random()<.4)spr(tmp.copy(S.pos).addScaledVector(fwd,-7),0xffa060,2+thr*2,.18,null,{add:true,tex:glowTex,fog:false})}
@@ -2826,7 +2826,10 @@ function applyLook(s){const rain=$('rain'); if(rain)rain.classList.toggle('on',s
 }
 function seaMission(s){return !!(s&&!s.fromUrl&&((s.campN|0)%2===0)&&(s.campN|0)>0)}
 function seaSpot(rng){return {x:-10400-rng()*2200, y:8, z:-4600+rng()*1800, side:1}}
-function layoutSeaSites(rng,bx,bz){const inbound={x:bx+(0-bx)*0.42, z:bz+(9000-bz)*0.28}; const spots=[[inbound.x,inbound.z],[bx+Math.cos(rng()*6)*1600,bz+Math.sin(rng()*6)*1600],[bx-900,bz+700]]; for(let i=0;i<3;i++){const x=spots[i][0], z=spots[i][1]; SITES[i].p.set(x,6,z); const g=SITE_G[i]; if(g)g.position.set(x,6,z)} SAMP.copy(SITES[2].p)}
+function seaRunIn(){const bx=BUNK.x,bz=BUNK.z,dist=9000,east=-5200-bx; let x,z; if(east>=dist){x=bx+dist; z=bz} else {const dx=east/dist, dz=Math.sqrt(Math.max(0,1-dx*dx)); x=-5200; z=bz+dz*dist} const yaw=Math.atan2(-(bx-x),-(bz-z)); return {x,y:70,z,yaw}}
+function landRunIn(){const z=300,x=vx(z); return {x,y:Math.max(groundY(x,z),H(x,z))+70,z,yaw:0}}
+function placeRunIn(){if(S._runIn||practice||!SORTIE||(SORTIE.campN|0)<2)return; S._runIn=1; const p=SORTIE.sea?seaRunIn():landRunIn(); S.pos.set(p.x,p.y,p.z); S.yaw=p.yaw; S.pitch=0; S.roll=0; S.thr=.7; S.spd=85+.7*195; S.descendCue=0; msg('RUN-IN — SETTLE'); S.msgT=2.6; const f=$('tofade'); if(f){f.style.transition='none'; f.style.opacity='1'; f.classList.add('on'); requestAnimationFrame(()=>{f.style.transition=''; f.style.opacity=''})} if(!S.to)S.to={fade:0}; S.to.fade=0.7}
+function layoutSeaSites(rng,bx,bz){const rin=seaRunIn(); const fx=-Math.sin(rin.yaw),fz=-Math.cos(rin.yaw),rx=-fz,rz=fx; const ahead=(d,side)=>[rin.x+fx*d+rx*side, rin.z+fz*d+rz*side]; const spots=[ahead(3800,480),ahead(5400,-620),[bx+Math.cos(rng()*6)*800,bz+Math.sin(rng()*6)*800]]; for(let i=0;i<3;i++){const x=spots[i][0], z=spots[i][1]; SITES[i].p.set(x,6,z); const g=SITE_G[i]; if(g)g.position.set(x,6,z)} SAMP.copy(SITES[2].p)}
 function applyPracticeLayout(){BUNK.copy(LAY.bunk); SITES.forEach((s,i)=>s.p.copy(LAY.sites[i])); SAMP.copy(LAY.samp); SORTIE.kind='bunker'; SORTIE.sea=0; SORTIE.fuelK=1; SORTIE.aaaK=1; SORTIE.samK=1; SORTIE.campN=0; syncTargetVisual(); applyLook({time:'day',sky:'clear'})}
 function pageSeed(){try{const q=new URLSearchParams(location.search).get('seed'); if(q)return (+q)>>>0}catch(e){} if(window.__seed!=null)return window.__seed>>>0; return null}
 function applySortie(seed){const s=sortieFrom(seed==null?SORTIE.seed:seed); const url=pageSeed(); s.fromUrl=url!=null&&!window.__forceCamp; s.campN=s.fromUrl?1:(campRec().n||1); dressCampaign(s); s.sea=seaMission(s)?1:0; if(s.sea){s.kind='bunker'; s.targetName='BUNKER'; s.targetLong='HARDENED C2 ON THE SEA ROCK'} Object.assign(SORTIE,s);
