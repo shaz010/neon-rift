@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x53 — fighters spawn in front
+
+17x52 stays. During the run in, a fighter is placed in front of the jet, on every mission including mission 1. The way home keeps the offset it has now.
+
+Stamp `s17 · 17x53`. Cache `strike-17-17x53`.
+
 ## s17 · 17x52 — fighters spawn like mission 1
 
 17x51 stays. On mission 2 and later, a new fighter uses the same nose and beam offset as mission 1. The rear offset that was added for those missions is only used on the way home.
