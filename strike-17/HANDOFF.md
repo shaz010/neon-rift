@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x48 — the joke starts on mission 6
+
+17x47 stays, including the way home and the two missiles you can shoot. The funny refuel now plays on mission 6, then every five missions (6, 11, 16). The campaign stops at 12 and does not wrap, so the joke is on 6 and 11. Mission 1 and the other missions keep the clank and the horn. Practice still plays it when FUNNY REFUEL is on. Off still mutes it everywhere.
+
+Stamp `s17 · 17x48`. Cache `strike-17-17x48`.
+
 ## s17 · 17x47 — a joke on some missions, and two missiles you can kill
 
 17x46 stays quiet on the way home, and the way-home aim is the same. The funny refuel plays on practice and on missions 1, 6, and 11. Other missions keep the clank and the horn. Two missiles launch on the way home, outside 8 km. Shooting one destroys it. Letting one come close does not take a hit.
