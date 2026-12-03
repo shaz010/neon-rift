@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x50';
+const BUILD_V='17x51';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x50';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x50';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x50';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x50';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x50';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x50';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x50';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x50';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x51';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x51';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x51';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x51';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x51';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x51';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x51';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x51';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x50').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x51').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x50').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x51').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1564,6 +1564,7 @@ function killSite(i){const s=S.sites[i];if(!s||s.dead)return;s.dead=1;s.st='off'
  const P=SITES[i].p;fire(P,.65);spr(new THREE.Vector3(P.x,P.y+8,P.z),0xffe0b0,76,.45,null,{add:true,tex:glowTex,fog:false,grow:90,must:1});boomSfx(false,P);S.defeated++;msg(SITES[i].n+' DESTROYED')}
 function updRounds(rdt){for(let i=rounds.length-1;i>=0;i--){const r=rounds[i];r.px=r.p.x;r.py=r.p.y;r.pz=r.p.z;r.p.addScaledVector(r.v,rdt);r.life-=rdt;if(r.m){r.m.visible=true;r.m.position.copy(r.p)}
   let hit=false;const m=S.missile;if(m&&segNear(r.px,r.py,r.pz,r.p.x,r.p.y,r.p.z,m.p.x,m.p.y,m.p.z)<MSL_HIT){splashMissile(m);hit=true}
+  if(!hit&&S.bandit&&S.bandit.msl&&S.bandit.msl.front){const bm=S.bandit.msl; if(segNear(r.px,r.py,r.pz,r.p.x,r.p.y,r.p.z,bm.p.x,bm.p.y,bm.p.z)<MSL_HIT){const P=bm.p.clone(); fire(P,.55); spr(P,0xfff0d0,86,.4,null,{add:true,tex:glowTex,fog:false,grow:100,must:1}); boomSfx(false); haptic('kill'); S.defeated++; msg('MISSILE DESTROYED'); S.bandit.msl=null; S.bandit.state='slash'; S.bandit.timer=3.2; hit=true}}
   if(!hit){for(let k=0;k<SITES.length;k++){if(S.sites[k].dead)continue;const P=SITES[k].p;if(segNear(r.px,r.py,r.pz,r.p.x,r.p.y,r.p.z,P.x,P.y+5,P.z)<SITE_HIT){killSite(k);hit=true;break}}}
   if(!hit&&S.bandit&&!S.bandit.dead&&!(S.bandit.flare>0)&&segNear(r.px,r.py,r.pz,r.p.x,r.p.y,r.p.z,S.bandit.p.x,S.bandit.p.y,S.bandit.p.z)<40){hitBandit();hit=true}
   if(!hit&&S.wing&&!S.wing.dead&&segNear(r.px,r.py,r.pz,r.p.x,r.p.y,r.p.z,S.wing.p.x,S.wing.p.y,S.wing.p.z)<40){S.wing.hp--;if(S.wing.hp<=0){haptic('kill');S.wing.dead=1;if(wingMesh)wingMesh.visible=false;fire(S.wing.p,1.1);boomSfx(false,S.wing.p);radio('Splash two')}else msg('WINGMAN HIT  '+S.wing.hp);hit=true}
@@ -1584,7 +1585,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x50').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x51').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -1741,15 +1742,16 @@ function updBandit(rdt){if(!S||S.dead||takingOff()||S.calm||S.gridSafe)return; i
  b.breakSide=(side.x*rel.x+side.z*rel.z)>0?'LEFT':'RIGHT';
  if(S.cine){b.settle=0; b._warnShown=0; b.warnAt=null; b.hud=0; if(b.msl){b.msl._sixT=0; b.msl.hud=0}}
  if(behind&&dist<(S.home?1800:620)&&(b.state==='merge'||b.state==='slash'||b.state==='six')&&!(S.refuelSafe>0)&&!(b.ace&&b.state==='extend')){if(!S.cine&&b.hud){if(b.warnAt==null){b.warnAt=S.t; const near=S.home?1200:520, park=S.home?1500:760; if(dist<near){const k=park/Math.max(90,dist); const rx=b.p.x-S.pos.x, rz=b.p.z-S.pos.z; b.p.x=S.pos.x+rx*k; b.p.z=S.pos.z+rz*k}} b._warnShown=(b._warnShown||0)+rdt; b.settle=(b.settle||0)+rdt; warnSix(b.ace?'RAVEN':'BANDIT')} const need=b.ace?Math.max(1.6,2.15-Math.min(4,b.sharp||0)*0.1):1.6; const warned=!S.cine&&!!b.hud&&(b._warnShown||0)>=2.6; if(b.ace&&(b.settle||0)>need*0.85&&(S.brk>0||(S.flareT||0)>0)&&!b._dodged){b._dodged=1; payClose('raven',650,'RAVEN — DODGED')} if(dist<620&&warned&&b.settle>need&&!b.gunned&&S.brk<=0&&!(S.flareT>0)&&!S.safe){b.gunned=1; b.settle=0; const warnFor=+(b._warnShown||0).toFixed(2); S.hp--; haptic('hit'); nightKick(.1); S.shake=Math.max(S.shake,.4); (S.hitLog=S.hitLog||[]).push({m:(SORTIE&&SORTIE.campN)||1,by:b.ace?'RAVEN':'BANDIT',warn:warnFor,hud:1,post:(S.phase==='egress'||S.home)?1:0}); b.warnAt=null; b._warnShown=0; b.hud=0; if(b.ace&&S.hp<=0)S.aceHitYou=1; if(S.hp>0){fire(S.pos,.28); msg(b.ace?'HIT — RAVEN':'HIT — BANDIT'); b.state='extend'; b.timer=2.6} else {fire(S.pos,.8); die(b.ace?'RAVEN':'BANDIT','SIX O\'CLOCK'); return}}} else {b.settle=Math.max(0,(b.settle||0)-rdt); if(!behind||dist>(S.home?2200:780)){b._dodged=0; b.warnAt=null; b._warnShown=0}}
- if(b.state==='merge'){ if(!behind&&closing&&dist<980&&dist>160){b.state='headon'; b.timer=1.8; if(!b.passSign)b.passSign=Math.random()<.5?1:-1; if(!(b.holdMsg>0))msg(b.ace?'RAVEN — NOSE':'BANDIT — NOSE')} else if(behind&&dist<860&&dist>140){b.state='six'; b.timer=3.6} else if(b.timer<=0){b.state=b._up?'dive':'climb'; b._up=!b._up; b.timer=b.state==='climb'?2.8:2.3} }
+ if(b.state==='merge'){ if(!b.ace&&!behind&&!b.msl&&!b._lastFront&&dist>=1900&&dist<=2600&&samForward(b.p)&&!S.safe&&!S.cine&&!(S.refuelSafe>0)){ const dir=S.pos.clone().sub(b.p); const md=dir.length()||1; b.msl={p:b.p.clone(), v:dir.multiplyScalar(380/md), life:7.5, spoiled:0, front:1}; b.state='missile'; b.timer=5; msg('MISSILE'); S.threats=(S.threats||0)+1; if(S._firstThreat==null)S._firstThreat=S.t; b._lastFront=1 } else if(!behind&&closing&&dist<980&&dist>160){b.state='headon'; b.timer=1.8; if(!b.passSign)b.passSign=Math.random()<.5?1:-1; if(!(b.holdMsg>0))msg(b.ace?'RAVEN — NOSE':'BANDIT — NOSE')} else if(behind&&dist<860&&dist>140){b.state='six'; b.timer=3.6} else if(b.timer<=0){b.state=b._up?'dive':'climb'; b._up=!b._up; b.timer=b.state==='climb'?2.8:2.3} }
  else if(b.state==='headon'){ if(behind||b.timer<=0){b.state=behind?'six':'extend'; b.timer=behind?3.4:2.4; b.passes=(b.passes||0)+1} }
  else if(b.state==='six'){ if(!b.ace&&(b.passes||0)>=1&&behind&&dist<900&&dist>280&&b.timer<2.1&&!(S.wing&&(S.wing.settle||0)>0.3)&&!b.gunned){b.state='lock'; b.timer=2.8; warnSix('BANDIT MISSILE')} else if(!behind||dist>1000){b.state='merge'; b.timer=4.2} else if(b.timer<=0){b.state='extend'; b.timer=2.4; b.passes=(b.passes||0)+1} }
  else if(b.state==='extend'||b.state==='climb'||b.state==='dive'||b.state==='slash'||b.state==='break'){ if(b.timer<=0||b.state==='break'){b.state='merge'; b.timer=4.5} }
- else if(b.state==='lock'){ if(!b._called)b._called=1; if(b.timer<=0){ b.msl={p:b.p.clone(), v:_bf.clone().multiplyScalar(380), life:7.5, spoiled:0}; b.state='missile'; b.timer=5; msg('MISSILE'); S.threats=(S.threats||0)+1 } }
+ else if(b.state==='lock'){ if(!b._called)b._called=1; if(b.timer<=0){ b.msl={p:b.p.clone(), v:_bf.clone().multiplyScalar(380), life:7.5, spoiled:0}; b._lastFront=0; b.state='missile'; b.timer=5; msg('MISSILE'); S.threats=(S.threats||0)+1 } }
  else if(b.state==='missile'){ if(b.timer<=0&&!b.msl){b.state='slash'; b.timer=3.2} }
  const ms=b.msl; if(ms){ ms.life-=rdt; const tp=S.pos.clone().sub(ms.p); const md=tp.length()||1; const wantV=tp.multiplyScalar(1/md).multiplyScalar(ms.spoiled?160:460); ms.v.lerp(wantV,clamp(rdt*2.4,0,1)); if(ms.spoiled)ms.v.y-=50*rdt; ms.p.addScaledVector(ms.v,rdt); spr(ms.p,0xffd090,2.4,.12,null,{add:true,tex:glowTex,fog:false,must:1}); spr(ms.p,0xfff2d8,7,.32,ms.v.clone().multiplyScalar(-.05),{add:true,tex:glowTex,fog:false,grow:16,o:.5}); if(((S.flareT||0)>0||S.brk>0)&&md<800)ms.spoiled=1;
-  if(S.cine){ms._sixT=0; ms.hud=0} else if(threatBehind(ms.p)&&ms.hud){ms._sixT=(ms._sixT||0)+rdt; warnSix('BANDIT MISSILE')} else ms._sixT=0;
-  if(!ms.spoiled&&md<58){ const armed=!S.cine&&(ms._sixT||0)>=2.6&&!!ms.hud; if(S.safe||!armed){ms.p.addScaledVector(fwd,-30)} else {b.msl=null; const warnFor=+((ms._sixT||0)).toFixed(2); S.hp--; haptic('hit'); nightKick(.16); S.shake=Math.max(S.shake,.7); (S.hitLog=S.hitLog||[]).push({m:(SORTIE&&SORTIE.campN)||1,by:'BANDIT MISSILE',warn:warnFor,hud:1,post:(S.phase==='egress'||S.home)?1:0}); if(S.hp>0){fire(S.pos,.4); msg('HIT — BANDIT MISSILE')} else {fire(S.pos,.9); die('BANDIT MISSILE','SIX O\'CLOCK'); return}} }
+  if(ms.front){ if(S.cine)ms._warnShown=0; else if(samForward(ms.p)) ms._warnShown=(ms._warnShown||0)+rdt }
+  else if(S.cine){ms._sixT=0; ms.hud=0} else if(threatBehind(ms.p)&&ms.hud){ms._sixT=(ms._sixT||0)+rdt; warnSix('BANDIT MISSILE')} else ms._sixT=0;
+  if(!ms.spoiled&&md<58){ const armed=ms.front?(!S.cine&&samForward(ms.p)&&(ms._warnShown||0)>=2.6):(!S.cine&&(ms._sixT||0)>=2.6&&!!ms.hud); const warnFor=ms.front?+((ms._warnShown||0)).toFixed(2):+((ms._sixT||0)).toFixed(2); if(S.safe||!armed){ms.p.addScaledVector(fwd,-30)} else {b.msl=null; S.hp--; haptic('hit'); nightKick(.16); S.shake=Math.max(S.shake,.7); (S.hitLog=S.hitLog||[]).push({m:(SORTIE&&SORTIE.campN)||1,by:'BANDIT MISSILE',warn:warnFor,hud:1,post:(S.phase==='egress'||S.home)?1:0}); if(S.hp>0){fire(S.pos,.4); msg('HIT — BANDIT MISSILE')} else {fire(S.pos,.9); die('BANDIT MISSILE','SIX O\'CLOCK'); return}} }
   else if(ms.life<=0||ms.p.y<H(ms.p.x,ms.p.z)+6){b.msl=null; msg(ms.spoiled?'MISSILE — FLARES':'MISSILE — WIDE'); if(b.state==='missile'){b.state='slash'; b.timer=3.2}} }
  if(b.hp<=6&&Math.random()<.5)spr(b.p,0x2c2926,5,2.2,new THREE.Vector3(rnd(4),3,rnd(4)),{grow:10,o:.7,must:1});
  if(b.hp<=3&&Math.random()<.55)spr(b.p,0xff5a18,2.8,.28,null,{add:true,tex:glowTex,fog:false,must:1});
@@ -2832,7 +2834,7 @@ function seaMission(s){return !!(s&&!s.fromUrl&&((s.campN|0)%2===0)&&(s.campN|0)
 function seaSpot(rng){return {x:-10400-rng()*2200, y:8, z:-4600+rng()*1800, side:1}}
 function seaRunIn(){const bx=BUNK.x,bz=BUNK.z,dist=9000,east=-5200-bx; let x,z; if(east>=dist){x=bx+dist; z=bz} else {const dx=east/dist, dz=Math.sqrt(Math.max(0,1-dx*dx)); x=-5200; z=bz+dz*dist} const yaw=Math.atan2(-(bx-x),-(bz-z)); return {x,y:70,z,yaw}}
 function landRunIn(){const z=300,x=vx(z); return {x,y:Math.max(groundY(x,z),H(x,z))+70,z,yaw:0}}
-function placeRunIn(){if(S._runIn||practice||!SORTIE||(SORTIE.campN|0)<2)return; S._runIn=1; const p=SORTIE.sea?seaRunIn():landRunIn(); S.pos.set(p.x,p.y,p.z); S.yaw=p.yaw; S.pitch=0; S.roll=0; S.thr=.7; S.spd=85+.7*195; S.descendCue=0; msg('RUN-IN — SETTLE'); S.msgT=2.6; const f=$('tofade'); if(f){f.style.transition='none'; f.style.opacity='1'; f.classList.add('on'); requestAnimationFrame(()=>{f.style.transition=''; f.style.opacity=''})} if(!S.to)S.to={fade:0}; S.to.fade=0.7}
+function placeRunIn(){if(S._runIn||practice||!SORTIE)return; S._runIn=1; const p=SORTIE.sea?seaRunIn():landRunIn(); S.pos.set(p.x,p.y,p.z); S.yaw=p.yaw; S.pitch=0; S.roll=0; S.thr=.7; S.spd=85+.7*195; S.descendCue=0; msg('RUN-IN — SETTLE'); S.msgT=2.6; const f=$('tofade'); if(f){f.style.transition='none'; f.style.opacity='1'; f.classList.add('on'); requestAnimationFrame(()=>{f.style.transition=''; f.style.opacity=''})} if(!S.to)S.to={fade:0}; S.to.fade=0.7}
 function sealTank(tk){if(!S||!tk)return; if(S.fuelDone){placeRunIn(); return} tk.fuel=1; S.fuelDone=1; S.refuelSafe=8; S.calmLeft=8; tk.lock='done'; tk.fullAt=S.t; tk.hideAt=S.t+3.6; tk.flow=0; tk.breakSide=0; const b=tk.basket||{x:S.pos.x,y:S.pos.y,z:S.pos.z}; const _rp=podPoint(); tk.reelFrom={x:b.x-_rp.x,y:b.y-_rp.y,z:b.z-_rp.z}; if(practice!=='tanker')rememberTanker(); S.score=(S.score||0)+4000; fuelClunk(); S.shake=Math.max(S.shake,.06); hideFuelFx(); setDirLights('HOLD'); haptic('full'); gagAhh(); msg('TANK FULL'); S.msgT=2.4; placeRunIn()}
 function layoutSeaSites(rng,bx,bz){const rin=seaRunIn(); const fx=-Math.sin(rin.yaw),fz=-Math.cos(rin.yaw),rx=-fz,rz=fx; const ahead=(d,side)=>[rin.x+fx*d+rx*side, rin.z+fz*d+rz*side]; const spots=[ahead(3800,150),ahead(5400,-180),[bx+Math.cos(rng()*6)*800,bz+Math.sin(rng()*6)*800]]; for(let i=0;i<3;i++){const x=spots[i][0], z=spots[i][1]; SITES[i].p.set(x,6,z); const g=SITE_G[i]; if(g)g.position.set(x,6,z)} SAMP.copy(SITES[2].p)}
 function applyPracticeLayout(){BUNK.copy(LAY.bunk); SITES.forEach((s,i)=>s.p.copy(LAY.sites[i])); SAMP.copy(LAY.samp); SORTIE.kind='bunker'; SORTIE.sea=0; SORTIE.fuelK=1; SORTIE.aaaK=1; SORTIE.samK=1; SORTIE.campN=0; syncTargetVisual(); applyLook({time:'day',sky:'clear'})}
