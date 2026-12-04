@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x56 — falling rain and falling snow
+
+17x55 stays. Rain falls on missions 3, 7 and 12. Snow falls on missions 2, 5 and 9. The valley snow on 5 and 9 is unchanged. Mission 2 stays a clear dusk sea mission, with flakes only.
+
+Stamp `s17 · 17x56`. Cache `strike-17-17x56`.
+
 ## s17 · 17x55 — the gag stays on 6 and 11, and the look arrives with the mission
 
 17x54 stays. Funny refuel plays only on missions 6 and 11, and a slurp already playing stops when the sortie changes. Coming off the carrier paints that sortie's sky and snow.

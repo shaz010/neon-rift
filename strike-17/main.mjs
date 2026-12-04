@@ -1,20 +1,20 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x55';
+const BUILD_V='17x56';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
 showPatch();
 
 import * as THREE from 'three';
-import {Sky} from './vendor/jsm/objects/Sky.js?v=17x55';
-import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x55';
-import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x55';
-import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x55';
-import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x55';
-import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x55';
-import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x55';
-import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x55';
+import {Sky} from './vendor/jsm/objects/Sky.js?v=17x56';
+import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js?v=17x56';
+import {Pass,FullScreenQuad} from './vendor/jsm/postprocessing/Pass.js?v=17x56';
+import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js?v=17x56';
+import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js?v=17x56';
+import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js?v=17x56';
+import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js?v=17x56';
+import {clone as cloneSkin} from './vendor/jsm/utils/SkeletonUtils.js?v=17x56';
 const $=id=>document.getElementById(id);
 // Orientation hint only. Rotation lock on iOS never fires orientationchange and
 // never updates the angle, so a full-screen gate stays up and swallows taps.
@@ -474,7 +474,7 @@ bunker.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sam.t
 // ---------- GLB jet (F-35 Lightning II by bohmerang, Sketchfab) ----------
 jet.traverse(o=>{if(o.isMesh&&o!==jet.userData.sh)o.castShadow=true});
 window.__glb='loading';
-import('./vendor/jsm/loaders/GLTFLoader.js?v=17x55').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
+import('./vendor/jsm/loaders/GLTFLoader.js?v=17x56').then(({GLTFLoader})=>new GLTFLoader().load('models/f35.glb',gl=>{
  const m=gl.scene;const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
  const ax=sz.x>sz.z?'x':'z';const wrap=new THREE.Group();m.position.sub(ct);wrap.add(m);
  const L=Math.max(sz.x,sz.z);wrap.scale.setScalar(14.5/L);
@@ -595,7 +595,7 @@ function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x55').then(({GLTFLoader})=>{
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x56').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
@@ -1585,7 +1585,7 @@ function ensureBanditMesh(){if(banditMesh)return banditMesh; const g=new THREE.G
  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,1.6),camo); fin.position.set(0,1.2,5.2);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.3,1.7,.4), new THREE.MeshStandardMaterial({color:0xc42828,roughness:.4,emissive:0x5a1414,emissiveIntensity:.4})); stripe.position.set(0,1.35,5.55);
  ace.add(body,wing,fin,stripe); g.add(ace); scene.add(g); banditMesh=g;
- import('./vendor/jsm/loaders/GLTFLoader.js?v=17x55').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+ import('./vendor/jsm/loaders/GLTFLoader.js?v=17x56').then(({GLTFLoader})=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   loader.load('models/deck/f15.glb', gl=>{ const hold=g.getObjectByName('hold'); if(hold)hold.visible=false; const m=gl.scene; m.rotation.y=Math.PI; m.traverse(o=>{ if(!o.isMesh)return; const n=o.name||''; if(/Landing_Gear|Tires/i.test(n)){o.visible=false; return} o.castShadow=true; o.receiveShadow=true; const mats=[].concat(o.material||[]); mats.forEach(mt=>{ if(mt)mt.fog=false; if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=Math.max(mt.envMapIntensity||1,1.35); mt.roughness=Math.min(mt.roughness??.45,.48); mt.emissive=mt.emissive||new THREE.Color(); mt.emissive.setHex(0x2a3138); mt.emissiveIntensity=.45} }); }); g.add(m);
    const glowMat=c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
    const abL=new THREE.Sprite(glowMat(0xff6a1a)); abL.position.set(1.15,1.95,-9.3); abL.scale.set(3.2,1.4,1); const abR=new THREE.Sprite(glowMat(0xff6a1a)); abR.position.set(-1.15,1.95,-9.3); abR.scale.set(3.2,1.4,1); m.add(abL,abR);
@@ -2602,7 +2602,13 @@ function render(){jet.position.copy(S.pos);sun.target.position.copy(S.pos);sun.p
  if(sun.castShadow){sun.shadow.needsUpdate=(shadowN++%4)===0}
  if(window.__probeCam){placeProbeCam(); try{hx.setTransform(1,0,0,1,0,0); hx.clearRect(0,0,hud.width,hud.height)}catch(e){}}
  else if(cam.fov!==60){cam.fov=60; cam.updateProjectionMatrix()}
- try{syncRtb();syncLand()}catch(e){} if(document.hidden)return; try{if(useBloom)composer.render(); else R.render(scene,cam)}catch(e){} try{if(!window.__probeCam)drawHUD()}catch(e){} try{if(!window.__probeCam)drawDeckBanner()}catch(e){} try{if(!window.__probeCam)drawStrikeCue()}catch(e){}}
+ try{syncRtb();syncLand()}catch(e){} if(document.hidden)return; try{if(useBloom)composer.render(); else R.render(scene,cam)}catch(e){} try{syncFall()}catch(e){} try{if(!window.__probeCam)drawHUD()}catch(e){} try{if(!window.__probeCam)drawDeckBanner()}catch(e){} try{if(!window.__probeCam)drawStrikeCue()}catch(e){}}
+const fallC=$('fallrain'), fallX=fallC&&fallC.getContext('2d',{alpha:true});
+const fallDrops=[]; let fallOn=0, fallW=0, fallH=0, fallMode='', fallT=0, fallLast=0;
+function fallKind(s){if(practice||!s||s.fromUrl)return ''; const n=s.campN|0; if(n===3||n===7||n===12)return 'rain'; if(n===2||n===5||n===9)return 'snow'; return ''}
+function fallWant(){if(!fallKind(SORTIE)||takingOff()||!S||S.dead)return false; const brief=$('brief'), end=$('end'); if(brief&&!brief.classList.contains('hide'))return false; if(end&&!end.classList.contains('hide'))return false; return true}
+function seedFall(mode){fallDrops.length=0; const snow=mode==='snow', n=PHONE?(snow?32:40):(snow?56:72), w=fallW||1, h=fallH||1; for(let i=0;i<n;i++) fallDrops.push(snow?{x:Math.random()*w,y:Math.random()*h,sp:70+Math.random()*90,fl:16+Math.random()*28,ph:Math.random()*6.28,a:.28+Math.random()*.32,w:1.3+Math.random()*1.6}:{x:Math.random()*w,y:Math.random()*h,len:14+Math.random()*20,sp:720+Math.random()*480,drift:-36-Math.random()*64,a:.24+Math.random()*.38,w:Math.random()<.82?1:1.35})}
+function syncFall(){window.__fall=0; if(!fallC||!fallX)return; const mode=fallWant()?fallKind(SORTIE):''; if(!mode){ if(fallOn){fallOn=0; fallMode=''; fallC.classList.remove('on'); fallX.clearRect(0,0,fallW,fallH)} return } const now=performance.now(), step=Math.min(.05, fallLast?(now-fallLast)/1000:.016); fallLast=now; const scale=PHONE?.5:.62; const w=Math.max(2,(fallC.clientWidth||innerWidth)*scale|0), h=Math.max(2,(fallC.clientHeight||innerHeight)*scale|0); if(w!==fallW||h!==fallH||mode!==fallMode){fallC.width=w; fallC.height=h; fallW=w; fallH=h; fallMode=mode; seedFall(mode)} if(!fallOn){fallOn=1; fallC.classList.add('on')} const night=!!(NIGHT_ON||(SORTIE&&SORTIE.time==='night')); fallT+=step; fallX.clearRect(0,0,w,h); if(mode==='snow'){ for(const d of fallDrops){ d.y+=d.sp*step; d.x+=Math.sin(fallT*1.1+d.ph)*d.fl*step; if(d.y>h+4){d.y=-4-Math.random()*h*.3; d.x=Math.random()*w} if(d.x<-8)d.x=w+4; else if(d.x>w+8)d.x=-4; const a=night?Math.min(.8,d.a+.22):d.a; fallX.fillStyle='rgba(236,240,244,'+a+')'; fallX.fillRect(d.x,d.y,d.w,d.w) } } else { fallX.lineCap='butt'; const dusk=SORTIE&&SORTIE.time==='dusk'; for(const d of fallDrops){ d.y+=d.sp*step; d.x+=d.drift*step; if(d.y>h+8){d.y=-d.len-Math.random()*h*.2; d.x=Math.random()*w} if(d.x<-24)d.x=w+8; const a=night?Math.min(.78,d.a+.26):d.a; fallX.strokeStyle=night?'rgba(226,232,238,'+a+')':(dusk?'rgba(96,108,118,'+a+')':'rgba(48,58,68,'+a+')'); fallX.lineWidth=d.w; fallX.beginPath(); fallX.moveTo(d.x,d.y); fallX.lineTo(d.x+d.drift*.035,d.y+d.len); fallX.stroke() } } window.__fall=mode}
 const G='rgba(182,220,174,.9)',GF='600 11px ui-monospace,"SF Mono",Menlo,monospace';
 function txt(s,x,y,sz=11,al='center',c=G){hx.font=`600 ${sz}px ui-monospace,"SF Mono",Menlo,monospace`;hx.textAlign=al;hx.fillStyle=c;hx.fillText(s,x,y)}
 function drawTakeoffHUD(){const cx=W/2;hx.shadowColor='rgba(0,0,0,.85)';hx.shadowBlur=2;
