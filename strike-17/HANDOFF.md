@@ -5,6 +5,12 @@ Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
+## s17 · 17x55 — the gag stays on 6 and 11, and the look arrives with the mission
+
+17x54 stays. Funny refuel plays only on missions 6 and 11, and a slurp already playing stops when the sortie changes. Coming off the carrier paints that sortie's sky and snow.
+
+Stamp `s17 · 17x55`. Cache `strike-17-17x55`.
+
 ## s17 · 17x54 — a set look for each mission, and snow
 
 17x53 stays. Missions 2 through 12 each use one existing time and sky. Missions 5 and 9 lower the existing snow onto the valley. Mission 1 is unchanged.
