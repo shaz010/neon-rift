@@ -1,6 +1,6 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='df59a';
+const BUILD_V='df59b';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
@@ -1723,14 +1723,17 @@ function hitBandit(){const b=S.bandit; if(!b||b.dead)return; b.hp--; spr(b.p,0xf
  else msg('BANDIT HIT  '+b.hp)}
 function threatBehind(p){if(!p||!S)return false; nose(); const dx=p.x-S.pos.x, dz=p.z-S.pos.z; return dx*fwd.x+dz*fwd.z<-30}
 function warnSix(kind){if(!S||S.dead)return; const now=S.t||0; if(S._sixAt!=null&&now-S._sixAt<1.4&&S._sixKind===kind)return; S._sixAt=now; S._sixKind=kind; S.six=kind; msg('SIX O\'CLOCK — '+kind); lockTone()}
+function revLag(craft,rdt){if(!S||!craft)return null; if(Math.abs(S.roll||0)>0.5){ if(craft._revYaw==null)craft._revYaw=craft.yaw; craft._rev=(craft._rev||0)+rdt; if(craft._rev>0.35)craft._revHold=2.8 } else if(!((craft._revHold||0)>0)){craft._rev=0; craft._revYaw=null} if((craft._revHold||0)>0){craft._revHold-=rdt; return craft._revYaw} return null}
 function updWing(rdt){const w=S.wing; if(!w)return; if(w.dead){if(wingMesh)wingMesh.visible=false; S.wing=null; return}
  nose(); const side=new THREE.Vector3(fwd.z,0,-fwd.x); if(side.lengthSq()<1e-4)side.set(1,0,0); side.normalize();
  w.extend=Math.max(0,(w.extend||0)-rdt);
- const aim=S.pos.clone().addScaledVector(fwd, w.extend>0?900:-280).addScaledVector(side, 220);
+ const hyW=revLag(w,rdt);
+ const aim=hyW==null?S.pos.clone().addScaledVector(fwd, w.extend>0?900:-280).addScaledVector(side, 220):w.p.clone().add(new THREE.Vector3(-Math.sin(hyW)*800,0,-Math.cos(hyW)*800));
  aim.y=Math.max(groundY(aim.x,aim.z)+120, S.pos.y+30);
  const to=_bd.copy(aim).sub(w.p); const distAim=to.length()||1; const want=Math.atan2(-to.x,-to.z);
  let dyaw=Math.atan2(Math.sin(want-w.yaw),Math.cos(want-w.yaw));
- w.yaw+=clamp(dyaw,-2.1*rdt,2.1*rdt); w.pitch+=(clamp(to.y/distAim,-.4,.5)-w.pitch)*clamp(rdt*1.6,0,1); w.roll=clamp(-dyaw*1.1,-.8,.8);
+ const yawCap=hyW==null?2.1:0.28;
+ w.yaw+=clamp(dyaw,-yawCap*rdt,yawCap*rdt); w.pitch+=(clamp(to.y/distAim,-.4,.5)-w.pitch)*clamp(rdt*1.6,0,1); w.roll=clamp(-dyaw*1.1,-.8,.8);
  const spd=Math.max(230,(S.spd||200)+28);
  _bf.set(-Math.sin(w.yaw)*Math.cos(w.pitch),Math.sin(w.pitch),-Math.cos(w.yaw)*Math.cos(w.pitch));
  w.p.addScaledVector(_bf,spd*rdt); const floor=(Math.abs(w.p.x)>4600?0:H(w.p.x,w.p.z))+70; if(w.p.y<floor)w.p.y=floor;
@@ -1776,6 +1779,7 @@ function updBandit(rdt){if(!S||S.dead||takingOff()||S.calm||(S.gridSafe&&S.df!==
  else if(st==='lock'||st==='missile'){aim=S.pos.clone().addScaledVector(fwd,-160); aim.y=S.pos.y+8; spd=Math.max(226,(S.spd||200)+10); turn=1.15}
  else {aim=behind0?S.pos.clone().addScaledVector(fwd,-90):S.pos.clone(); aim.y=S.pos.y+10; spd=Math.max(246,(S.spd||200)+(dist0>900?46:24)); if(dist0>900)turn=1.35}
  if(b.ace&&!(SORTIE&&SORTIE.sea)){spd=Math.max(210,(S.spd||200)+12); if((b.onTail||0)>0.55&&b.state!=='extend'&&b.state!=='climb'){b.state='extend'; b.timer=2.3; b.onTail=0; msg('RAVEN — BREAKING'); S.msgT=1.6} const gy=H(aim.x,aim.z); aim.y=Math.max(gy+55, Math.min(aim.y, gy+140)); const mid=vx(aim.z); aim.x+=(mid-aim.x)*0.4}
+ const hyB=revLag(b,rdt); if(hyB!=null){aim=b.p.clone(); aim.x+=-Math.sin(hyB)*800; aim.z+=-Math.cos(hyB)*800; aim.y=S.pos.y+8; turn=Math.min(turn,0.28); spd=Math.max(220,(S.spd||200)+8)}
  const to=_bd.copy(aim).sub(b.p), distAim=to.length()||1; const want=Math.atan2(-to.x,-to.z); let dyaw=Math.atan2(Math.sin(want-b.yaw),Math.cos(want-b.yaw));
  b.yaw+=clamp(dyaw,-turn*rdt,turn*rdt); const wantP=clamp(to.y/distAim,-.4,.48); const pRate=(st==='climb'||st==='dive')?0.62:0.38; b.pitch+=clamp(wantP-(b.pitch||0),-pRate*rdt,pRate*rdt); b.roll=clamp(-dyaw*2.4,-1.05,1.05); b.spd=spd;
  _bf.set(-Math.sin(b.yaw)*Math.cos(b.pitch),Math.sin(b.pitch),-Math.cos(b.yaw)*Math.cos(b.pitch));
@@ -2400,10 +2404,15 @@ function placeChaseCam(){if(!S)return; const span=(jet.userData&&jet.userData.sp
  const yaw=S.yaw||0, sx=Math.sin(yaw), cx=Math.cos(yaw); fillJetPts();
  let basket=null; const tk=S.tanker;
  if(tk&&tk.basket&&tankerMesh&&tankerMesh.visible&&!S.fuelDone&&S.phase==='ingress'&&!S.cine){const b=tk.basket,d=Math.hypot(b.x-S.pos.x,b.y-S.pos.y,b.z-S.pos.z); if(d<2400)basket=b}
+ let foe=null; const bk=S.bandit;
+ if(!basket&&bk&&!bk.dead&&bk.p){const dx=bk.p.x-S.pos.x, dy=bk.p.y-S.pos.y, dz=bk.p.z-S.pos.z; const d=Math.hypot(dx,dy,dz); if(d<1400&&(-sx*dx-cx*dz)>-80)foe=bk.p}
  function seat(d,bias){cam.position.set(S.pos.x+sx*d,S.pos.y+d*.32,S.pos.z+cx*d); const lift=Math.tan(vFov*.16)*d; _chaseLook.set(S.pos.x-sx*5,S.pos.y+lift,S.pos.z-cx*5);
-  if(basket&&bias>0){_chaseTry.set(basket.x,basket.y,basket.z); _chaseLook.lerp(_chaseTry,bias)} cam.up.set(0,1,0); cam.lookAt(_chaseLook)}
+  if(basket&&bias>0){_chaseTry.set(basket.x,basket.y,basket.z); _chaseLook.lerp(_chaseTry,bias)}
+  else if(foe&&bias>0){_chaseTry.set(foe.x,foe.y-18,foe.z); _chaseLook.lerp(_chaseTry,bias)}
+  cam.up.set(0,1,0); cam.lookAt(_chaseLook)}
  seat(dist,0); for(let n=0;n<5&&!jetInFrame();n++){dist*=1.16; seat(dist,0)}
- if(basket){let lo=0,hi=.7,best=0; for(let i=0;i<7;i++){const mid=(lo+hi)*.5; seat(dist,mid); if(jetInFrame(true)){best=mid; lo=mid}else hi=mid} seat(dist,best)}}
+ const focus=basket||foe, cap=basket?0.7:0.62;
+ if(focus){let lo=0,hi=cap,best=0; for(let i=0;i<7;i++){const mid=(lo+hi)*.5; seat(dist,mid); if(jetInFrame(true)){best=mid; lo=mid}else hi=mid} seat(dist,best)}}
 function aimTankerCam(){placeChaseCam(); return true}
 window.__jetBox=()=>{placeChaseCam(); cam.updateMatrixWorld(true); return _chasePts.map(p=>{const q=_chaseTmp.copy(p).project(cam); return {x:+q.x.toFixed(3),y:+q.y.toFixed(3)}})};
 window.__tankerVis=()=>({vis:!!(tankerMesh&&tankerMesh.visible), far:+cam.far.toFixed(0), beacon:!!(tankerBeacon&&tankerBeacon.visible), fuelFail:!!(S&&S.fuelFail), fuelDone:!!(S&&S.fuelDone), z:tankerMesh?Math.round(tankerMesh.position.z):null});
@@ -2687,9 +2696,9 @@ function edgeArrow(p,label,col){V.copy(p).applyMatrix4(cam.matrixWorldInverse); 
 function drawBanditHud(cx){const b=S.bandit; if(!b||b.dead)return; const bp=b.p, bs=scr(bp), bon=!!(camInFront(bp)&&bs&&bs.x>8&&bs.x<W-8&&bs.y>8&&bs.y<Hh-8);
  const fresh=(b.state||'')+'|'+(b.ace?1:0); if(_hud.bk!==fresh){_hud.bk=fresh; _hud.bAt=performance.now()} const age=(performance.now()-(_hud.bAt||0))/1000; if(age<2.4&&!strikeLive()){hx.save(); hx.globalAlpha=age<1.5?1:clamp((2.4-age)/.9,0,1); txt(b.ace?'RAVEN':'BANDIT',cx,Math.max(146,Hh*.2),13,'center','rgba(255,186,140,1)'); hx.restore()}
  if(bon){tagBox(bp,b.ace?'RAVEN':'BANDIT','rgba(255,170,120,1)',30); const tof=Math.max(.08,S.pos.distanceTo(bp)/1800); _lead.set(-Math.sin(b.yaw)*Math.cos(b.pitch||0),Math.sin(b.pitch||0),-Math.cos(b.yaw)*Math.cos(b.pitch||0)).multiplyScalar((b.spd||250)*tof).add(bp); const ls=scr(_lead); if(ls&&ls.x>4&&ls.x<W-4&&ls.y>4&&ls.y<Hh-4){hx.strokeStyle='rgba(255,230,170,1)'; hx.lineWidth=2; hx.strokeRect(ls.x-8,ls.y-8,16,16); hx.beginPath(); hx.moveTo(ls.x-16,ls.y); hx.lineTo(ls.x-8,ls.y); hx.moveTo(ls.x+8,ls.y); hx.lineTo(ls.x+16,ls.y); hx.moveTo(ls.x,ls.y-16); hx.lineTo(ls.x,ls.y-8); hx.stroke(); txt('LEAD',ls.x,ls.y-18,10,'center','rgba(255,230,170,1)'); hx.lineWidth=1; hx.strokeStyle=G} b.hud=1}
- else {edgeArrow(bp,(b.ace?'RAVEN ':'BANDIT ')+(S.pos.distanceTo(bp)/1000).toFixed(1),'rgba(255,150,90,1)'); if(S.home){const y=Math.round(Math.min(Hh*0.42, Hh-220)); txtFit('SIX — '+(b.ace?'RAVEN':'BANDIT'),W/2,y,Math.max(20,Math.round(Math.min(W,Hh)*.046)),'center','#ffd0c2'); b.hud=1} else b.hud=1}
- if(S.wing&&!S.wing.dead){const wp=S.wing.p, ws=scr(wp), won=!!(camInFront(wp)&&ws&&ws.x>8&&ws.x<W-8&&ws.y>8&&ws.y<Hh-8); if(won){tagBox(wp,'WING','rgba(255,190,150,1)',22); S.wing.hud=1} else {edgeArrow(wp,'WING '+(S.pos.distanceTo(wp)/1000).toFixed(1),'rgba(255,190,150,1)'); if(S.home){txtFit('SIX — WING',W/2,Math.round(Math.min(Hh*0.50, Hh-180)),Math.max(18,Math.round(Math.min(W,Hh)*.04)),'center','#ffd0c2'); S.wing.hud=1} else S.wing.hud=1}}
- if(b.msl){const mp=b.msl.p, ms=scr(mp), mon=!!(camInFront(mp)&&ms&&ms.x>8&&ms.x<W-8&&ms.y>8&&ms.y<Hh-8); if(mon){tagBox(mp,'MSL','rgba(255,80,60,1)',16); b.msl.hud=1} else {edgeArrow(mp,'MSL','rgba(255,80,60,1)'); if(S.home){txtFit('SIX — MISSILE',W/2,Math.round(Math.min(Hh*0.50, Hh-180)),Math.max(18,Math.round(Math.min(W,Hh)*.04)),'center','#ffb0a4'); b.msl.hud=1} else b.msl.hud=1}}
+ else {edgeArrow(bp,(b.ace?'RAVEN ':'BANDIT ')+(S.pos.distanceTo(bp)/1000).toFixed(1),'rgba(255,150,90,1)'); if(S.home&&threatBehind(bp)){const y=Math.round(Math.min(Hh*0.42, Hh-220)); txtFit('SIX — '+(b.ace?'RAVEN':'BANDIT'),W/2,y,Math.max(20,Math.round(Math.min(W,Hh)*.046)),'center','#ffd0c2'); b.hud=1} else b.hud=1}
+ if(S.wing&&!S.wing.dead){const wp=S.wing.p, ws=scr(wp), won=!!(camInFront(wp)&&ws&&ws.x>8&&ws.x<W-8&&ws.y>8&&ws.y<Hh-8); if(won){tagBox(wp,'WING','rgba(255,190,150,1)',22); S.wing.hud=1} else {edgeArrow(wp,'WING '+(S.pos.distanceTo(wp)/1000).toFixed(1),'rgba(255,190,150,1)'); if(S.home&&threatBehind(wp)){txtFit('SIX — WING',W/2,Math.round(Math.min(Hh*0.50, Hh-180)),Math.max(18,Math.round(Math.min(W,Hh)*.04)),'center','#ffd0c2'); S.wing.hud=1} else S.wing.hud=1}}
+ if(b.msl){const mp=b.msl.p, ms=scr(mp), mon=!!(camInFront(mp)&&ms&&ms.x>8&&ms.x<W-8&&ms.y>8&&ms.y<Hh-8); if(mon){tagBox(mp,'MSL','rgba(255,80,60,1)',16); b.msl.hud=1} else {edgeArrow(mp,'MSL','rgba(255,80,60,1)'); if(S.home&&threatBehind(mp)){txtFit('SIX — MISSILE',W/2,Math.round(Math.min(Hh*0.50, Hh-180)),Math.max(18,Math.round(Math.min(W,Hh)*.04)),'center','#ffb0a4'); b.msl.hud=1} else b.msl.hud=1}}
  if(b.state==='guns'||b.state==='setup'||b.state==='burst')txt('BANDIT GUNS — BREAK '+(b.breakSide||'LEFT'),cx,108,16,'center','rgba(255,176,120,.98)');
  if(b.state==='lock'||b.state==='missile')txt('MISSILE, MISSILE',cx,108,18,'center',(S.t*6|0)%2?'rgba(255,70,60,1)':'rgba(255,210,180,.95)')}
 function gridHudOn(){if(!S||!S.gridSafe||!S.grids)return false; const g=S.grids.filter(x=>!x.done).sort((a,b)=>b.z-a.z)[0]; if(!g)return false; return Math.abs(S.pos.z-g.z)<5200}
