@@ -1,7 +1,4 @@
 Launch officer for the strike-17-shooter preview.
-Original model, built for this game. No third-party mesh or texture.
-License: the project may use it in a sold iOS app. No attribution required.
-
-It uses the carrier crew skeleton, so poseShooter drives the same signal:
-yellow jersey, white cranial, dark goggles, navy trousers, dark gloves.
-The other deck crew stay on crew.glb.
+Character: Mixamo "Swat" (rigged human, T-pose).
+License: Mixamo characters are royalty-free for use in a personal or commercial game, including a sold iOS app. They may not be redistributed as a raw character file. This folder ships only the optimized mesh the game loads (models/deck/shooter.glb). The original FBX is not in the repository.
+The uniform blue was shifted to a soft yellow jersey and helmet. The face, vest, and gloves are the original texture. The Mixamo skeleton drives the launch signal.

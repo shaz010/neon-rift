@@ -1,6 +1,6 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='s17sh';
+const BUILD_V='s17sw';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
@@ -294,15 +294,25 @@ const _bombRay=new THREE.Raycaster(), _bombDir=new THREE.Vector3(), _bombNext=ne
 function bombAccel(v,dt){v.y-=BOMB_G*dt; v.multiplyScalar(Math.exp(-BOMB_DRAG*dt))}
 const _gAim=new THREE.Vector3(), _gDir=new THREE.Vector3(), _gCur=new THREE.Vector3();
 function guideBomb(b,dt){
- _gAim.set(BUNK.x, Math.max(BUNK.y+10, H(BUNK.x,BUNK.z)+6), BUNK.z);
- const dx=BUNK.x-b.p.x, dz=BUNK.z-b.p.z, dist=Math.hypot(dx, dz);
- let lift=_gAim.y;
- if(dist>140){for(let i=1;i<=5;i++){const k=i/6; lift=Math.max(lift, H(b.p.x+dx*k, b.p.z+dz*k)+70)} _gAim.y=lift}
+ // The terminal point is the bunker itself. Extra height only clears a ridge
+ // on the way in, and that extra fades out so the weapon meets the target
+ // instead of sailing over it and falling on the far side.
+ const tx=BUNK.x, tz=BUNK.z, ty=BUNK.y+8;
+ const dx=tx-b.p.x, dz=tz-b.p.z, dist=Math.hypot(dx, dz);
+ let aimY=ty;
+ if(dist>180){
+  let clearance=0;
+  const sea=!!(SORTIE&&SORTIE.sea);
+  for(let i=1;i<=5;i++){const k=i/6; const g=sea?0:H(b.p.x+dx*k, b.p.z+dz*k); clearance=Math.max(clearance, g+32-ty)}
+  const fade=clamp((dist-180)/1000,0,1);
+  aimY=ty+Math.max(0,clearance)*fade}
+ _gAim.set(tx, aimY, tz);
  _gDir.subVectors(_gAim, b.p); const L=_gDir.length()||1; _gDir.multiplyScalar(1/L);
- const sp=Math.max(160, Math.min(240, b.v.length()||180));
+ const sp=Math.max(150, Math.min(230, b.v.length()||180));
  if(b.v.lengthSq()<4) b.v.copy(_gDir).multiplyScalar(sp);
  _gCur.copy(b.v).normalize();
- _gCur.lerp(_gDir, Math.min(1, dt*(dist<200?4.5:2.2))).normalize();
+ const turn=dist<260?7.2:dist<800?4.2:2.4;
+ _gCur.lerp(_gDir, Math.min(1, dt*turn)).normalize();
  b.v.copy(_gCur).multiplyScalar(sp)}
 function bombCast(from,to){
  const dir=_bombDir.subVectors(to,from), len=dir.length();
@@ -590,10 +600,31 @@ function tintCrew(root,hex){root.traverse(o=>{if(!o.isMesh||!o.material)return;
   const list=[].concat(o.material).map(m=>{const n=(m.name||'').toLowerCase(); if(n.includes('skin')||n.includes('hair'))return m;
     const c=m.clone(); c.map=null; c.normalMap=null; c.color.setHex(hex); c.roughness=.62; c.metalness=.02; return c});
   o.material=Array.isArray(o.material)?list:list[0]; o.castShadow=true; o.frustumCulled=false;})}
-function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','spine','pelvis'];
-  const rig={},rest={}; names.forEach(n=>{const b=root.getObjectByName(n); if(!b)return; rest[n]=b.rotation.clone(); rig[n]=b}); return {rig,rest}}
+function armBones(root){
+ const mix=root.getObjectByName('mixamorigRightArm')||root.getObjectByName('mixamorig:RightArm');
+ if(mix){const names=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg'];
+  const rig={},rest={}; names.forEach(n=>{const b=root.getObjectByName('mixamorig'+n)||root.getObjectByName('mixamorig:'+n); if(!b)return; rest[n]=b.quaternion.clone(); rig[n]=b}); return {rig,rest,mix:1}}
+ const names=['upper_armL','forearmL','handL','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','spine','pelvis'];
+ const rig={},rest={}; names.forEach(n=>{const b=root.getObjectByName(n); if(!b)return; rest[n]=b.rotation.clone(); rig[n]=b}); return {rig,rest}}
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
+const _mixE=new THREE.Euler(0,0,0,'XYZ'), _mixQ=new THREE.Quaternion();
+function mixRot(pack,name,x,y,z){const b=pack.rig[name],r=pack.rest[name]; if(!b||!r)return; _mixE.set(x,y,z); _mixQ.setFromEuler(_mixE); b.quaternion.copy(r).multiply(_mixQ)}
+function poseMix(pack,t){
+ for(const n in pack.rest){const b=pack.rig[n]; if(b)b.quaternion.copy(pack.rest[n])}
+ const hip=pack.rig.Hips; if(hip&&pack._hy!=null)hip.position.y=pack._hy;
+ // T-pose arms hang at the sides. Local X drops the arm.
+ mixRot(pack,'LeftArm',1.22,0,0); mixRot(pack,'RightArm',1.22,0,0);
+ mixRot(pack,'LeftForeArm',0.4,0,0); mixRot(pack,'RightForeArm',0.4,0,0);
+ if(t==null)return;
+ if(t<1.7){mixRot(pack,'RightArm',0.28,0,-1.42); mixRot(pack,'RightForeArm',0.22+Math.sin(t*8)*0.16,0,0)}
+ else if(t<2.7){const k=sstep(1.7,2.2,t); mixRot(pack,'RightArm',lerp(0.28,-0.85,k),0,lerp(-1.42,-0.15,k)); mixRot(pack,'RightForeArm',lerp(0.22,1.25,k),0,0)}
+ else{const k=sstep(2.7,3.2,t);
+  if(hip){if(pack._hy==null)pack._hy=hip.position.y; hip.position.y=pack._hy+lerp(0,-36,k)}
+  mixRot(pack,'LeftUpLeg',lerp(0,1.15,k),0,0); mixRot(pack,'RightUpLeg',lerp(0,1.05,k),0,0);
+  mixRot(pack,'LeftLeg',lerp(0,-1.25,k),0,0); mixRot(pack,'RightLeg',lerp(0,-1.15,k),0,0);
+  mixRot(pack,'Spine',lerp(0,0.42,k),0,0);
+  mixRot(pack,'RightArm',0.45,0,lerp(-0.35,-1.2,k)); mixRot(pack,'RightForeArm',lerp(0.9,0.28,k),0,0)}}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
  import('./vendor/jsm/loaders/GLTFLoader.js?v=17x56').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -612,8 +643,8 @@ function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
     const tug2=tug.clone(true); tug2.position.set(168,CVN.deckY,22); tug2.scale.setScalar(1.15); deckDetail.add(tug2);
     const colors=[0xd6a31a,0x2f7a3a,0xa33b32,0xe6e2d8,0x6e3b78];
     const spots=[[296,-4,0],[254,22,1],[248,14,2],[242,8,0],[236,-8,3],[186,26,3],[150,-22,4],[220,22,4]];
-    spots.forEach((s,i)=>{const g=i===0?shooterM.scene:cloneSkin(crewM.scene); g.position.set(s[0],CVN.deckY,s[1]); g.rotation.y=face+(i%2?.2:-.15); if(i!==0)tintCrew(g,colors[s[2]]);
-      const pack=armBones(g); armsDown(pack); g.frustumCulled=false; g.traverse(o=>{if(o.isMesh){o.frustumCulled=false; o.castShadow=false}}); deckDetail.add(g);
+    spots.forEach((s,i)=>{const g=i===0?shooterM.scene:cloneSkin(crewM.scene); g.position.set(s[0],CVN.deckY,s[1]); g.rotation.y=face+(i%2?.2:-.15); if(i===0)g.scale.setScalar(0.01); if(i!==0)tintCrew(g,colors[s[2]]);
+      const pack=armBones(g); if(pack.mix)poseMix(pack,null); else armsDown(pack); g.frustumCulled=false; g.traverse(o=>{if(o.isMesh){o.frustumCulled=false; o.castShadow=false}}); deckDetail.add(g);
       if(i===1)g.scale.setScalar(2.3); else if(i>1&&i<5)g.scale.setScalar(1.8);
       if(i===0){CVN.shooter=g; CVN.crewPack=pack; CVN.rig=pack.rig; CVN.rest=pack.rest}
       else g.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton){o.skeleton.update(); o.skeleton.update=function(){}}});});
@@ -654,6 +685,7 @@ let skipTakeoff=false, valleyRespawn=false;
 function takingOff(){return S&&(S.phase==='deck'||S.phase==='signal'||S.phase==='cat'||S.phase==='climb'||S.phase==='hand')}
 function steamAt(x,z,big){spr(new THREE.Vector3(x+(Math.random()-.5)*.8, CVN.top+.4, z), 0xf7f4ef, big?2.8:1.5, big?1.3:.9, new THREE.Vector3((Math.random()-.5)*.8, 1.6+Math.random()*1.8, .25), {add:true, tex:glowTex, grow:big?3.2:1.8, o:.32, drag:.2, must:1})}
 function poseShooter(t){const pack=CVN.crewPack; if(!pack)return;
+ if(pack.mix){poseMix(pack,t); return}
  for(const n in pack.rest){const b=pack.rig[n]; if(b)b.rotation.copy(pack.rest[n])}
  if(pack.rig.pelvis&&pack._py!=null)pack.rig.pelvis.position.y=pack._py;
  armsDown(pack);
@@ -2491,7 +2523,7 @@ function update(rdt){
   else if(b.guided&&b.age>20)bombStrike(BUNK);
   else if(!b.guided&&b.age>18)bombMiss(b.p);
   else if(hit&&!b.guided){if(hit.onBunk||hit.p.distanceTo(BUNK)<=BOMB_BLAST)bombStrike(hit.p);else bombMiss(hit.p)}
-  else if(hit&&b.guided){b.p.copy(hit.p); b.p.y+=18; b.v.y=Math.max(55, Math.abs(b.v.y))}}
+  else if(hit&&b.guided){b.p.copy(hit.p); b.p.y+=4; if(b.v.y<6)b.v.y=6}}
  if(S.phase==='penetrate'){S.penT+=rdt;const k=sstep(.5,1.6,S.penT);bulge.scale.set(46+k*8,.1+k*9,40+k*8);S.shake=Math.max(S.shake,k*.25);if(Math.random()<.3)spr(tmp.copy(BUNK).add(new THREE.Vector3(rnd(40),2,rnd(40))),0x8a7d6a,10,2,new THREE.Vector3(0,6,0),{grow:10,o:.6});if(S.penT>1.6)bigBoom()}
  if(S.boomT>=0){S.boomT+=dt;const t=S.boomT;dome.scale.set(60+t*900,(60+t*900)*.55,60+t*900);dome.material.opacity=Math.max(0,.2-t*.11);if(t>1.8)dome.visible=false;
   while(S.sec.length&&t>S.sec[0]){S.sec.shift();const bp=tmp.copy(BUNK).add(new THREE.Vector3(rnd(90),0,rnd(90)));fire(bp,1.1);if(!bunkerLayered()&&!heavy('sub01',.5,.85+Math.random()*.15))boomSfx(false,bp)}}
