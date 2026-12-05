@@ -1,6 +1,6 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x56';
+const BUILD_V='s18a';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
@@ -251,11 +251,11 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64
   a.multiplyScalar(.82+r*.3+r2*.06); c.setRGB(a.r,a.g,a.b,THREE.SRGBColorSpace); col.set([c.r,c.g,c.b],i*3)}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));
  const TL=new THREE.TextureLoader(),tx=f=>{const t=TL.load('tex/'+f+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t},txl=f=>{const t=TL.load('tex/'+f+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
- const TU={tA:{value:tx('aerial_grass_rock_diff')},tK:{value:tx('rocky_terrain_02_diff')},tAN:{value:txl('aerial_grass_rock_nor_gl')},tKN:{value:txl('rocky_terrain_02_nor_gl')},tR:{value:tx('Rock030')},tG:{value:tx('Grass004')},tD:{value:tx('Ground054')},tS:{value:tx('Snow006')},tM:{value:detail},tRN:{value:txl('rock_face_nor')},uSnowAlt0,uSnowAlt1,uSnowAmt,uWarmth};
+ const TU={tA:{value:tx('aerial_grass_rock_diff')},tK:{value:tx('rocky_terrain_02_diff')},tAN:{value:txl('aerial_grass_rock_nor_gl')},tKN:{value:txl('rocky_terrain_02_nor_gl')},tR:{value:tx('Rock030')},tG:{value:tx('Grass004')},tD:{value:tx('Ground054')},tS:{value:tx('Snow006')},tM:{value:detail},tRN:{value:txl('rock_face_nor')},uSnowAlt0,uSnowAlt1,uSnowAmt,uWarmth,uBoost:{value:0}};
  const tm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.93,metalness:0,envMapIntensity:.35});
  tm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,TU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform sampler2D tR,tG,tD,tS,tM,tA,tK,tAN,tKN,tRN;uniform float uSnowAlt0,uSnowAlt1,uSnowAmt,uWarmth;').replace('#include <map_fragment>',`
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying vec3 vWN;uniform sampler2D tR,tG,tD,tS,tM,tA,tK,tAN,tKN,tRN;uniform float uSnowAlt0,uSnowAlt1,uSnowAmt,uWarmth,uBoost;').replace('#include <map_fragment>',`
   vec3 an=abs(normalize(vWN));an=pow(an,vec3(4.));an/=an.x+an.y+an.z;
   vec3 rk=(texture2D(tR,vWP.zy/38.).rgb*an.x+texture2D(tR,vWP.xz/38.).rgb*an.y+texture2D(tR,vWP.xy/38.).rgb*an.z);
   vec3 rk2=(texture2D(tR,vWP.zy/170.).rgb*an.x+texture2D(tR,vWP.xz/170.).rgb*an.y+texture2D(tR,vWP.xy/170.).rgb*an.z);
@@ -264,7 +264,7 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64
   float mac=texture2D(tM,vWP.xz/1400.).r;float mac2=texture2D(tM,vWP.xz/260.).r;
   vec3 gr=mix(texture2D(tG,vWP.xz/14.).rgb,texture2D(tG,vWP.xz/61.).rgb,.5)*vec3(.74,.70,.52);gr=mix(gr,vec3(dot(gr,vec3(.33))),.35);
   vec3 dt=mix(texture2D(tD,vWP.xz/18.).rgb,texture2D(tD,vWP.xz/83.).rgb,.5);
-  vec3 aer=mix(texture2D(tA,vWP.xz/140.).rgb,texture2D(tA,vWP.xz/37.).rgb,.4);gr=mix(gr,aer*vec3(.86,.88,.8),.6);dt=mix(dt,aer,.45);
+  vec3 aer=mix(texture2D(tA,vWP.xz/(140.0-uBoost*70.0)).rgb,texture2D(tA,vWP.xz/(37.0-uBoost*12.0)).rgb,.4);gr=mix(gr,aer*vec3(.86,.88,.8),.6);dt=mix(dt,aer,.45);
   vec3 sn=texture2D(tS,vWP.xz/22.).rgb*vec3(.88,.90,.93);
   float sl=normalize(vWN).y;
   float gw=smoothstep(.80,.93,sl+(mac2-.5)*.18)*(1.-smoothstep(320.,460.,vWP.y));
@@ -494,15 +494,15 @@ CVN._cam=new THREE.Vector3(); CVN._look=new THREE.Vector3(); CVN._cam2=new THREE
 CVN._hub=new THREE.Vector3(CVN_X+8,CVN.deckY,CVN_Z-180); CVN._shW=new THREE.Vector3();
 const deckFill=new THREE.PointLight(0xffe0b8,0,80,2); deckFill.position.set(CVN_X-40,52,CVN_Z-214); scene.add(deckFill); CVN.fill=deckFill;
 CVN.nJets=0; CVN.nCrew=0; CVN.nTugs=0; CVN.wake={children:[]};
-const seaUni={uTime:{value:0},uSun:{value:new THREE.Vector3(.45,.22,-.35)}};
+const seaUni={uTime:{value:0},uSun:{value:new THREE.Vector3(.45,.22,-.35)},uBoost:{value:0},tWater:{value:new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1)}};
 const seaFarGeo=new THREE.PlaneGeometry(320000,320000,28,28); seaFarGeo.rotateX(-Math.PI/2);
 const seaFarMat=new THREE.ShaderMaterial({
   uniforms:seaUni,
-  vertexShader:`uniform float uTime; varying vec3 vW; varying vec3 vN;
+  vertexShader:`uniform float uTime; uniform float uBoost; varying vec3 vW; varying vec3 vN;
     void main(){vec4 w=modelMatrix*vec4(position,1.0);
       float a=w.x*0.00055+uTime*0.07, b=w.z*0.00042-uTime*0.05;
       float h=sin(a)*2.4+sin(b)*1.6+sin(a*1.7+b)*0.8;
-      w.y+=h;
+      w.y+=h+uBoost*sin(w.x*0.008+uTime)*sin(w.z*0.006-uTime*0.8)*1.4;
       vN=normalize(vec3(-cos(a)*0.00055*2.4,1.0,-cos(b)*0.00042*1.6));
       vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float uTime; uniform vec3 uSun; varying vec3 vW; varying vec3 vN;
@@ -520,19 +520,22 @@ const sea=new THREE.Mesh(seaFarGeo,seaFarMat); sea.position.set(CVN_X,0,CVN_Z-24
 const seaNearGeo=new THREE.PlaneGeometry(7200,7200,MOB?64:88,MOB?64:88); seaNearGeo.rotateX(-Math.PI/2);
 const seaNearMat=new THREE.ShaderMaterial({
   uniforms:seaUni,
-  vertexShader:`uniform float uTime; varying vec3 vW; varying vec3 vN; varying float vFoam;
+  vertexShader:`uniform float uTime; uniform float uBoost; varying vec3 vW; varying vec3 vN; varying float vFoam;
     void main(){vec4 w=modelMatrix*vec4(position,1.0);
       float s1=w.x*0.018+w.z*0.004+uTime*0.85;
       float s2=w.z*0.022-w.x*0.006-uTime*0.62;
       float s3=w.x*0.041+w.z*0.037+uTime*1.35;
       float swell=sin(w.x*0.0042+uTime*0.22)*1.6+sin(w.z*0.0036-uTime*0.18)*1.15;
       float chop=sin(s1)*0.7+sin(s2)*0.45+sin(s3)*0.22;
-      w.y+=swell+chop;
+      float rip=sin(w.x*0.08+uTime*1.4)*sin(w.z*0.06-uTime*1.1);
+      w.y+=swell+chop+uBoost*rip*0.55;
       vN=normalize(vec3(-cos(s1)*0.018*0.42-cos(w.x*0.0042)*0.0042*1.15,1.0,-cos(s2)*0.022*0.28));
       vFoam=smoothstep(0.55,1.15,chop+sin(s1+s3)*0.2);
       vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform float uTime; uniform vec3 uSun; varying vec3 vW; varying vec3 vN; varying float vFoam;
-    void main(){vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vW); vec3 s=normalize(uSun);
+  fragmentShader:`uniform float uTime; uniform float uBoost; uniform sampler2D tWater; uniform vec3 uSun; varying vec3 vW; varying vec3 vN; varying float vFoam;
+    void main(){vec3 n=normalize(vN); vec3 wn=texture2D(tWater, vW.xz*0.035+vec2(uTime*0.02,uTime*0.015)).xyz*2.0-1.0;
+      n=normalize(vec3(n.x+wn.x*uBoost*0.65, n.y, n.z+wn.z*uBoost*0.65));
+      vec3 v=normalize(cameraPosition-vW); vec3 s=normalize(uSun);
       float fres=pow(1.0-max(dot(n,v),0.0),3.0);
       float spec=pow(max(dot(reflect(-s,n),v),0.0),48.0);
       float dist=length(cameraPosition-vW);
@@ -541,7 +544,7 @@ const seaNearMat=new THREE.ShaderMaterial({
       float cap=vFoam*smoothstep(2800.0,120.0,dist);
       col=mix(col,foam,cap*0.72);
       float shade=0.86+0.14*sin(vW.x*0.0008+uTime*0.05)*sin(vW.z*0.0007-uTime*0.04);
-      col*=shade; col+=vec3(1.0,0.86,0.62)*spec*0.35;
+      col*=shade; col+=vec3(1.0,0.86,0.62)*spec*(0.35+uBoost*0.55);
       float haze=smoothstep(900.0,3400.0,dist);
       col=mix(col,vec3(0.62,0.68,0.70),haze*0.45);
       gl_FragColor=vec4(col,1.0);} `
@@ -599,7 +602,7 @@ function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
   Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
-    const shipRoot=ship.scene; carrier.add(shipRoot);
+    const shipRoot=ship.scene; carrier.add(shipRoot); CVN.hull=shipRoot;
     prepMat(shipRoot,m=>{if(m.envMapIntensity!=null)m.envMapIntensity=1.15; if(m.metalness!=null&&m.metalness>.2)m.envMapIntensity=1.4});
     shipRoot.traverse(o=>{if(o.isMesh){o.castShadow=/Hull|Island|Flight|Gallery|mast/i.test((o.parent&&o.parent.name)||o.name||''); o.receiveShadow=true}});
     const face=Math.PI/2;
@@ -2591,7 +2594,9 @@ function render(){jet.position.copy(S.pos);sun.target.position.copy(S.pos);sun.p
  if(S.catchJolt>0){const u=1-S.catchJolt; const kick=Math.sin(Math.min(1,u/0.28)*Math.PI); cam.position.x+=-Math.sin(S.yaw)*2.4*kick; cam.position.z+=-Math.cos(S.yaw)*2.4*kick; cam.position.y-=0.4*kick}
  if(S.shake>0){let a=S.cine?2.2:.25; if(S.tanker&&(S.tanker.lock==='hold'||S.tanker.lock==='arm'||(S.tanker.dist!=null&&S.tanker.dist<80)))a*=.12; cam.position.y+=Math.sin(tt*43)*S.shake*a;cam.position.x+=Math.sin(tt*31+1)*S.shake*a*.6}
  grade.u.uT.value=performance.now()/1000;
- const showPhoto=!takingOff()&&!NIGHT_ON&&window.__sortiePhoto!==0&&!(S&&S.seaBlast)&&!(S&&S._water);
+ try{syncSamples()}catch(e){}
+ const showPhoto=!SAMPLES.sky&&!takingOff()&&!NIGHT_ON&&window.__sortiePhoto!==0&&!(S&&S.seaBlast)&&!(S&&S._water);
+ if(SAMPLES.sky&&sampleSkyMap&&photoSky){photoSky.material.map=sampleSkyMap; photoSky.material.needsUpdate=true; photoSky.visible=true; if(sky)sky.visible=false}
  if(photoSky){photoSky.visible=showPhoto; if(showPhoto)photoSky.position.copy(cam.position)}
  sky.visible=!showPhoto; if(!showPhoto)sky.position.copy(cam.position);
  if(showPhoto&&!(SCEN.fogDen>0.00001)){if(!scene.fog)scene.fog=new THREE.FogExp2(HAZE_HEX,HAZE_DEN); scene.fog.color.set(HAZE_HEX); scene.fog.density=HAZE_DEN}
@@ -2602,13 +2607,36 @@ function render(){jet.position.copy(S.pos);sun.target.position.copy(S.pos);sun.p
  if(sun.castShadow){sun.shadow.needsUpdate=(shadowN++%4)===0}
  if(window.__probeCam){placeProbeCam(); try{hx.setTransform(1,0,0,1,0,0); hx.clearRect(0,0,hud.width,hud.height)}catch(e){}}
  else if(cam.fov!==60){cam.fov=60; cam.updateProjectionMatrix()}
- try{syncRtb();syncLand()}catch(e){} if(document.hidden)return; try{if(useBloom)composer.render(); else R.render(scene,cam)}catch(e){} try{syncFall()}catch(e){} try{if(!window.__probeCam)drawHUD()}catch(e){} try{if(!window.__probeCam)drawDeckBanner()}catch(e){} try{if(!window.__probeCam)drawStrikeCue()}catch(e){}}
+ try{syncRtb();syncLand()}catch(e){} if(document.hidden)return; try{if(useBloom)composer.render(); else R.render(scene,cam)}catch(e){} try{syncFall()}catch(e){} try{syncSamples()}catch(e){} try{if(!window.__probeCam)drawHUD()}catch(e){} try{if(!window.__probeCam)drawDeckBanner()}catch(e){} try{if(!window.__probeCam)drawStrikeCue()}catch(e){}}
 const fallC=$('fallrain'), fallX=fallC&&fallC.getContext('2d',{alpha:true});
 const fallDrops=[]; let fallOn=0, fallW=0, fallH=0, fallMode='', fallT=0, fallLast=0;
 function fallKind(s){if(practice||!s||s.fromUrl)return ''; const n=s.campN|0; if(n===3||n===7||n===12)return 'rain'; if(n===2||n===5||n===9)return 'snow'; return ''}
 function fallWant(){if(!fallKind(SORTIE)||takingOff()||!S||S.dead)return false; const brief=$('brief'), end=$('end'); if(brief&&!brief.classList.contains('hide'))return false; if(end&&!end.classList.contains('hide'))return false; return true}
 function seedFall(mode){fallDrops.length=0; const snow=mode==='snow', n=PHONE?(snow?32:40):(snow?56:72), w=fallW||1, h=fallH||1; for(let i=0;i<n;i++) fallDrops.push(snow?{x:Math.random()*w,y:Math.random()*h,sp:70+Math.random()*90,fl:16+Math.random()*28,ph:Math.random()*6.28,a:.28+Math.random()*.32,w:1.3+Math.random()*1.6}:{x:Math.random()*w,y:Math.random()*h,len:14+Math.random()*20,sp:720+Math.random()*480,drift:-36-Math.random()*64,a:.24+Math.random()*.38,w:Math.random()<.82?1:1.35})}
 function syncFall(){window.__fall=0; if(!fallC||!fallX)return; const mode=fallWant()?fallKind(SORTIE):''; if(!mode){ if(fallOn){fallOn=0; fallMode=''; fallC.classList.remove('on'); fallX.clearRect(0,0,fallW,fallH)} return } const now=performance.now(), step=Math.min(.05, fallLast?(now-fallLast)/1000:.016); fallLast=now; const scale=PHONE?.5:.62; const w=Math.max(2,(fallC.clientWidth||innerWidth)*scale|0), h=Math.max(2,(fallC.clientHeight||innerHeight)*scale|0); if(w!==fallW||h!==fallH||mode!==fallMode){fallC.width=w; fallC.height=h; fallW=w; fallH=h; fallMode=mode; seedFall(mode)} if(!fallOn){fallOn=1; fallC.classList.add('on')} const night=!!(NIGHT_ON||(SORTIE&&SORTIE.time==='night')); fallT+=step; fallX.clearRect(0,0,w,h); if(mode==='snow'){ for(const d of fallDrops){ d.y+=d.sp*step; d.x+=Math.sin(fallT*1.1+d.ph)*d.fl*step; if(d.y>h+4){d.y=-4-Math.random()*h*.3; d.x=Math.random()*w} if(d.x<-8)d.x=w+4; else if(d.x>w+8)d.x=-4; const a=night?Math.min(.8,d.a+.22):d.a; fallX.fillStyle='rgba(236,240,244,'+a+')'; fallX.fillRect(d.x,d.y,d.w,d.w) } } else { fallX.lineCap='butt'; const dusk=SORTIE&&SORTIE.time==='dusk'; for(const d of fallDrops){ d.y+=d.sp*step; d.x+=d.drift*step; if(d.y>h+8){d.y=-d.len-Math.random()*h*.2; d.x=Math.random()*w} if(d.x<-24)d.x=w+8; const a=night?Math.min(.78,d.a+.26):d.a; fallX.strokeStyle=night?'rgba(226,232,238,'+a+')':(dusk?'rgba(96,108,118,'+a+')':'rgba(48,58,68,'+a+')'); fallX.lineWidth=d.w; fallX.beginPath(); fallX.moveTo(d.x,d.y); fallX.lineTo(d.x+d.drift*.035,d.y+d.len); fallX.stroke() } } window.__fall=mode}
+const SAMPLES={jet:0,deck:0,sky:0,ground:0};
+function readSamples(){try{const o=JSON.parse(localStorage.ds18s||'{}'); for(const k of ['jet','deck','sky','ground']) SAMPLES[k]=o[k]?1:0}catch(e){}}
+readSamples();
+const sampleTex={}; let sampleKey='', sampleSkyMap=null, sampleSkyWhich='', alpsEnv=null;
+function sampleLoad(url, color){ if(sampleTex[url])return sampleTex[url]; const t=new THREE.TextureLoader().load(url); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace; t.anisotropy=4; return sampleTex[url]=t }
+function saveMat(m){ if(m.userData._s18)return; m.userData._s18={c:m.color?m.color.getHex():0, r:m.roughness, mt:m.metalness, e:m.envMapIntensity, map:m.map||null, n:m.normalMap||null, rm:m.roughnessMap||null, tr:m.transparent, op:m.opacity}; }
+function restMat(m){ const s=m.userData._s18; if(!s)return; if(m.color)m.color.setHex(s.c); m.roughness=s.r; m.metalness=s.mt; m.envMapIntensity=s.e; m.map=s.map; m.normalMap=s.n; m.roughnessMap=s.rm; m.transparent=s.tr; m.opacity=s.op; m.needsUpdate=true }
+function paintStd(root, on, deck){ if(!root)return; root.traverse(o=>{ if(!o.isMesh||!o.material||!o.material.isMeshStandardMaterial)return; const m=o.material; saveMat(m); if(!on){restMat(m); return} const glass=/glass/i.test(m.name||''); const flight=/flight|deck|runway|catwalk/i.test((o.name||'')+' '+(o.parent&&o.parent.name||'')); if(glass){ m.transparent=true; m.opacity=.42; m.roughness=.04; m.metalness=0; m.envMapIntensity=2.4; m.color.set(0x9eb6c6); m.map=null; m.normalMap=null; m.roughnessMap=null }
+  else if(deck&&flight){ m.map=sampleLoad('samples/deck/deck-color.jpg',1); m.normalMap=sampleLoad('samples/deck/deck-normal.jpg',0); m.roughnessMap=null; m.color.set(0xffffff); m.roughness=.88; m.metalness=.04; m.envMapIntensity=.6 }
+  else { m.map=sampleLoad('samples/jet/plate-color.jpg',1); m.normalMap=sampleLoad('samples/jet/plate-normal.jpg',0); m.roughnessMap=sampleLoad('samples/jet/plate-rough.jpg',0); m.color.set(0xffffff); m.metalness=deck?0.55:0.84; m.roughness=deck?0.5:0.4; m.envMapIntensity=1.55; if(m.normalScale)m.normalScale.set(.7,.7) }
+  m.needsUpdate=true }); }
+function sampleSkyKey(){ if(NIGHT_ON||(SORTIE&&SORTIE.time==='night'))return 'night'; if(SORTIE&&SORTIE.time==='dusk')return 'dusk'; return 'day' }
+function syncSamples(){ if(!alpsEnv&&photoEnvMap)alpsEnv=photoEnvMap; const key=[SAMPLES.jet,SAMPLES.deck,SAMPLES.sky,SAMPLES.ground,window.__glb||'',CVN._ready?1:0,sampleSkyKey(),photoSky&&photoSky.material&&photoSky.material.map?1:0].join();
+ if(key===sampleKey)return; sampleKey=key;
+ const jetRoot=jet; paintStd(jetRoot, SAMPLES.jet, 0);
+ if(CVN.hull)paintStd(CVN.hull, SAMPLES.deck, 1);
+ if(tankerMesh)paintStd(tankerMesh, SAMPLES.deck, 1);
+ if(TU){ if(!TU._A){TU._A=TU.tA.value; TU._AN=TU.tAN.value; TU._R=TU.tR.value; TU._RN=TU.tRN.value} if(SAMPLES.ground){ TU.tA.value=sampleLoad('samples/ground/ground-color.jpg',1); TU.tAN.value=sampleLoad('samples/ground/ground-normal.jpg',0); TU.tR.value=sampleLoad('samples/ground/ground-color.jpg',1); TU.tRN.value=sampleLoad('samples/ground/ground-normal.jpg',0); TU.uBoost.value=1; seaUni.uBoost.value=1; seaUni.tWater.value=sampleLoad('samples/water/water-normal.jpg',0) } else { TU.tA.value=TU._A; TU.tAN.value=TU._AN; TU.tR.value=TU._R; TU.tRN.value=TU._RN; TU.uBoost.value=0; seaUni.uBoost.value=0; seaUni.tWater.value=new THREE.DataTexture(new Uint8Array([128,128,255,255]),1,1) } }
+ if(SAMPLES.sky){ const which=sampleSkyKey(); if(which!==sampleSkyWhich||!sampleSkyMap){ sampleSkyWhich=which; const t=sampleLoad('samples/sky/'+which+'.jpg',1); t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; t.repeat.set(1,1); sampleSkyMap=t; photoEnvMap=t; wantPhotoEnv=true; try{rebuildEnv()}catch(e){} } }
+ else if(alpsEnv&&photoEnvMap!==alpsEnv){ photoEnvMap=alpsEnv; wantPhotoEnv=!NIGHT_ON; sampleSkyWhich=''; try{rebuildEnv()}catch(e){} }
+}
+function bindSamples(){ const ids={jet:'sm_jet',deck:'sm_deck',sky:'sm_sky',ground:'sm_ground'}; for(const k of Object.keys(ids)){ const el=$(ids[k]); if(!el)continue; el.checked=!!SAMPLES[k]; el.addEventListener('change',()=>{ SAMPLES[k]=el.checked?1:0; try{localStorage.ds18s=JSON.stringify(SAMPLES)}catch(e){} sampleKey='' }) } }
+bindSamples();
 const G='rgba(182,220,174,.9)',GF='600 11px ui-monospace,"SF Mono",Menlo,monospace';
 function txt(s,x,y,sz=11,al='center',c=G){hx.font=`600 ${sz}px ui-monospace,"SF Mono",Menlo,monospace`;hx.textAlign=al;hx.fillStyle=c;hx.fillText(s,x,y)}
 function drawTakeoffHUD(){const cx=W/2;hx.shadowColor='rgba(0,0,0,.85)';hx.shadowBlur=2;

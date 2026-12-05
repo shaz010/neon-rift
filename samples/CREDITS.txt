@@ -1,0 +1,29 @@
+Realism samples for the strike-18 preview. Off matches DEEP STRIKE 17x56.
+These files are resized derivatives for a phone. Licenses allow a sold iOS app.
+
+Sky, day — Poly Haven "Kloofendal 43d Clear Puresky" (1k HDR, tone-mapped to JPEG here)
+https://polyhaven.com/a/kloofendal_43d_clear_puresky
+License: CC0 https://polyhaven.com/license
+
+Sky, dusk — Poly Haven "Venice Sunset" (1k HDR, tone-mapped to JPEG here)
+https://polyhaven.com/a/venice_sunset
+License: CC0 https://polyhaven.com/license
+
+Sky, night — Poly Haven "Moonlit Golf" (1k HDR, tone-mapped to JPEG here)
+https://polyhaven.com/a/moonlit_golf
+License: CC0 https://polyhaven.com/license
+
+Jet, carrier hull, and tanker — Poly Haven "Blue Metal Plate" 1k color, normal, roughness, resized to 512
+https://polyhaven.com/a/blue_metal_plate
+License: CC0 https://polyhaven.com/license
+
+Carrier deck — Poly Haven "Asphalt 02" 1k color and normal, resized to 512
+https://polyhaven.com/a/asphalt_02
+License: CC0 https://polyhaven.com/license
+
+Ground — Poly Haven "Aerial Rocks 02" 1k color and normal, resized to 512
+https://polyhaven.com/a/aerial_rocks_02
+License: CC0 https://polyhaven.com/license
+
+Water normal — original tile made for this preview from summed sine waves. No third-party license.
+The brushed-metal download Metal032 from ambientCG (CC0, https://ambientcg.com/view?id=Metal032) was inspected and not shipped; the plate texture above shows more panel variation at phone size.

@@ -59,6 +59,16 @@ function walkDir(dir, re) {
   }
 }
 walkDir('tex', /\.jpg$/i);
+function walkLazyDir(dir, re) {
+  const abs = path.join(root, dir);
+  if (!fs.existsSync(abs)) return;
+  for (const name of fs.readdirSync(abs, { withFileTypes: true })) {
+    const p = dir + '/' + name.name;
+    if (name.isDirectory()) walkLazyDir(p, re);
+    else if (re.test(name.name)) addLazy(p);
+  }
+}
+walkLazyDir('samples', /\.(jpg|png|hdr)$/i);
 walkDir('models', /\.glb$/i);
 const main = fs.readFileSync(path.join(root, 'main.mjs'), 'utf8');
 for (const m of main.matchAll(/['"]((?:tex|models)\/[^'"]+\.(?:jpg|glb))['"]/g)) add(m[1]);
