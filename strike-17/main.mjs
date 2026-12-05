@@ -1,6 +1,6 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x57';
+const BUILD_V='17x58';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
@@ -600,15 +600,36 @@ function tintCrew(root,hex){root.traverse(o=>{if(!o.isMesh||!o.material)return;
   const list=[].concat(o.material).map(m=>{const n=(m.name||'').toLowerCase(); if(n.includes('skin')||n.includes('hair'))return m;
     const c=m.clone(); c.map=null; c.normalMap=null; c.color.setHex(hex); c.roughness=.62; c.metalness=.02; return c});
   o.material=Array.isArray(o.material)?list:list[0]; o.castShadow=true; o.frustumCulled=false;})}
-function armBones(root){const names=['upper_armL','forearmL','handL','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','spine','pelvis'];
-  const rig={},rest={}; names.forEach(n=>{const b=root.getObjectByName(n); if(!b)return; rest[n]=b.rotation.clone(); rig[n]=b}); return {rig,rest}}
+function armBones(root){
+ const mix=root.getObjectByName('mixamorigRightArm')||root.getObjectByName('mixamorig:RightArm');
+ if(mix){const names=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','RightUpLeg','RightLeg'];
+  const rig={},rest={}; names.forEach(n=>{const b=root.getObjectByName('mixamorig'+n)||root.getObjectByName('mixamorig:'+n); if(!b)return; rest[n]=b.quaternion.clone(); rig[n]=b}); return {rig,rest,mix:1}}
+ const names=['upper_armL','forearmL','handL','upper_armR','forearmR','handR','thighL','shinL','footL','thighR','shinR','footR','spine','pelvis'];
+ const rig={},rest={}; names.forEach(n=>{const b=root.getObjectByName(n); if(!b)return; rest[n]=b.rotation.clone(); rig[n]=b}); return {rig,rest}}
 function setBone(pack,n,dx,dy,dz){const b=pack.rig[n],r=pack.rest[n]; if(!b||!r)return; b.rotation.set(r.x+dx,r.y+dy,r.z+dz)}
 function armsDown(pack){setBone(pack,'upper_armL',0,0,1.35); setBone(pack,'upper_armR',0,0,-1.35); setBone(pack,'forearmL',0,0,.25); setBone(pack,'forearmR',0,0,-.25)}
+const _mixE=new THREE.Euler(0,0,0,'XYZ'), _mixQ=new THREE.Quaternion();
+function mixRot(pack,name,x,y,z){const b=pack.rig[name],r=pack.rest[name]; if(!b||!r)return; _mixE.set(x,y,z); _mixQ.setFromEuler(_mixE); b.quaternion.copy(r).multiply(_mixQ)}
+function poseMix(pack,t){
+ for(const n in pack.rest){const b=pack.rig[n]; if(b)b.quaternion.copy(pack.rest[n])}
+ const hip=pack.rig.Hips; if(hip&&pack._hy!=null)hip.position.y=pack._hy;
+ // T-pose arms hang at the sides. Local X drops the arm.
+ mixRot(pack,'LeftArm',1.22,0,0); mixRot(pack,'RightArm',1.22,0,0);
+ mixRot(pack,'LeftForeArm',0.4,0,0); mixRot(pack,'RightForeArm',0.4,0,0);
+ if(t==null)return;
+ if(t<1.7){mixRot(pack,'RightArm',0.28,0,-1.42); mixRot(pack,'RightForeArm',0.22+Math.sin(t*8)*0.16,0,0)}
+ else if(t<2.7){const k=sstep(1.7,2.2,t); mixRot(pack,'RightArm',lerp(0.28,-0.85,k),0,lerp(-1.42,-0.15,k)); mixRot(pack,'RightForeArm',lerp(0.22,1.25,k),0,0)}
+ else{const k=sstep(2.7,3.2,t);
+  if(hip){if(pack._hy==null)pack._hy=hip.position.y; hip.position.y=pack._hy+lerp(0,-36,k)}
+  mixRot(pack,'LeftUpLeg',lerp(0,1.15,k),0,0); mixRot(pack,'RightUpLeg',lerp(0,1.05,k),0,0);
+  mixRot(pack,'LeftLeg',lerp(0,-1.25,k),0,0); mixRot(pack,'RightLeg',lerp(0,-1.15,k),0,0);
+  mixRot(pack,'Spine',lerp(0,0.42,k),0,0);
+  mixRot(pack,'RightArm',0.45,0,lerp(-0.35,-1.2,k)); mixRot(pack,'RightForeArm',lerp(0.9,0.28,k),0,0)}}
 function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
  import('./vendor/jsm/loaders/GLTFLoader.js?v=17x56').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
-  Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
+  Promise.all(['carrier','f15','crew','tractor','heli','shooter'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM,shooterM])=>{
     const shipRoot=ship.scene; carrier.add(shipRoot);
     prepMat(shipRoot,m=>{if(m.envMapIntensity!=null)m.envMapIntensity=1.15; if(m.metalness!=null&&m.metalness>.2)m.envMapIntensity=1.4});
     shipRoot.traverse(o=>{if(o.isMesh){o.castShadow=/Hull|Island|Flight|Gallery|mast/i.test((o.parent&&o.parent.name)||o.name||''); o.receiveShadow=true}});
@@ -622,8 +643,8 @@ function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
     const tug2=tug.clone(true); tug2.position.set(168,CVN.deckY,22); tug2.scale.setScalar(1.15); deckDetail.add(tug2);
     const colors=[0xd6a31a,0x2f7a3a,0xa33b32,0xe6e2d8,0x6e3b78];
     const spots=[[296,-4,0],[254,22,1],[248,14,2],[242,8,0],[236,-8,3],[186,26,3],[150,-22,4],[220,22,4]];
-    spots.forEach((s,i)=>{const g=cloneSkin(crewM.scene); g.position.set(s[0],CVN.deckY,s[1]); g.rotation.y=face+(i%2?.2:-.15); tintCrew(g,colors[s[2]]);
-      const pack=armBones(g); armsDown(pack); g.frustumCulled=false; g.traverse(o=>{if(o.isMesh){o.frustumCulled=false; o.castShadow=false}}); deckDetail.add(g);
+    spots.forEach((s,i)=>{const g=i===0?shooterM.scene:cloneSkin(crewM.scene); g.position.set(s[0],CVN.deckY,s[1]); g.rotation.y=face+(i%2?.2:-.15); if(i===0)g.scale.setScalar(0.01); if(i!==0)tintCrew(g,colors[s[2]]);
+      const pack=armBones(g); if(pack.mix)poseMix(pack,null); else armsDown(pack); g.frustumCulled=false; g.traverse(o=>{if(o.isMesh){o.frustumCulled=false; o.castShadow=false}}); deckDetail.add(g);
       if(i===1)g.scale.setScalar(2.3); else if(i>1&&i<5)g.scale.setScalar(1.8);
       if(i===0){CVN.shooter=g; CVN.crewPack=pack; CVN.rig=pack.rig; CVN.rest=pack.rest}
       else g.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton){o.skeleton.update(); o.skeleton.update=function(){}}});});
@@ -664,6 +685,7 @@ let skipTakeoff=false, valleyRespawn=false;
 function takingOff(){return S&&(S.phase==='deck'||S.phase==='signal'||S.phase==='cat'||S.phase==='climb'||S.phase==='hand')}
 function steamAt(x,z,big){spr(new THREE.Vector3(x+(Math.random()-.5)*.8, CVN.top+.4, z), 0xf7f4ef, big?2.8:1.5, big?1.3:.9, new THREE.Vector3((Math.random()-.5)*.8, 1.6+Math.random()*1.8, .25), {add:true, tex:glowTex, grow:big?3.2:1.8, o:.32, drag:.2, must:1})}
 function poseShooter(t){const pack=CVN.crewPack; if(!pack)return;
+ if(pack.mix){poseMix(pack,t); return}
  for(const n in pack.rest){const b=pack.rig[n]; if(b)b.rotation.copy(pack.rest[n])}
  if(pack.rig.pelvis&&pack._py!=null)pack.rig.pelvis.position.y=pack._py;
  armsDown(pack);
