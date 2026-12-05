@@ -3,6 +3,12 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · 17x57 — the released weapon meets the target
+
+17x56 stays, including the jet color and every sound. The guided weapon was aimed 70 m above the ridges until it was nearly overhead, and a ground clip threw it upward at 55 m/s, so it flew past the bunker and dropped. It now steers into the bunker. The loft fades out on the way in, and a ground clip only keeps it just clear of the dirt. Hit and score rules are the same. No crackle was found in the beds or the recordings, so no sound was changed.
+
+Stamp `s17 · 17x57`. Cache `strike-17-17x57`.
+
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
 ## s17 · 17x56 — falling rain and falling snow

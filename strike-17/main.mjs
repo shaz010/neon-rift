@@ -1,6 +1,6 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x56';
+const BUILD_V='17x57';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
@@ -294,15 +294,25 @@ const _bombRay=new THREE.Raycaster(), _bombDir=new THREE.Vector3(), _bombNext=ne
 function bombAccel(v,dt){v.y-=BOMB_G*dt; v.multiplyScalar(Math.exp(-BOMB_DRAG*dt))}
 const _gAim=new THREE.Vector3(), _gDir=new THREE.Vector3(), _gCur=new THREE.Vector3();
 function guideBomb(b,dt){
- _gAim.set(BUNK.x, Math.max(BUNK.y+10, H(BUNK.x,BUNK.z)+6), BUNK.z);
- const dx=BUNK.x-b.p.x, dz=BUNK.z-b.p.z, dist=Math.hypot(dx, dz);
- let lift=_gAim.y;
- if(dist>140){for(let i=1;i<=5;i++){const k=i/6; lift=Math.max(lift, H(b.p.x+dx*k, b.p.z+dz*k)+70)} _gAim.y=lift}
+ // The terminal point is the bunker itself. Extra height only clears a ridge
+ // on the way in, and that extra fades out so the weapon meets the target
+ // instead of sailing over it and falling on the far side.
+ const tx=BUNK.x, tz=BUNK.z, ty=BUNK.y+8;
+ const dx=tx-b.p.x, dz=tz-b.p.z, dist=Math.hypot(dx, dz);
+ let aimY=ty;
+ if(dist>180){
+  let clearance=0;
+  const sea=!!(SORTIE&&SORTIE.sea);
+  for(let i=1;i<=5;i++){const k=i/6; const g=sea?0:H(b.p.x+dx*k, b.p.z+dz*k); clearance=Math.max(clearance, g+32-ty)}
+  const fade=clamp((dist-180)/1000,0,1);
+  aimY=ty+Math.max(0,clearance)*fade}
+ _gAim.set(tx, aimY, tz);
  _gDir.subVectors(_gAim, b.p); const L=_gDir.length()||1; _gDir.multiplyScalar(1/L);
- const sp=Math.max(160, Math.min(240, b.v.length()||180));
+ const sp=Math.max(150, Math.min(230, b.v.length()||180));
  if(b.v.lengthSq()<4) b.v.copy(_gDir).multiplyScalar(sp);
  _gCur.copy(b.v).normalize();
- _gCur.lerp(_gDir, Math.min(1, dt*(dist<200?4.5:2.2))).normalize();
+ const turn=dist<260?7.2:dist<800?4.2:2.4;
+ _gCur.lerp(_gDir, Math.min(1, dt*turn)).normalize();
  b.v.copy(_gCur).multiplyScalar(sp)}
 function bombCast(from,to){
  const dir=_bombDir.subVectors(to,from), len=dir.length();
@@ -2491,7 +2501,7 @@ function update(rdt){
   else if(b.guided&&b.age>20)bombStrike(BUNK);
   else if(!b.guided&&b.age>18)bombMiss(b.p);
   else if(hit&&!b.guided){if(hit.onBunk||hit.p.distanceTo(BUNK)<=BOMB_BLAST)bombStrike(hit.p);else bombMiss(hit.p)}
-  else if(hit&&b.guided){b.p.copy(hit.p); b.p.y+=18; b.v.y=Math.max(55, Math.abs(b.v.y))}}
+  else if(hit&&b.guided){b.p.copy(hit.p); b.p.y+=4; if(b.v.y<6)b.v.y=6}}
  if(S.phase==='penetrate'){S.penT+=rdt;const k=sstep(.5,1.6,S.penT);bulge.scale.set(46+k*8,.1+k*9,40+k*8);S.shake=Math.max(S.shake,k*.25);if(Math.random()<.3)spr(tmp.copy(BUNK).add(new THREE.Vector3(rnd(40),2,rnd(40))),0x8a7d6a,10,2,new THREE.Vector3(0,6,0),{grow:10,o:.6});if(S.penT>1.6)bigBoom()}
  if(S.boomT>=0){S.boomT+=dt;const t=S.boomT;dome.scale.set(60+t*900,(60+t*900)*.55,60+t*900);dome.material.opacity=Math.max(0,.2-t*.11);if(t>1.8)dome.visible=false;
   while(S.sec.length&&t>S.sec[0]){S.sec.shift();const bp=tmp.copy(BUNK).add(new THREE.Vector3(rnd(90),0,rnd(90)));fire(bp,1.1);if(!bunkerLayered()&&!heavy('sub01',.5,.85+Math.random()*.15))boomSfx(false,bp)}}
