@@ -3,6 +3,12 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · fs58a — landscape fills the screen
+
+Preview only, on `cursor/strike-17-fullscreen`. Pages folder `/strike-17-fs/`. `/strike-17/` stays `v=17x58`. The page and the canvases use `100vh` instead of `100dvh` and `100vw`, and the drawing buffer follows the canvas box. Edge speed, height, fuel, and the radar move in by the side safe area. Nothing else changes.
+
+Stamp `s17 · fs58a`. Cache `strike-17-fs-1`. This cache does not delete `strike-17-` keys.
+
 ## s17 · 17x58 — the launch officer is a person
 
 17x57 stays. The shooter on the carrier deck is Mixamo's Swat, the same officer approved in the preview: yellow jersey and helmet, same spot, same signal timing. The other deck crew stay as they were.
