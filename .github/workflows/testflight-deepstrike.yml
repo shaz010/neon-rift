@@ -110,7 +110,7 @@ jobs:
   upload:
     name: Archive and upload
     needs: compile
-    if: ${{ github.event_name == 'push' || github.event.inputs.upload == 'true' }}
+    if: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[no-upload]')) || github.event.inputs.upload == 'true' }}
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -282,3 +282,44 @@ jobs:
             "${SIGNING_PROFILE_PATH:-}" \
             "${HOME}/Library/MobileDevice/Provisioning Profiles/${SIGNING_PROFILE_UUID:-missing}.mobileprovision"
           security delete-keychain "${RUNNER_TEMP}/signing.keychain-db" || true
+
+  confirm-family:
+    name: Confirm the Family group
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[no-upload]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_APP_ID: "6840417937"
+      BUILD_NUMBER: "2"
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Install the App Store Connect client
+        run: |
+          set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/asc-venv"
+          "${RUNNER_TEMP}/asc-venv/bin/pip" install --disable-pip-version-check PyJWT cryptography
+          "${RUNNER_TEMP}/asc-venv/bin/python" tools/asc-deepstrike.py self-test
+          echo "ASC_PYTHON=${RUNNER_TEMP}/asc-venv/bin/python" >> "${GITHUB_ENV}"
+
+      - name: Install the API key
+        run: |
+          "${ASC_PYTHON}" tools/asc-deepstrike.py install-key
+
+      - name: Confirm build 2 is available to Family
+        run: |
+          "${ASC_PYTHON}" tools/asc-deepstrike.py family
+
+      - name: Remove the API key
+        if: always()
+        run: |
+          rm -f "${ASC_KEY_PATH:-}" \
+            "${HOME}/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            "${HOME}/private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            "${HOME}/.private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            "${RUNNER_TEMP}/private_keys/AuthKey_${ASC_KEY_ID}.p8"

@@ -505,19 +505,30 @@ def family() -> None:
     if not group:
         sys.exit(f"Internal group {FAMILY_GROUP} was not found on DEEP STRIKE.")
     gid = group["id"]
-    try:
-        api(
-            "POST",
-            f"/v1/betaGroups/{gid}/relationships/builds",
-            {"data": [{"type": "builds", "id": build["id"]}]},
-            token=token,
+    internal = bool((group.get("attributes") or {}).get("isInternalGroup"))
+    if internal:
+        print(
+            f"{FAMILY_GROUP} is an internal group. "
+            f"Build {version} is available to its testers without assigning the build."
         )
-        print(f"Build {version} added to {FAMILY_GROUP}.")
-    except ASCError as exc:
-        if exc.status == 409:
-            print(f"Build {version} was already in {FAMILY_GROUP}.")
-        else:
-            raise
+    else:
+        try:
+            api(
+                "POST",
+                f"/v1/betaGroups/{gid}/relationships/builds",
+                {"data": [{"type": "builds", "id": build["id"]}]},
+                token=token,
+            )
+            print(f"Build {version} added to {FAMILY_GROUP}.")
+        except ASCError as exc:
+            text = str(exc).lower()
+            if exc.status == 409 or "internal group" in text:
+                print(
+                    f"{FAMILY_GROUP} already covers build {version}. "
+                    "Internal groups receive every valid build."
+                )
+            else:
+                raise
     listed = api("GET", f"/v1/betaGroups/{gid}/betaTesters?limit=200", token=token)
     emails = [
         str((row.get("attributes") or {}).get("email") or "").lower()
