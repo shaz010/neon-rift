@@ -92,8 +92,46 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 }
 
+/// The game posts `{kind}` to `webkit.messageHandlers.haptic`. This plays that tap.
+final class HapticBridge: NSObject, WKScriptMessageHandler {
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        var kind = "menu"
+        if let body = message.body as? [String: Any], let value = body["kind"] as? String {
+            kind = value
+        } else if let value = message.body as? String {
+            kind = value
+        }
+        switch kind {
+        case "crash":
+            let note = UINotificationFeedbackGenerator()
+            note.prepare()
+            note.notificationOccurred(.error)
+        case "kill", "hit", "sam":
+            let note = UINotificationFeedbackGenerator()
+            note.prepare()
+            note.notificationOccurred(.warning)
+        case "wire", "full":
+            impact(.heavy)
+        case "release", "fuel", "lock":
+            impact(.medium)
+        default:
+            impact(.light)
+        }
+    }
+
+    private func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        let tap = UIImpactFeedbackGenerator(style: style)
+        tap.prepare()
+        tap.impactOccurred()
+    }
+}
+
 final class GameViewController: UIViewController, WKNavigationDelegate {
     private var webView: WKWebView?
+    private let haptics = HapticBridge()
 
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -102,6 +140,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.020, green: 0.024, blue: 0.020, alpha: 1)
         let config = WKWebViewConfiguration()
+        config.userContentController.add(haptics, name: "haptic")
         config.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: "ds")
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []

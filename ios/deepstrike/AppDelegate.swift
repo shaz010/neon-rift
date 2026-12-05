@@ -41,7 +41,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
     ) -> UIInterfaceOrientationMask {
-        UIDevice.current.userInterfaceIdiom == .pad ? .all : .landscape
+        UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
     }
 }
 
@@ -55,9 +55,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
         AudioSession.engage()
-        if #available(iOS 16.0, *), UIDevice.current.userInterfaceIdiom != .pad {
-            windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape))
-        }
         let window = UIWindow(windowScene: windowScene)
         window.backgroundColor = UIColor(red: 0.020, green: 0.024, blue: 0.020, alpha: 1)
         window.rootViewController = GameViewController()

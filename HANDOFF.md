@@ -3,7 +3,233 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · 17x60 — one dogfight on the way home
+
+17x59 stays. After the tank is full, one 35 second fight starts on the leg back to the carrier, outside 8 km. A few seconds of BANDITS — INBOUND and a direction cue come first, on the existing warning tone. Hits cost score. A hard turn leaves the bandit on its old heading so you can see it, and the camera eases toward it the same way it eases toward the tanker. SIX is only said when the jet really is behind you. Downing them or lasting the timer clears the run home. The landing is unchanged.
+
+Stamp `s17 · 17x60`. Cache `strike-17-17x60`.
+
+## s17 · 17x59 — the fuel gauge shows percent
+
+17x58 stays. On the refuel gauge the big number is the same percent the arc is drawing, and 100% when the tank is full. The FLOW / FULL line is unchanged.
+
+Stamp `s17 · 17x59`. Cache `strike-17-17x59`.
+
+## s17 · 17x58 — the launch officer is a person
+
+17x57 stays. The shooter on the carrier deck is Mixamo's Swat, the same officer approved in the preview: yellow jersey and helmet, same spot, same signal timing. The other deck crew stay as they were.
+
+Stamp `s17 · 17x58`. Cache `strike-17-17x58`.
+
+## s17 · 17x57 — the released weapon meets the target
+
+17x56 stays, including the jet color and every sound. The guided weapon was aimed 70 m above the ridges until it was nearly overhead, and a ground clip threw it upward at 55 m/s, so it flew past the bunker and dropped. It now steers into the bunker. The loft fades out on the way in, and a ground clip only keeps it just clear of the dirt. Hit and score rules are the same. No crackle was found in the beds or the recordings, so no sound was changed.
+
+Stamp `s17 · 17x57`. Cache `strike-17-17x57`.
+
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
+
+## s17 · 17x56 — falling rain and falling snow
+
+17x55 stays. Rain falls on missions 3, 7 and 12. Snow falls on missions 2, 5 and 9. The valley snow on 5 and 9 is unchanged. Mission 2 stays a clear dusk sea mission, with flakes only.
+
+Stamp `s17 · 17x56`. Cache `strike-17-17x56`.
+
+## s17 · 17x55 — the gag stays on 6 and 11, and the look arrives with the mission
+
+17x54 stays. Funny refuel plays only on missions 6 and 11, and a slurp already playing stops when the sortie changes. Coming off the carrier paints that sortie's sky and snow.
+
+Stamp `s17 · 17x55`. Cache `strike-17-17x55`.
+
+## s17 · 17x54 — a set look for each mission, and snow
+
+17x53 stays. Missions 2 through 12 each use one existing time and sky. Missions 5 and 9 lower the existing snow onto the valley. Mission 1 is unchanged.
+
+Stamp `s17 · 17x54`. Cache `strike-17-17x54`.
+
+## s17 · 17x53 — fighters spawn in front
+
+17x52 stays. During the run in, a fighter is placed in front of the jet, on every mission including mission 1. The way home keeps the offset it has now.
+
+Stamp `s17 · 17x53`. Cache `strike-17-17x53`.
+
+## s17 · 17x52 — fighters spawn like mission 1
+
+17x51 stays. On mission 2 and later, a new fighter uses the same nose and beam offset as mission 1. The rear offset that was added for those missions is only used on the way home.
+
+Stamp `s17 · 17x52`. Cache `strike-17-17x52`.
+
+## s17 · 17x51 — mission 1 drops in low, and a missile from the front
+
+17x50 stays, including the tanker hold and the way home. Mission 1 now uses the same low valley run-in after a full tank. A fighter ahead can fire a missile you can shoot down. One from behind is still the flare-or-break shot.
+
+Stamp `s17 · 17x51`. Cache `strike-17-17x51`.
+
+## s17 · 17x50 — the tanker holds until the tank is full
+
+17x49 stays, including mission 1's flight and the way home. Once the basket has hold of the jet, it does not let go until the tank is actually full. The gauge says FULL at that same moment. On mission 2 and later, that is when the jet is set low and pointed at the target. A sea missile counts only while it is in front of the nose, and a battery behind the jet does not launch.
+
+Stamp `s17 · 17x50`. Cache `strike-17-17x50`.
+
+## s17 · 17x49 — a low run-in after the tanker
+
+17x48 stays, including mission 1, the way home, and every sound. On mission 2 and later, a full tank puts the jet low and pointed at the target. A valley target uses the old run-in. A sea rock starts nine kilometres out over the water, with two batteries on that run-in. Their missiles use the sea as the ground, so they can be shot down.
+
+Stamp `s17 · 17x49`. Cache `strike-17-17x49`.
+
+## s17 · 17x48 — the joke starts on mission 6
+
+17x47 stays, including the way home and the two missiles you can shoot. The funny refuel now plays on mission 6, then every five missions (6, 11, 16). The campaign stops at 12 and does not wrap, so the joke is on 6 and 11. Mission 1 and the other missions keep the clank and the horn. Practice still plays it when FUNNY REFUEL is on. Off still mutes it everywhere.
+
+Stamp `s17 · 17x48`. Cache `strike-17-17x48`.
+
+## s17 · 17x47 — a joke on some missions, and two missiles you can kill
+
+17x46 stays quiet on the way home, and the way-home aim is the same. The funny refuel plays on practice and on missions 1, 6, and 11. Other missions keep the clank and the horn. Two missiles launch on the way home, outside 8 km. Shooting one destroys it. Letting one come close does not take a hit.
+
+Stamp `s17 · 17x47`. Cache `strike-17-17x47`.
+
+## s17 · 17x46 — the way home is quiet
+
+17x45 stays, including the way-home aim and every sound. After the bunker, the missiles and the fighters stand down for the whole return, not only inside 8 km. The valley fight is the same.
+
+Stamp `s17 · 17x46`. Cache `strike-17-17x46`.
+
+## s17 · 17x45 — the old way home is back
+
+17x44 was sending the cue past the ship, so the distance fell and then grew and the carrier never came into view. The way-home aim is the one from 17x43 again. Sounds are unchanged.
+
+Stamp `s17 · 17x45`. Cache `strike-17-17x45`.
+
+## s17 · 17x44 — the way-home arrow stays ahead
+
+17x43 stays, including the sounds. Close to the carrier, the turn cue was aiming at the runway mouth miles behind the jet, so left and right swapped whenever he was a little off the line. Past the mouth it now looks down the landing line, always ahead of the jet. The valley route before the mouth is the same.
+
+Stamp `s17 · 17x44`. Cache `strike-17-17x44`.
+
+## s17 · 17x43 — a recorded refuel joke, with a switch
+
+17x42 stays, including the sway horn and every clank. The synthesized gulp, fizz, and burp are gone. One recorded sequence plays on every refuel: a few hiccups while you close and connect, then a mug slurp, then the straw, then the short “ahhh” at full. SOUND / FX has FUNNY REFUEL, on by default. Off stops that layer only.
+
+Stamp `s17 · 17x43`. Cache `strike-17-17x43`.
+
+## s17 · 17x42 — a shorter, quieter sway horn
+
+17x41 stays. The horn is the same note, half as loud, and much shorter. Up lasts an eighth of a second. Down lasts a quarter of a second. The clanks and the three funny refuels are the same.
+
+Stamp `s17 · 17x42`. Cache `strike-17-17x42`.
+
+## s17 · 17x41 — a horn on the basket sway
+
+17x40 stays, including the three funny refuels. Before the hose is on, the basket’s left-right sway now gets one cartoon horn each time it changes direction. Sliding toward the jet is the falling horn. Sliding away is the rising horn. It stops once you are in close, and it does not play during the fill. The clank, the rumble, the latch, and the hiss are the same.
+
+Stamp `s17 · 17x41`. Cache `strike-17-17x41`.
+
+## s17 · 17x40 — three funny refuels, one per start
+
+17x39 stays, except the quiet gulp and burp. Those are gone. Each new sortie picks the next gag and remembers it, the same way the tanker lesson is remembered. The first start slurps through a straw and belches when the tank is full. The next fizzes and hiccups. The next gulps and sighs. Then it starts over. The clank, the rumble, the latch, and the hiss are the same. Nothing plays until the hose is on and fuel is flowing.
+
+Stamp `s17 · 17x40`. Cache `strike-17-17x40`.
+
+## s17 · 17x39 — the slurp is loud enough to hear
+
+17x38 stays, except the funny refuel layer. The gulp was on the muffled tone bus at a small gain, and the burp fired in the same instant as the clunk. Both now play on the main output. The gulp peaks at 0.26. The burp peaks at 0.30 and starts 0.4 s after the clunk. A new contact clears the burp flag so the next tank can burp too. The clank, the latch, and the hiss are the same.
+
+Stamp `s17 · 17x39`. Cache `strike-17-17x39`.
+
+## s17 · 17x38 — the six is in the open, and the tanker slurps
+
+17x37 stays, including the lock range.
+
+On the way home the bandit mark was a small arrow on the screen edge. The big yellow turn chevron sits on that same edge, so the arrow was hidden while the guns still treated it as shown. A wingman was the one that got there: mission 1 and mission 3, behind the nose, after the warning clock had already run. The road home now paints SIX in the open glass, under the way-home card and clear of the chevron. The clock runs only while that line, or the jet itself, is on the glass. A bandit that is already close when the warning starts is pushed out, so there is room to break before the guns.
+
+While fuel is flowing, a short cartoon gulp sits on top of the existing clank. The gulps are uneven across about six seconds. At FULL there is one burp, next to the existing clunk. Both are synthesized in the game. No sound file was added or replaced.
+
+Stamp `s17 · 17x38`. Cache `strike-17-17x38`.
+
+## s17 · 17x37 — the distance falls, and a missile has to show itself
+
+17x36 stays. The square icon, the lock, the trap, the haptics, and the menu glow are the same.
+
+Mission 2 puts the bunker on a sea rock about 11 km off the valley track. The jet was still launched down the valley. A steady heading therefore closed to about 10 km and then opened again, because that track never meets the rock. When the target is off the valley, the launch heading now points at it. Flying straight, the distance falls through 10 km.
+
+A SAM could hit from behind after 1.5 s without being on the glass. Flak and AAA do not take hit points. The missile now has to be on screen or on an arrow for 2.6 s, and until then it is pushed off the jet. A bandit that is already too close when the SIX starts is pushed out so there is room to break. From mission 2 on, a new fighter appears ahead or to the side.
+
+Stamp `s17 · 17x37`. Cache `strike-17-17x37`.
+
+## s17 · 17x36 — the wire tells you, and the menu answers the tap
+
+17x35 is unchanged underneath this. The wires, the landing guide, and the decision (trap, bolter, or crash) are the same windows.
+
+A good trap stretches the cable the hook caught, nudges the camera forward for a third of a second, then the chase camera is steady again. A new layer plays a cable snag and a short run-out from the Sonniss clips already in the game. The old trap thud is still there. A glass banner reads TRAPPED - SAFE and the wire number. A bolter reads BOLTER. A crash on the way aboard reads CRASH.
+
+Haptics default to on. The web uses vibrate where the browser has it. The iOS wrapper can take the same events through a message named haptic. A Haptics row in the existing sound menu turns them off. Gun ticks, a release, a hit, a close call, a lock, SAM LOCK ON, a kill, refuel contact, FULL, the wire, and a crash each fire once.
+
+A menu option glows as soon as it is tapped, and LOADING stays up until the next screen or the mission appears. A second tap while that load is running does nothing.
+
+After the strike, the blast camera was still letting a bandit's guns clock run while the jet, the edge arrow, and the controls were off the screen. The clock now waits until the bandit or the arrow is actually on the glass, and it starts again when the chase view comes back. A new fighter after the strike appears ahead or to the side. One already on the tail is pushed out so there is room to break, and it still needs 2.6 s of that warning before it can hit.
+
+Stamp `s17 · 17x36`. Cache `strike-17-17x36`.
+
+## s17 · 17x35 — the gauge up top, and every mission still fights
+
+The refuel clank is the same rumble. It no longer ticks on a fixed beat. The hits fall on an 8-bar pattern, then the pattern starts again. Nothing else in the sound set moved. The join itself is the same.
+
+The fuel gauge sits top middle, in portrait and in landscape, with the same amber-to-green face. The words for the target step aside while the gauge is up, so they do not cover the pounds.
+
+Missions 2 and 3 were quiet because a living bandit blocked every SAM launch, and a re-attack flag that only watched the north-south line kept the fight from starting on a sea target. SAMs launch again with the bandit in the air. A sea mission puts one battery on the way in. If Raven is saved for the road home, a bandit still comes during the strike. The SIX wait is still 2.6 s and the SAM LOCK ON wait is still 2.8 s.
+
+A bandit, a wingman, or a bandit missile cannot take a hit unless it is on screen or on an edge arrow, and the warning has been up for 2.6 s. The next attack has to earn that wait again. Any bandit outside the view gets an arrow on the edge.
+
+The re-attack distance was falling and then rising on a straight valley heading because it treated “south of the target” as a miss, and the sea rock is not down the valley. The number is the straight-line range. It arms the re-attack only once that range is growing and the nose is off the target.
+
+Stamp `s17 · 17x35`.
+
+## s17 · 17x34 — land, then sea, and you see what shoots
+
+Odd missions are the valley bunker again: low over the terrain, the target on the land. Even missions put that bunker on a sea rock. The ocean blast still stays on the sea when the target is the rock. The smoke over a valley strike is the same smoke.
+
+The sea is no longer one set of lines. A long swell sits under a nearer skin of chop, whitecaps, cloud shadow, and haze at the horizon. Rocks and two ships give the speed something to pass. Spray lifts when you are low and fast. The camera is the same chase camera.
+
+A fighter over open water is no longer held up on the ridge height you cannot see. The SIX mark is on screen for 2.6 s before the guns can hit. A SAM calls LOCK ON and waits 2.8 s before it launches. The enemy jet is drawn through the haze, and the fog thins while it is near.
+
+The repeating noise under the engine was a 2-second loop. It is now an 8-second loop of the same noise. The F-105 whine plays a longer slice, about 14 to 17 seconds, and steps through the recording so the phrase is not the same every few seconds. No other sound was moved.
+
+Portrait and landscape both stay available. The refuel is the same.
+
+Stamp `s17 · 17x34`.
+
+## s17 · 17x33 — a real fight, the target back, both ways up
+
+The bandit commits. It climbs, dives, takes a head-on pass, then tries to sit on the six. It no longer flicks left, right, and centre, and it is no longer pulled back into place. The guns window is the same 1.6 s. A kill uses the existing blast, drawn larger. The camera is the same chase camera.
+
+The target diamond is larger, and the line reads TGT with the distance inside 4.5 km and FLY TO beyond that. The lock and the hit are the same code as 17x30.
+
+The re-attack distance sits on its own line, under a short RE-ATTACK label, clear of the words above it in portrait and in landscape.
+
+The warning tones, the seek tone, and the engine bed are the 17x30 ones. The scratch came back because the 17x31 flick put the bandit on the six and back through the flyby over and over, so the lock tone and the whoosh fired on every pass. A held manoeuvre only sounds them when the pass is real. The refuel latch is unchanged. Portrait and landscape both stay available. The page no longer asks the phone to lock landscape.
+
+Stamp `s17 · 17x33`.
+
+## s17 · 17x32 — a clearer picture, a gauge that fills, a latch
+
+The chips behind the words are smaller and lighter. Speed, altitude, the detect line, and the bandit's name show, then fade. The way-home card is a slim glass pill and quiets once you are on course. The landing guide, FLY TO, SIX, the lock, the re-attack line, and the close-call line still do the same jobs. The middle of the picture stays open for the target.
+
+The refuel gauge in the corner runs from amber through cyan to green as the tank fills, with a moving highlight while fuel is flowing and a bright flash at full. The boom, the basket, and the timings are the same.
+
+Connecting the probe adds a metal thud from the Sonniss bank and the pressure hiss already in the game. Nothing else in the sound set is moved.
+
+Stamp `s17 · 17x32`.
+
+## s17 · 17x31 — ocean blast, a sharper fight, glass on the boom
+
+A blast over open water stays on the sea. The valley mesh, the far scenery, and the alpine photograph do not cut in for that explosion or the turn that follows. They come back when the jet is over the valley or on the carrier approach. The smoke is the same smoke.
+
+The bandit and Raven still use the same guns window and the same hit. A head-on pass now breaks across the nose, tracers show while the guns are settling, the missile leaves a longer trail, and a close pass pays the existing close-call line. The camera is the same chase camera. No new sound.
+
+The refuel controls, tolerances, and timings are unchanged. The glass frame, the boom ticks, and the fuel glow are drawn on top of the existing aim picture and stay off the tanker.
+
+Stamp `s17 · 17x31`.
 
 ## s17 · 17x30 — the ocean has no edge
 

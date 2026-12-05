@@ -16,6 +16,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -30,9 +31,11 @@ PROFILE_NAME = "DEEP STRIKE App Store"
 FORBIDDEN_CERT_ID = "FST4V622A2"
 
 WHATS_NEW = (
-    "DEEP STRIKE 17x30. The locked web build, bundled so it plays offline. "
-    "Same flight as strike-17. Build 1."
+    "DEEP STRIKE 17x60. The live strike-17 flight, bundled so it plays offline. "
+    "One dogfight on the way home. Portrait and landscape. Haptics from the game."
 )
+FAMILY_GROUP = "Family"
+FAMILY_TESTER = "shahbazmirshahi@mac.com"
 
 
 class ASCError(Exception):
@@ -194,6 +197,7 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
             method == "POST" and path == "/v1/profiles",
             method == "POST" and path == "/v1/betaBuildLocalizations",
             method == "PATCH" and path.startswith("/v1/builds/"),
+            method == "POST" and re.fullmatch(r"/v1/betaGroups/[^/]+/relationships/(builds|betaTesters)", path or ""),
         )
         if not any(allowed):
             sys.exit(f"Refusing {method} {path}.")
@@ -256,10 +260,10 @@ def lookup() -> None:
     if not bundle or not app:
         stop(instructions())
     number = next_build_number(token, app["id"])
-    if number > 2:
+    if number > 12:
         sys.exit(
             f"Refusing to upload build {number}. "
-            "Expected build 1, or build 2 if build 1 was already accepted."
+            "The next build is higher than the expected TestFlight sequence."
         )
     emit("BUILD_NUMBER", str(number))
     emit("ASC_APP_ID", str(app["id"]))
@@ -483,6 +487,59 @@ def note() -> None:
         print(f"What to Test was not attached ({exc}).")
 
 
+def family() -> None:
+    """Put this build in the existing internal Family group. Does not submit for review."""
+    app_id = require_env("ASC_APP_ID").strip()
+    version = require_env("BUILD_NUMBER").strip()
+    token = make_token()
+    build = build_row(token, app_id, version)
+    if not build:
+        sys.exit(f"Build {version} is not visible, so it was not added to {FAMILY_GROUP}.")
+    groups = api("GET", f"/v1/apps/{app_id}/betaGroups?limit=50", token=token)
+    group = None
+    for item in groups.get("data") or []:
+        name = str((item.get("attributes") or {}).get("name") or "")
+        if name == FAMILY_GROUP:
+            group = item
+            break
+    if not group:
+        sys.exit(f"Internal group {FAMILY_GROUP} was not found on DEEP STRIKE.")
+    gid = group["id"]
+    try:
+        api(
+            "POST",
+            f"/v1/betaGroups/{gid}/relationships/builds",
+            {"data": [{"type": "builds", "id": build["id"]}]},
+            token=token,
+        )
+        print(f"Build {version} added to {FAMILY_GROUP}.")
+    except ASCError as exc:
+        if exc.status == 409:
+            print(f"Build {version} was already in {FAMILY_GROUP}.")
+        else:
+            raise
+    listed = api("GET", f"/v1/betaGroups/{gid}/betaTesters?limit=200", token=token)
+    emails = [
+        str((row.get("attributes") or {}).get("email") or "").lower()
+        for row in listed.get("data") or []
+    ]
+    if FAMILY_TESTER.lower() in emails:
+        print(f"{FAMILY_TESTER} is in {FAMILY_GROUP}.")
+        return
+    query = urllib.parse.quote(FAMILY_TESTER)
+    found = api("GET", f"/v1/betaTesters?filter[email]={query}&limit=5", token=token)
+    rows = found.get("data") or []
+    if not rows:
+        sys.exit(f"{FAMILY_TESTER} is not an existing tester, so they were not invited. Build {version} is in {FAMILY_GROUP}.")
+    api(
+        "POST",
+        f"/v1/betaGroups/{gid}/relationships/betaTesters",
+        {"data": [{"type": "betaTesters", "id": rows[0]["id"]}]},
+        token=token,
+    )
+    print(f"Added {FAMILY_TESTER} to {FAMILY_GROUP}.")
+
+
 def self_test() -> None:
     source = open(__file__, encoding="utf-8").read().split("def self_test", 1)[0]
     if FIXED_CERT_ID != "TB4K2QATUT":
@@ -537,8 +594,10 @@ def main(argv: list[str]) -> None:
         wait_valid()
     elif command == "note":
         note()
+    elif command == "family":
+        family()
     else:
-        sys.exit("Use self-test, install-key, lookup, cert, fixed-profile, wait-valid, or note.")
+        sys.exit("Use self-test, install-key, lookup, cert, fixed-profile, wait-valid, note, or family.")
 
 
 if __name__ == "__main__":

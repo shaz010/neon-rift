@@ -1,10 +1,10 @@
 name: TestFlight deepstrike
 
-# Packages DEEP STRIKE 17x30 as its own iOS app. The web files are copied
+# Packages DEEP STRIKE 17x60 as its own iOS app. The web files are copied
 # unchanged. A push to deepstrike-testflight archives, signs with the existing
-# certificate TB4K2QATUT, and uploads build 1. That branch is how the upload
-# runs without putting this file on the default branch. A manual run uploads
-# only when upload is set to true.
+# certificate TB4K2QATUT, and uploads the next build. That branch is how the
+# upload runs without putting this file on the default branch. A manual run
+# uploads only when upload is set to true.
 on:
   workflow_dispatch:
     inputs:
@@ -43,15 +43,17 @@ jobs:
           sudo xcode-select -s "${latest}"
           xcodebuild -version
 
-      - name: Confirm this is DEEP STRIKE 17x30
+      - name: Confirm this is DEEP STRIKE 17x60
         run: |
           set -euo pipefail
-          grep -q "BUILD_V='17x30'" main.mjs
-          grep -q "strike-17-17x30" sw.js
-          grep -q 'main.mjs?v=17x30' index.html
+          grep -q "BUILD_V='17x60'" main.mjs
+          grep -q "strike-17-17x60" sw.js
+          grep -q 'main.mjs?v=17x60' index.html
           grep -q 'com.shaz010.deepstrike' ios/deepstrike.xcodeproj/project.pbxproj
           grep -q 'DEEP STRIKE' ios/deepstrike/Info.plist
-          shasum -a 256 -c ios/17x30.sha256
+          grep -q 'UIInterfaceOrientationPortrait' ios/deepstrike/Info.plist
+          grep -q 'name: "haptic"' ios/deepstrike/GameViewController.swift
+          shasum -a 256 -c ios/17x60.sha256
           python3 tools/asc-deepstrike.py self-test
 
       - name: Compile without signing
@@ -69,11 +71,11 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             VALIDATE_PRODUCT=NO \
-            CURRENT_PROJECT_VERSION=1 \
+            CURRENT_PROJECT_VERSION=2 \
             MARKETING_VERSION=1.0 \
             PRODUCT_BUNDLE_IDENTIFIER=com.shaz010.deepstrike
 
-      - name: Prove the bundled game matches 17x30
+      - name: Prove the bundled game matches 17x60
         run: |
           set -euo pipefail
           app="${RUNNER_TEMP}/dd/Build/Products/Release-iphoneos/deepstrike.app"
@@ -89,7 +91,7 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${app}/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "${app}/Info.plist")" = "DEEP STRIKE"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app}/Info.plist")" = "com.shaz010.deepstrike"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${app}/Info.plist")" = "1"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${app}/Info.plist")" = "2"
           echo "Unsigned compile ok. Upload was not run."
 
       - name: Write the build summary
@@ -100,8 +102,8 @@ jobs:
             echo "- Display name: DEEP STRIKE"
             echo "- Bundle ID: \`com.shaz010.deepstrike\`"
             echo "- Marketing version: 1.0"
-            echo "- Build number: 1"
-            echo "- Game: 17x30, copied byte for byte"
+            echo "- Build number: 2 on the unsigned compile; the upload uses the next App Store Connect build"
+            echo "- Game: 17x60, copied byte for byte"
             echo "- Upload: not run"
           } >> "${GITHUB_STEP_SUMMARY}"
 
@@ -140,10 +142,10 @@ jobs:
           sudo xcode-select -s "${latest}"
           xcodebuild -version
 
-      - name: Confirm this is DEEP STRIKE 17x30
+      - name: Confirm this is DEEP STRIKE 17x60
         run: |
           set -euo pipefail
-          shasum -a 256 -c ios/17x30.sha256
+          shasum -a 256 -c ios/17x60.sha256
 
       - name: Install the App Store Connect client
         run: |
@@ -261,6 +263,11 @@ jobs:
         if: success()
         run: |
           "${ASC_PYTHON}" tools/asc-deepstrike.py note
+
+      - name: Add the build to the Family group
+        if: success()
+        run: |
+          "${ASC_PYTHON}" tools/asc-deepstrike.py family
 
       - name: Remove the API key
         if: always()
