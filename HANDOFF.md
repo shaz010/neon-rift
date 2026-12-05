@@ -1,7 +1,19 @@
 # DEEP STRIKE — handoff
 
-Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
-Branch: `strike-17`. Pages folder: `/strike-17/` only.
+Preview for this build: https://shaz010.github.io/neon-rift/strike-17-df/
+Branch: `cursor/strike-17-dogfight`. Pages folder: `/strike-17-df/` only. Live `/strike-17/` stays 17x59.
+
+## df59b — the bandit stays in view when you turn
+
+df59a stays. A hard turn no longer lets the bandit stick to your six, and the chase camera eases toward it once it is in front, the same way it eases toward the tanker. SIX is only said when the jet really is behind you. The edge arrow is unchanged.
+
+Stamp `s17 · df59b`. Cache `strike-17-df-df59b`.
+
+## df59a — one dogfight on the way home
+
+17x59 stays. After the tank is full, one 35 second fight starts on the leg back to the carrier, outside 8 km. A few seconds of BANDITS — INBOUND and a direction cue come first, on the existing warning tone. Hits cost score. A hard turn spoils a missile. Downing them or lasting the timer clears the run home. The landing is unchanged.
+
+Stamp `s17 · df59a`. Cache `strike-17-df-df59a`.
 
 ## s17 · 17x59 — the fuel gauge shows percent
 
