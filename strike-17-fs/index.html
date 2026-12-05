@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DS fs58a">
+<meta name="theme-color" content="#0c3a48">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-game-17x56-180.png?v=17x56">
+<link rel="icon" href="icons/icon-game-17x56-180.png?v=17x56">
+<link rel="manifest" href="manifest-game.webmanifest">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Credits: see CREDITS.txt (F-35 model by bohmerang/Sketchfab, non-commercial; textures ambientCG CC0) -->
+<title>DS fs58a</title>
+<!-- icache:fs58a -->
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js?v=17x56"}}</script>
+<style>
+:root{--g:rgba(178,214,170,.88);--gd:rgba(178,214,170,.35);--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+html,body{margin:0;width:100%;height:100vh;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;background:#050605;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--m)}
+canvas,#gl,#hud,#fallrain,#nvg,#rain,#vig,#tofade{position:fixed;inset:0;width:100%;height:100vh}
+canvas{display:block;touch-action:none}
+#fallrain{display:none;pointer-events:none;z-index:2}
+#fallrain.on{display:block}
+#gl,#hud{touch-action:none}
+#hud{pointer-events:none}
+.btn{position:fixed;z-index:30;border:1px solid rgba(226,236,220,.42);color:#e7f6e4;background:rgba(8,12,10,.58);display:flex;align-items:center;justify-content:center;font:600 13px var(--m);letter-spacing:1px;opacity:.30;transition:opacity .35s ease;-webkit-tap-highlight-color:transparent;touch-action:none;pointer-events:auto;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.btn::before,.btn::after{content:"";position:absolute;width:8px;height:8px;border:1px solid var(--g)}
+.btn::before{left:-3px;top:-3px;border-right:0;border-bottom:0}.btn::after{right:-3px;bottom:-3px;border-left:0;border-top:0}
+.btn.off{opacity:.16}
+.btn.hot{border-color:#ffc860;color:#ffd890;animation:p .5s infinite alternate}
+.btn.warn{border-color:#ff5a48;color:#ff8a78;background:rgba(60,0,0,.25);animation:p .25s infinite alternate}
+@keyframes p{to{background:rgba(255,200,90,.14)}}
+#lock{right:calc(14px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:112px;height:52px}
+#rel{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:112px;height:52px;overflow:hidden}
+#relf{position:absolute;left:0;bottom:0;top:0;width:0;background:rgba(255,200,90,.28)}
+#flr{left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:104px;height:52px;font-size:14px}
+#brk{left:calc(128px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:96px;height:52px}
+#ecm{left:calc(130px + env(safe-area-inset-left));bottom:calc(74px + env(safe-area-inset-bottom));width:96px;height:48px;font-size:12px;letter-spacing:.4px}
+#gun{right:calc(14px + env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom));left:auto;transform:none;width:112px;height:52px;z-index:6;letter-spacing:.6px}
+@media (max-width:360px){
+ #lock,#rel,#gun{width:96px}
+ #flr{width:86px}
+ #brk{left:calc(108px + env(safe-area-inset-left));width:84px}
+ #ecm{left:calc(110px + env(safe-area-inset-left));width:84px}
+}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;box-shadow:inset 0 0 120px 40px rgba(255,20,10,.85)}
+#mvig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.32) 100%)}
+#teach{position:fixed;left:50%;top:22%;transform:translateX(-50%);max-width:80vw;padding:10px 16px;border:1px solid rgba(255,180,160,.55);background:rgba(28,8,6,.72);color:#ffd8d0;font:600 13px var(--m);letter-spacing:1px;text-align:center;z-index:4;pointer-events:none;display:none;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#thr{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(124px + env(safe-area-inset-bottom));width:40px;height:130px;border:1px solid rgba(226,236,220,.42);background:rgba(8,12,10,.58);touch-action:none}
+#thrk{position:absolute;left:3px;right:3px;height:6px;background:var(--g)}
+#thrl{position:absolute;top:-22px;width:160%;left:-30%;text-align:center;color:#e7f6e4;font-size:13px;font-weight:700;letter-spacing:.4px;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+.ov{position:fixed;inset:0;color:#b9c4b8;z-index:5;background:#070908}
+.scan::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#brief{display:flex;gap:2.5vw;padding:calc(12px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 10px calc(18px + env(safe-area-inset-left));box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:manipulation}
+#bl{flex:0 0 58%;display:flex;flex-direction:column}
+#br{flex:1;display:flex;flex-direction:column;font-size:11px;line-height:1.45;min-width:0}
+.hdr{font-size:10px;letter-spacing:3px;color:#7f8a7e;border-bottom:1px solid #2a312a;padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between}
+#map{position:relative;width:100%;flex:1;min-height:0;border:1px solid #2a312a;inset:auto}
+.k{color:#7f8a7e}.v{color:#d3dccf}.r{color:#c9826f}
+#chat{margin-top:6px;color:#8fae8c;font-size:10px;flex:1;overflow:hidden;border-top:1px solid #2a312a;padding-top:4px;min-height:30px}
+.sbtn{margin-top:8px;padding:11px 0;text-align:center;border:1px solid #9fb59c;color:#dfe8dc;letter-spacing:5px;font-size:13px;background:rgba(160,190,150,.06)}
+.sbtn:active{background:rgba(160,190,150,.2)}
+.sbtn.picked{background:rgba(182,255,196,.3);border-color:#e9ffe8;color:#f6fff8;opacity:1;box-shadow:0 0 22px rgba(182,255,196,.78), inset 0 0 20px rgba(214,255,228,.42);text-shadow:0 0 12px rgba(220,255,232,.95)}
+#loadglass{display:none;position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));z-index:70;pointer-events:none;text-align:center;padding:12px 18px 14px;width:min(240px,72vw);background:rgba(8,14,12,.82);border:1px solid rgba(186,232,214,.62);border-radius:8px;color:#e7ffe8;font:700 18px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:3px;text-shadow:0 0 12px rgba(214,255,228,.7);box-shadow:0 0 24px rgba(182,255,196,.28), inset 0 0 18px rgba(214,255,228,.14)}
+#loadglass.on{display:block}
+#loadglass .dots{display:flex;gap:7px;justify-content:center;margin-top:8px}
+#loadglass .dots i{width:7px;height:7px;border-radius:50%;background:#d8ffe4;box-shadow:0 0 8px rgba(182,255,196,.85);animation:loadp 1s ease-in-out infinite}
+#loadglass .dots i:nth-child(2){animation-delay:.16s}
+#loadglass .dots i:nth-child(3){animation-delay:.32s}
+@keyframes loadp{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#loadglass .bar{margin-top:8px;height:2px;border-radius:2px;background:rgba(182,220,174,.22);overflow:hidden}
+#loadglass .bar span{display:block;height:100%;width:42%;background:#e7ffe8;box-shadow:0 0 8px rgba(182,255,196,.9);animation:loadb 1.15s ease-in-out infinite}
+@keyframes loadb{0%{transform:translateX(-130%)}100%{transform:translateX(280%)}}
+#tut{background:rgba(3,5,4,.72);display:flex;align-items:center;justify-content:center}
+#tutb{width:min(520px,80vw);border:1px solid #3d4a3c;padding:18px 22px;background:rgba(6,10,7,.85)}
+#tt{color:var(--g);letter-spacing:4px;font-size:15px;margin-bottom:8px}#tp{font-size:12px;line-height:1.6;color:#c3cdc1}#tn{font-size:10px;color:#6f7a6e;margin-top:14px;letter-spacing:2px}
+#end{background:rgba(4,6,5,.82);display:flex;align-items:center;justify-content:center}
+#endb{width:min(460px,80vw);border:1px solid #3d4a3c;padding:16px 22px;background:rgba(6,10,7,.9)}
+#et{letter-spacing:4px;font-size:15px;color:#dfe8dc}#es{color:#d8b25a;font-size:22px;letter-spacing:8px;margin:6px 0}
+table{width:100%;font-size:12px;border-collapse:collapse}td{padding:3px 0;border-bottom:1px solid #1e241e}td:last-child{text-align:right;color:#dfe8dc}
+#setb,#pauseb{position:fixed;top:calc(10px + env(safe-area-inset-top));z-index:40;width:44px;height:44px;border:1px solid rgba(226,236,220,.42);background:rgba(8,12,10,.58);color:#e7f6e4;font:20px monospace;display:flex;align-items:center;justify-content:center;border-radius:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 2px #000}
+#setb{left:calc(10px + env(safe-area-inset-left))}
+#pauseb{right:calc(10px + env(safe-area-inset-right));font-size:22px}
+#setp{position:fixed;top:calc(60px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));z-index:41;background:rgba(8,12,10,.94);border:1px solid rgba(182,220,174,.5);padding:14px 16px 18px;color:#b6dcae;font:12px monospace;letter-spacing:1.2px;display:none;width:min(300px,calc(100vw - 24px));max-height:min(70dvh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;border-radius:8px}
+#setp.on{display:block}#setp .sethd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;letter-spacing:2px}
+#setp .setx{width:36px;height:36px;border:1px solid rgba(182,220,174,.45);background:rgba(20,28,22,.8);color:#b6dcae;font:18px monospace;border-radius:4px;touch-action:manipulation}
+#setp label{display:block;margin:12px 0 4px;font-size:11px}
+#setp input[type=range]{width:100%;height:44px;margin:0;accent-color:#b6dcae;touch-action:none;-webkit-appearance:none;appearance:none;background:transparent}
+#setp input[type=range]::-webkit-slider-runnable-track{height:10px;background:rgba(182,220,174,.25);border-radius:5px}
+#setp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#b6dcae;margin-top:-9px;border:2px solid #0c100e;box-shadow:0 0 0 4px rgba(182,220,174,.15)}
+#setp input[type=range]::-moz-range-track{height:10px;background:rgba(182,220,174,.25);border-radius:5px}
+#setp input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#b6dcae;border:2px solid #0c100e}
+#setp select{width:100%;min-height:44px;background:#0c100e;color:#b6dcae;border:1px solid #3d4a3c;padding:10px;margin:2px 0 8px;font:13px monospace;border-radius:4px}
+#pauseOv{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(4,8,6,.82);padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));box-sizing:border-box;touch-action:manipulation;-webkit-overflow-scrolling:touch;overflow-y:auto}
+#pauseOv.on{display:flex}#pauseCard{width:min(520px,100%);max-height:100%;overflow-y:auto;background:rgba(8,12,10,.95);border:1px solid rgba(182,220,174,.5);padding:16px 18px 20px;color:#cfe0c8;font:12px monospace;border-radius:8px}
+#pauseCard h2{margin:0 0 10px;font:600 16px monospace;letter-spacing:3px;color:#b6dcae}
+#pauseCard .row{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;margin:6px 0;line-height:1.35}
+#pauseCard .k{color:#8fa88a;letter-spacing:1px}#pauseCard .v{color:#e4f0e0}
+#pauseCard .res{margin-top:16px;width:100%;min-height:56px;border:1px solid rgba(182,220,174,.6);background:rgba(40,60,40,.55);color:#d8f0d0;font:600 15px monospace;letter-spacing:2px;border-radius:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:52}
+#flash{position:fixed;inset:0;background:#fff0d8;opacity:0;pointer-events:none;z-index:3}
+#nvg{position:fixed;inset:0;pointer-events:none;z-index:4;display:none;background:rgba(70,160,60,.16);mix-blend-mode:screen;box-shadow:inset 0 0 90px 20px rgba(0,30,0,.55)}
+#nvg.on{display:block}
+#nv{display:none;position:fixed;top:calc(58px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));z-index:40;min-height:44px;padding:0 12px;border:1px solid rgba(182,220,174,.55);background:rgba(8,16,10,.8);color:#d7ecd0;border-radius:6px;font:700 12px ui-monospace,Menlo,monospace;touch-action:manipulation}
+body.night #nv{display:flex;align-items:center}
+#nv.on{border-color:#b6ff9a;color:#eaffdf}
+#badge{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;color:#e7f6e4;font:700 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:1.5px;padding:6px 14px;border:1px solid rgba(226,236,220,.5);background:rgba(8,12,10,.58);border-radius:4px;text-shadow:0 1px 2px #000;white-space:nowrap}
+#rtb{display:none;position:fixed;z-index:8;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;flex-direction:column;align-items:center;gap:0;padding:4px 8px 5px;background:rgba(6,14,12,.34);border:1px solid rgba(255,210,122,.55);border-radius:8px;color:#ffe7a8;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.6px;text-shadow:0 1px 2px #000;backdrop-filter:blur(2px)}
+#rtb.on{display:flex}
+#rtb .chev{width:0;height:0;border-top:14px solid transparent;border-bottom:14px solid transparent;border-right:22px solid #ffd27a;filter:drop-shadow(0 1px 1px #000)}
+#rtb.right .chev{transform:scaleX(-1)}
+#rtb.ok .chev{width:18px;height:18px;border:none;background:#e7ffe4;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#rtbKm{font-size:14px;color:#fff6d8}
+#rtbHint{font-size:10px;letter-spacing:1.4px;color:#ffd27a}
+#rtb.quiet{background:rgba(6,14,12,.18);border-color:rgba(255,210,122,.28)}
+#rtb.quiet #rtbHint{opacity:0;height:0;overflow:hidden}
+#rtbEdge{display:none;position:fixed;z-index:8;top:46%;width:0;height:0;pointer-events:none;border-top:44px solid transparent;border-bottom:44px solid transparent;filter:drop-shadow(0 3px 2px #000)}
+#rtbEdge.left{display:block;left:6px;border-right:70px solid #ffd27a}
+#rtbEdge.right{display:block;right:6px;border-left:70px solid #ffd27a}
+#rtbGem{display:none;position:fixed;z-index:8;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;background:#ffd27a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 0 3px #000}
+#rtbGem.on{display:block}
+#lnd{display:none;position:fixed;z-index:8;left:50%;top:calc(118px + env(safe-area-inset-top));transform:translateX(-50%);width:min(300px,86vw);pointer-events:none;background:rgba(6,14,12,.55);border:1px solid rgba(255,210,122,.7);border-radius:8px;padding:6px 8px 8px;text-align:center;color:#fff6d8;font:700 13px ui-monospace,Menlo,monospace;text-shadow:0 1px 2px #000}
+#lnd.on{display:block}
+#lndSay{font-size:15px;line-height:1.35;color:#ffe7a8;margin:0 0 8px}
+#lndRow{display:flex;gap:6px;justify-content:center}
+#lndRow b{flex:1;padding:8px 2px;border-radius:8px;background:#1c160c;border:2px solid #ffd27a;font-size:15px;letter-spacing:.4px}
+#lndRow b.ok{background:#14301c;border-color:#b6ff9a;color:#e9ffe6}
+#lndRow b.bad{background:#3a140e;border-color:#ff8a6a;color:#ffe0d6}
+#lndNum{margin-top:8px;font-size:18px;letter-spacing:1px;color:#fff}
+#lndGo{display:none;font-size:30px;letter-spacing:2px;color:#ffe14a;padding:8px 0}
+#lnd.go #lndGo{display:block}
+#lnd.go #lndSay,#lnd.go #lndRow,#lnd.go #lndNum{display:none}
+#offready{display:none;margin:8px 0 2px;color:#b6ff9a;letter-spacing:2px;font:700 14px ui-monospace,Menlo,monospace}
+#offready.on{display:block}
+#sortieLine{margin:0 0 2px;color:#ffe7a8;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.6px;line-height:1.35}#rankLine{margin:0 0 4px;color:#d7e0d4;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.8px}#story{margin:0 0 8px;color:#c9d4c6;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.2px;line-height:1.45}
+#rain{display:none;position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.28;background:repeating-linear-gradient(102deg,transparent 0 14px,rgba(190,205,214,.22) 14px 15px)}
+#rain.on{display:block}#verpill{margin:8px 0 6px;display:inline-block;color:#e8ffe0;font:700 16px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:1.2px;padding:8px 14px;border:1px solid rgba(182,220,174,.65);background:rgba(20,36,24,.85);border-radius:4px}#sndlive{font:600 13px var(--m);color:#d7ecd0;letter-spacing:.2px;line-height:1.4;margin:0 0 8px}
+#rot{display:none;position:fixed;inset:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);height:auto;z-index:8;align-items:center;justify-content:center;pointer-events:none!important;touch-action:none;background:rgba(8,12,10,.58);color:#e7f6e4;border:1px solid rgba(226,236,220,.42);border-radius:4px;padding:8px 12px;letter-spacing:1.4px;font-size:11px;line-height:1.35;text-align:center;text-shadow:0 1px 2px #000}
+@media (orientation:portrait){#rot{display:flex}}
+html.ds-land #rot,#rot.hide{display:none!important;pointer-events:none!important}
+#tut,#end,#go,#skipTO,#retry,#brief a{touch-action:manipulation}
+#pickbox{margin:8px 0 4px;font-size:11px}
+#pickbox input{width:100%;box-sizing:border-box;min-height:40px;font:12px var(--m);background:#0c100e;color:#e8ffe0;border:1px solid rgba(182,220,174,.45);border-radius:6px;padding:6px 8px;-webkit-user-select:text;user-select:text}
+#pickrow{display:flex;gap:6px;margin-top:6px}
+#pickrow input{flex:1;min-width:0}
+#pickgo{min-height:40px;padding:0 12px;font:700 12px var(--m);background:rgba(70,110,60,.95);color:#f4ffe8;border:1px solid rgba(182,220,174,.7);border-radius:6px}
+#picknote{opacity:.72;margin-top:4px;line-height:1.35}
+#launch{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(220px,52vw);height:56px;z-index:6;display:none;letter-spacing:3px}
+body.to-arm #launch{display:flex}
+body.takingoff #lock,body.takingoff #rel,body.takingoff #flr,body.takingoff #brk,body.takingoff #ecm,body.takingoff #gun{visibility:hidden}
+body.tanking #flr,body.tanking #brk,body.tanking #ecm,body.tanking #gun,body.tanking #lock,body.tanking #rel,body.tanking #nv,body.tanking #badge{visibility:hidden}
+body.gridding #flr,body.gridding #brk,body.gridding #ecm,body.gridding #gun,body.gridding #lock,body.gridding #rel,body.gridding #nv,body.gridding #badge{visibility:hidden}
+#tofade{position:fixed;inset:0;background:#071018;opacity:0;pointer-events:none;z-index:9;transition:opacity 1s linear}
+#tofade.on{opacity:1}
+#skipTO{letter-spacing:2px;font-size:12px;opacity:.8;border-color:#6f8f88;color:#c5ddd6}
+.hide{display:none!important}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="fallrain"></canvas><canvas id="hud"></canvas>
+<div id="thr"><div id="thrl"></div><div id="thrk"></div></div>
+<div id="flr" class="btn">FLARE</div><div id="brk" class="btn">BREAK</div><div id="ecm" class="btn">JAMS 2</div><div id="vig"></div><div id="teach"></div>
+<div id="gun" class="btn">GUN</div>
+<div id="lock" class="btn off">LOCK</div>
+<div id="rel" class="btn off"><div id="relf"></div><span style="position:relative">RELEASE</span></div>
+<div id="flash"></div>
+<div id="setb" title="Sound">⚙</div><div id="pauseb" title="Pause">⏸</div>
+<div id="setp"><div class="sethd"><span>SOUND / FX</span><button type="button" class="setx" id="setx" aria-label="Close">✕</button></div>
+<label>ENGINE <span id="v_eng"></span></label><input type="range" id="s_eng" min="0" max="100">
+<label>MUSIC BED <span id="v_bed"></span></label><input type="range" id="s_bedvol" min="0" max="100">
+<label>BED TRACK</label><select id="s_bed"><option value="ambient">Iron Veil (default)</option><option value="mus_depth">Subsonic Depth</option><option value="mus_dream">Dream Space</option><option value="mus_layers">Propulsion Layers</option><option value="mus_waves">Warm Waves</option><option value="off">Off</option></select>
+<label>SCORE / STINGS <span id="v_mus"></span></label><input type="range" id="s_mus" min="0" max="100">
+<label>EFFECTS <span id="v_fx"></span></label><input type="range" id="s_fx" min="0" max="100">
+<label>INTRO</label><select id="s_intro"></select>
+<label>INTRO LEVEL <span id="v_lv_intro"></span></label><input type="range" id="s_lv_intro" min="0" max="100">
+<label>ENDING</label><select id="s_ending"></select>
+<label>ENDING LEVEL <span id="v_lv_ending"></span></label><input type="range" id="s_lv_ending" min="0" max="100">
+<label>MOOD</label><select id="s_mood"></select>
+<label>MOOD LEVEL <span id="v_lv_mood"></span></label><input type="range" id="s_lv_mood" min="0" max="100">
+<label>SURROUND</label><select id="s_surr"><option value="1">On — headphones</option><option value="0">Off</option></select>
+<label>BATTERY SAVER</label><select id="s_batt"><option value="0">Off — phones run at 45</option><option value="1">On — 30 fps, lighter</option></select>
+<label>HAPTICS</label><select id="s_haptics"><option value="1">On</option><option value="0">Off</option></select>
+<label>FUNNY REFUEL</label><select id="s_funny"><option value="1">On</option><option value="0">Off</option></select>
+<label>WIDTH <span id="v_width"></span></label><input type="range" id="s_width" min="0" max="200" value="135">
+<div style="opacity:.55;margin-top:10px;line-height:1.4">Intro plays on take-off. Mood Off silences the valley synth and stays off. Ending plays when the mission is complete. Surround places jets, the helicopter, SAMs and explosions around you.</div></div>
+<div id="pauseOv"><div id="pauseCard"><h2>PAUSED — CONTROLS</h2>
+<div class="row"><div class="k">THROTTLE</div><div class="v">Left slider. Drag up/down for thrust. Label shows knots.</div></div>
+<div class="row"><div class="k">SPEED</div><div class="v">Shown under THROTTLE as KTS (knots). Also on the HUD tape.</div></div>
+<div class="row"><div class="k">ALT / AGL</div><div class="v">Right HUD box: AGL = height above ground (m). Stay under 150 m AGL to avoid radar.</div></div>
+<div class="row"><div class="k">HEADING</div><div class="v">Top tape — your compass heading in degrees.</div></div>
+<div class="row"><div class="k">PITCH</div><div class="v">Center ladder marks climb/dive angle. Keep the flight path marker near the horizon.</div></div>
+<div class="row"><div class="k">RWR / SCOPE</div><div class="v">Top-right threat scope. Spikes = radars/SAMs relative to your nose.</div></div>
+<div class="row"><div class="k">FLARE</div><div class="v">Bottom-left. Fires IR decoys. Use when a missile is close (inside the cue window).</div></div>
+<div class="row"><div class="k">BREAK</div><div class="v">Hard turn left/right of the threat to spoil a shot. Short cooldown.</div></div>
+<div class="row"><div class="k">JAMMER</div><div class="v">Jams enemy radar. The number is how many uses are left. You start with 2.</div></div>
+<div class="row"><div class="k">GUN</div><div class="v">Right side, above LOCK. Hold it and put the pipper on a missile, a SAM battery, or the fighter. Nothing fires until you hold it.</div></div>
+<div class="row"><div class="k">BANDIT</div><div class="v">After the bunker, a fighter closes from behind. When the HUD says BANDIT GUNS, break or turn hard before the tracers arrive. Then put the pipper on it and hold GUN. Exfil stays closed until it is destroyed.</div></div>
+<div class="row"><div class="k">SAM BOMB</div><div class="v">Put a locking battery in the HUD box and press RELEASE. Two bombs. The bunker still needs LOCK first.</div></div>
+<div class="row"><div class="k">LOCK</div><div class="v">Hold with the bunker in the big box. LOCKED stays while you are in range. Then press RELEASE. The bomb is guided.</div></div>
+<div class="row"><div class="k">RELEASE</div><div class="v">The button only says RELEASE when a press drops the bomb. No lock means a free-fall. TOO CLOSE or OUT OF RANGE means it will not drop.</div></div>
+<div class="row"><div class="k">HEALTH</div><div class="v">Two hits from SAMs and you are down. DMG appears on the HUD when wounded.</div></div>
+<button type="button" class="res" id="resume">RESUME</button></div></div>
+<div id="nvg"></div><button type="button" id="nv">NV</button>
+<div id="badge" data-patch>s17 · fs58a</div>
+<div id="rtb"><div class="chev"></div><div id="rtbKm">— KM</div><div id="rtbHint">TURN</div></div>
+<div id="lnd"><div id="lndSay">Line up with the deck, slow down, gear down, follow the ball, touch down</div><div id="lndRow"><b id="lndGs">ON GLIDE</b><b id="lndLn">LINE UP</b><b id="lndSp">243 KT</b></div><div id="lndNum">ALT — M · 243 KT</div><div id="lndGo">GO AROUND</div></div>
+<div id="rain"></div>
+<div id="rtbEdge"></div>
+<div id="rtbGem"></div>
+<div id="tofade"></div>
+<div id="launch" class="btn">LAUNCH</div>
+<div id="loadglass" aria-live="polite"><div>LOADING</div><div class="dots"><i></i><i></i><i></i></div><div class="bar"><span></span></div></div>
+<div id="brief" class="ov scan">
+ <div id="bl"><div class="hdr"><span>DEEP STRIKE // IRON VEIL</span><span>s17</span></div><div id="verpill" data-patch>s17 · fs58a</div>
+  <div id="offready">READY OFFLINE ✓</div>
+  <div id="sndlive">Sounds: all Current</div>
+  <canvas id="map"></canvas>
+  <div class="hdr" style="border:0;margin:4px 0 0"><span id="mapc">SAT-4 0412Z · VARKESH (FICTIONAL)</span><span>1KM GRID</span></div></div>
+ <div id="br"><div class="hdr"><span>MISSION BRIEF</span><span id="clk">0412Z</span></div>
+  <div id="sortieLine">SORTIE —</div>
+  <div id="rankLine">NUGGET</div>
+  <div id="story">IRON VEIL is open.</div>
+  <div><span class="k">OPERATION</span> <span class="v" id="opLine">IRON VEIL // MISSION 01</span></div>
+  <div><span class="k">TARGET&nbsp;&nbsp;&nbsp;</span> <span class="v" id="tgtLine">HARDENED C2 FACILITY "KESTREL", 60 M DEPTH</span></div>
+  <div><span class="k">GRID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="v">41V NK 4180 0712</span></div>
+  <div><span class="k">THREAT&nbsp;&nbsp;&nbsp;</span> <span class="r" id="threatLine">3x SA-CLASS SAM TEL (VALLEY), AAA AT TARGET, EW RADAR RIDGE 2140</span></div>
+  <div><span class="k">LAUNCH&nbsp;&nbsp;&nbsp;</span> <span class="v">CARRIER CATAPULT, THEN THE VALLEY</span></div>
+  <div><span class="k">ROUTE&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="v">VALLEY TRANSIT, NAP-OF-EARTH &lt;150 M AGL</span></div>
+  <div><span class="k">ORDNANCE&nbsp;</span> <span class="v">1x PENETRATOR, CANNON, 2x BOMBS FOR SAM TELs</span></div>
+  <div><span class="k">ROE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="v">POSITIVE LOCK ON THE BUNKER. AFTER THE STRIKE, FLY BACK TO THE CARRIER AND TRAP. FUEL IS TIGHT. A BOLTER MEANS GO AROUND.</span></div>
+  <div id="chat"></div>
+  <div id="snd" style="opacity:.6;font-size:11px;letter-spacing:2px;margin:6px 0">♪ TAP ANYWHERE FOR SOUND</div>
+  <div id="pickbox">
+    <input id="pickshow" readonly value="" aria-label="Pick code"/>
+    <div id="pickrow"><input id="pickin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a pick code"/><button type="button" id="pickgo">USE</button></div>
+    <div id="picknote">Preview: landscape fills the screen. Everything else is 17x58.</div>
+  </div>
+  <div id="testers" style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px">
+    <a href="./sounds.html" style="color:#b6dcae;border:1px solid rgba(182,220,174,.55);padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;letter-spacing:1.5px;font-size:12px;border-radius:4px;background:rgba(20,32,24,.65)">SOUND TESTER</a>
+    <a href="./sound-bank.html" style="color:#b6dcae;border:1px solid rgba(182,220,174,.55);padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;letter-spacing:1.5px;font-size:12px;border-radius:4px;background:rgba(20,32,24,.65)">SOUND BANK</a>
+    <a href="./scenery.html" style="color:#b6dcae;border:1px solid rgba(182,220,174,.55);padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;letter-spacing:1.5px;font-size:12px;border-radius:4px;background:rgba(20,32,24,.65)">SCENERY TESTER</a>
+  </div>
+  <div class="sbtn" id="go">BEGIN SORTIE</div>
+  <div class="sbtn" id="skipTO">SKIP TAKE-OFF</div>
+  <div class="sbtn" id="pracTank">PRACTICE: START AT TANKER</div>
+  <div class="sbtn" id="pracFight">PRACTICE: START AT EGRESS / DOGFIGHT</div>
+  <div class="sbtn" id="pracDeck">PRACTICE: CARRIER LANDING</div>
+  <div class="sbtn" id="pracGrid">PRACTICE: START AT GRID</div>
+  <div class="sbtn" id="resetTank">RESET TANKER LESSON</div>
+  <div class="sbtn" id="campReset">RESET CAMPAIGN</div></div>
+</div>
+<div id="tut" class="ov hide"><div id="tutb"><div id="tt"></div><div id="tp"></div><div id="tn"></div></div></div>
+<div id="end" class="ov hide"><div id="endb"><div class="hdr"><span>DEBRIEF // IRON VEIL</span><span>s17</span></div><div id="et"></div><div id="es"></div><table id="etab"></table><div class="sbtn" id="retry">RETRY SORTIE</div></div></div>
+<div id="rot">LANDSCAPE PLAYS BEST</div>
+<script>window.__DS_MODE=window.__DS_MODE||'game';</script>
+<script>(function(){var v='fs58a';try{var u=new URL(location.href);if(u.searchParams.get('v')!==v){u.searchParams.set('v',v);location.replace(u.pathname+u.search+u.hash)}}catch(e){}})();</script>
+<script>(function(){if(!('serviceWorker' in navigator))return;function flying(){try{var S=window.__S&&window.__S();var brief=document.getElementById('brief');return window.__DS_MODE==='game'&&!!(S&&brief&&brief.classList.contains('hide')&&S.phase&&S.phase!=='done'&&!S.dead)}catch(e){return false}}function reloadOnce(){var t=Date.now(),prev=+sessionStorage.getItem('dsSWt')||0;if(t-prev<8000)return;if(flying())return;sessionStorage.setItem('dsSWt',String(t));location.reload()}function markOffline(n){var el=document.getElementById('offready');if(el)el.classList.add('on');window.__offlineReady=1;if(n)window.__offlineN=n}
+navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='offline-ready')markOffline(e.data.n)});
+navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){var sw=reg.installing||reg.waiting;if(sw&&!navigator.serviceWorker.controller)sw.addEventListener('statechange',function(){if(sw.state==='activated')reloadOnce()});reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='activated'&&navigator.serviceWorker.controller)reloadOnce()})});if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'offline-status'})}).catch(function(e){console.warn(e)})})();</script>
+<script type="module" src="./main.mjs?v=fs58a"></script></body></html>

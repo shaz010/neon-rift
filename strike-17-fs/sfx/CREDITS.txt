@@ -1,0 +1,7 @@
+DEEP STRIKE 17x43 funny refuel layer. Freesound CC0 (public domain).
+License checked on each Freesound page Dec 1 2026: creativecommons.org/publicdomain/zero/1.0/
+Do not redistribute these raw files as a sound pack.
+gag_hiccup.mp3 = 428635 male hiccup by lipalearning https://freesound.org/s/428635/
+gag_mug.mp3 = 761924 slurping up drink from mug - 1 by FOSSarts https://freesound.org/s/761924/
+gag_straw.mp3 + gag_straw_end.mp3 = 529295 straw slurp.wav by dreamstobecome https://freesound.org/s/529295/
+  straw body ~0.15-4.10s; ending only ~5.05-5.78s (the short tail after the pause).
