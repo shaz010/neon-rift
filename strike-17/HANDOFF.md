@@ -3,6 +3,12 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · 17x59 — the fuel gauge shows percent
+
+17x58 stays. On the refuel gauge the big number is the same percent the arc is drawing, and 100% when the tank is full. The FLOW / FULL line is unchanged.
+
+Stamp `s17 · 17x59`. Cache `strike-17-17x59`.
+
 ## s17 · 17x58 — the launch officer is a person
 
 17x57 stays. The shooter on the carrier deck is Mixamo's Swat, the same officer approved in the preview: yellow jersey and helmet, same spot, same signal timing. The other deck crew stay as they were.
