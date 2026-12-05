@@ -3,6 +3,14 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · shooter — preview only, on top of 17x57
+
+Sample on `cursor/strike-17-shooter-06c8`. Pages folder `/strike-17-shooter/` only. `/strike-17/` stays `v=17x57`.
+
+The launch officer is Mixamo's Swat, optimized to `models/deck/shooter.glb`. Yellow jersey and helmet, same spot and the same signal timing on the Mixamo skeleton. The other deck crew stay on `crew.glb`. Gameplay is 17x57.
+
+Stamp `s17 · s17sw`. Cache `strike-17-shooter-2`. This cache does not delete `strike-17-` keys.
+
 ## s17 · 17x57 — the released weapon meets the target
 
 17x56 stays, including the jet color and every sound. The guided weapon was aimed 70 m above the ridges until it was nearly overhead, and a ground clip threw it upward at 55 m/s, so it flew past the bunker and dropped. It now steers into the bunker. The loft fades out on the way in, and a ground clip only keeps it just clear of the dirt. Hit and score rules are the same. No crackle was found in the beds or the recordings, so no sound was changed.
