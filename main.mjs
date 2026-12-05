@@ -1,6 +1,6 @@
 const DS_MODE=(window.__DS_MODE)||(/sound-bank\.html/.test(location.pathname)?'bank':/sounds\.html/.test(location.pathname)?'sounds':/scenery\.html/.test(location.pathname)?'scenery':'game');
 window.__DS_MODE=DS_MODE;
-const BUILD_V='17x56';
+const BUILD_V='s17sh';
 const PATCH_V=BUILD_V;
 const PATCH_LABEL='s17 · '+PATCH_V;
 function showPatch(){document.querySelectorAll('[data-patch]').forEach(el=>{el.textContent=PATCH_LABEL}); const pill=document.getElementById('verpill'); if(pill)pill.textContent=PATCH_LABEL; const badge=document.getElementById('badge'); if(badge&&DS_MODE==='game')badge.textContent=PATCH_LABEL}
@@ -598,7 +598,7 @@ function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
  import('./vendor/jsm/loaders/GLTFLoader.js?v=17x56').then(({GLTFLoader})=>{
   const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const get=url=>new Promise((res,rej)=>loader.load(url,res,undefined,rej));
-  Promise.all(['carrier','f15','crew','tractor','heli'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM])=>{
+  Promise.all(['carrier','f15','crew','tractor','heli','shooter'].map(k=>get('models/deck/'+k+'.glb'))).then(([ship,jetM,crewM,tugM,heliM,shooterM])=>{
     const shipRoot=ship.scene; carrier.add(shipRoot);
     prepMat(shipRoot,m=>{if(m.envMapIntensity!=null)m.envMapIntensity=1.15; if(m.metalness!=null&&m.metalness>.2)m.envMapIntensity=1.4});
     shipRoot.traverse(o=>{if(o.isMesh){o.castShadow=/Hull|Island|Flight|Gallery|mast/i.test((o.parent&&o.parent.name)||o.name||''); o.receiveShadow=true}});
@@ -612,7 +612,7 @@ function loadDeck(){if(CVN._loading||CVN._ready)return; CVN._loading=1;
     const tug2=tug.clone(true); tug2.position.set(168,CVN.deckY,22); tug2.scale.setScalar(1.15); deckDetail.add(tug2);
     const colors=[0xd6a31a,0x2f7a3a,0xa33b32,0xe6e2d8,0x6e3b78];
     const spots=[[296,-4,0],[254,22,1],[248,14,2],[242,8,0],[236,-8,3],[186,26,3],[150,-22,4],[220,22,4]];
-    spots.forEach((s,i)=>{const g=cloneSkin(crewM.scene); g.position.set(s[0],CVN.deckY,s[1]); g.rotation.y=face+(i%2?.2:-.15); tintCrew(g,colors[s[2]]);
+    spots.forEach((s,i)=>{const g=i===0?shooterM.scene:cloneSkin(crewM.scene); g.position.set(s[0],CVN.deckY,s[1]); g.rotation.y=face+(i%2?.2:-.15); if(i!==0)tintCrew(g,colors[s[2]]);
       const pack=armBones(g); armsDown(pack); g.frustumCulled=false; g.traverse(o=>{if(o.isMesh){o.frustumCulled=false; o.castShadow=false}}); deckDetail.add(g);
       if(i===1)g.scale.setScalar(2.3); else if(i>1&&i<5)g.scale.setScalar(1.8);
       if(i===0){CVN.shooter=g; CVN.crewPack=pack; CVN.rig=pack.rig; CVN.rest=pack.rest}

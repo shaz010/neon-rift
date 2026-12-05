@@ -3,6 +3,14 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · shooter — preview only, not strike-17
+
+Sample on `cursor/strike-17-shooter-06c8`. Pages folder `/strike-17-shooter/` only. `/strike-17/` stays `v=17x56`.
+
+The launch officer is `models/deck/shooter.glb` (original model, yellow jersey, white cranial, dark goggles). Same spot, facing, and `poseShooter` timing. The other deck crew stay on `crew.glb`.
+
+Stamp `s17 · shooter`. Cache `strike-17-shooter-1`. This cache does not delete `strike-17-` keys.
+
 `/strike-16/` stays frozen at `s16 · 16n`. Do not touch `main`, the `gh-pages` root, or any other folder, including `/strike-15/` and `/strike-16/`.
 
 ## s17 · 17x56 — falling rain and falling snow

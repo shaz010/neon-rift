@@ -1,7 +1,7 @@
-/* DEEP STRIKE offline worker. Scope is this folder only (strike-17 on GitHub Pages). */
+/* DEEP STRIKE offline worker. Scope is this folder only (strike-17-shooter on GitHub Pages). */
 importScripts('precache-list.js');
-const CACHE = 'strike-17-17x56';
-const BUILD = '17x56';
+const CACHE = 'strike-17-shooter-1';
+const BUILD = 's17sh';
 const CORE = self.CORE || self.PRECACHE || [];
 const LAZY = self.LAZY || [];
 // The rest of the sound bank stays in LAZY and is not installed up front.
@@ -41,7 +41,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith('strike-17-') && k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('strike-17-shooter-') && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
     if (coreCount) {
       const clients = await self.clients.matchAll({ includeUncontrolled: true });

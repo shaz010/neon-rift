@@ -1,0 +1,7 @@
+Launch officer for the strike-17-shooter preview.
+Original model, built for this game. No third-party mesh or texture.
+License: the project may use it in a sold iOS app. No attribution required.
+
+It uses the carrier crew skeleton, so poseShooter drives the same signal:
+yellow jersey, white cranial, dark goggles, navy trousers, dark gloves.
+The other deck crew stay on crew.glb.
