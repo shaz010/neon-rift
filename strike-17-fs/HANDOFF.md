@@ -3,11 +3,17 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
-## s17 · fs58a — landscape fills the screen
+## s17 · 17x60 — one dogfight on the way home
 
-Preview only, on `cursor/strike-17-fullscreen`. Pages folder `/strike-17-fs/`. `/strike-17/` stays `v=17x58`. The page and the canvases use `100vh` instead of `100dvh` and `100vw`, and the drawing buffer follows the canvas box. Edge speed, height, fuel, and the radar move in by the side safe area. Nothing else changes.
+17x59 stays. After the tank is full, one 35 second fight starts on the leg back to the carrier, outside 8 km. A few seconds of BANDITS — INBOUND and a direction cue come first, on the existing warning tone. Hits cost score. A hard turn leaves the bandit on its old heading so you can see it, and the camera eases toward it the same way it eases toward the tanker. SIX is only said when the jet really is behind you. Downing them or lasting the timer clears the run home. The landing is unchanged.
 
-Stamp `s17 · fs58a`. Cache `strike-17-fs-1`. This cache does not delete `strike-17-` keys.
+Stamp `s17 · 17x60`. Cache `strike-17-17x60`.
+
+## s17 · 17x59 — the fuel gauge shows percent
+
+17x58 stays. On the refuel gauge the big number is the same percent the arc is drawing, and 100% when the tank is full. The FLOW / FULL line is unchanged.
+
+Stamp `s17 · 17x59`. Cache `strike-17-17x59`.
 
 ## s17 · 17x58 — the launch officer is a person
 

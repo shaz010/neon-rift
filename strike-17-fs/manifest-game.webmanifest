@@ -1,7 +1,7 @@
 {
-  "name": "DEEP STRIKE fs58a",
-  "short_name": "DS fs58a",
-  "start_url": "./index.html?v=fs58a",
+  "name": "DEEP STRIKE fs60a",
+  "short_name": "DS fs60a",
+  "start_url": "./index.html?v=fs60a",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0c3a48",
