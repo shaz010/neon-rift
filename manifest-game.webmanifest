@@ -1,7 +1,7 @@
 {
-  "name": "DEEP STRIKE 17x60",
-  "short_name": "DS 17x60",
-  "start_url": "./index.html?v=17x60",
+  "name": "DEEP STRIKE 17x61",
+  "short_name": "DS 17x61",
+  "start_url": "./index.html?v=17x61",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0c3a48",

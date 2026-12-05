@@ -31,8 +31,8 @@ PROFILE_NAME = "DEEP STRIKE App Store"
 FORBIDDEN_CERT_ID = "FST4V622A2"
 
 WHATS_NEW = (
-    "DEEP STRIKE 17x60. The live strike-17 flight, bundled so it plays offline. "
-    "One dogfight on the way home. Portrait and landscape. Haptics from the game."
+    "DEEP STRIKE 17x61. The live strike-17 flight, bundled so it plays offline. "
+    "The bomb camera fills the screen. Portrait and landscape. Haptics from the game."
 )
 FAMILY_GROUP = "Family"
 FAMILY_TESTER = "shahbazmirshahi@mac.com"
