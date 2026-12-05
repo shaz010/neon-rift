@@ -3,6 +3,12 @@
 Live game for this build: https://shaz010.github.io/neon-rift/strike-17/
 Branch: `strike-17`. Pages folder: `/strike-17/` only.
 
+## s17 · 17x60 — one dogfight on the way home
+
+17x59 stays. After the tank is full, one 35 second fight starts on the leg back to the carrier, outside 8 km. A few seconds of BANDITS — INBOUND and a direction cue come first, on the existing warning tone. Hits cost score. A hard turn leaves the bandit on its old heading so you can see it, and the camera eases toward it the same way it eases toward the tanker. SIX is only said when the jet really is behind you. Downing them or lasting the timer clears the run home. The landing is unchanged.
+
+Stamp `s17 · 17x60`. Cache `strike-17-17x60`.
+
 ## s17 · 17x59 — the fuel gauge shows percent
 
 17x58 stays. On the refuel gauge the big number is the same percent the arc is drawing, and 100% when the tank is full. The FLOW / FULL line is unchanged.
