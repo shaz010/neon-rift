@@ -1,7 +1,7 @@
 /* DEEP STRIKE offline worker. Scope is this folder only (strike-17-df on GitHub Pages). */
 importScripts('precache-list.js');
-const CACHE = 'strike-17-df-df59a';
-const BUILD = 'df59a';
+const CACHE = 'strike-17-df-df59b';
+const BUILD = 'df59b';
 const CORE = self.CORE || self.PRECACHE || [];
 const LAZY = self.LAZY || [];
 // The rest of the sound bank stays in LAZY and is not installed up front.
