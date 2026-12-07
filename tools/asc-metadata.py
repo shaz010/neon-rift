@@ -123,9 +123,16 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
     for banned in BANNED:
         if banned.lower() in lower:
             sys.exit(f"Refusing {method} because the request mentions a banned target.")
-    if method != "GET":
-        if APP_ID not in haystack and "/v1/appStoreVersions/" not in path and "/v1/appInfos/" not in path and "/v1/appStoreReviewDetails/" not in path and "/v1/appAvailabilities" not in path and path != "/v1/appPriceSchedules" and path != "/v1/appStoreVersions" and path != "/v1/appStoreReviewDetails":
-            sys.exit(f"Refusing {method} {path}: it is not tied to DEEP STRIKE.")
+    allowed_write = (
+        APP_ID in haystack
+        or "/v1/appStoreVersions/" in path
+        or "/v1/appInfos/" in path
+        or "/v1/appStoreReviewDetails/" in path
+        or path.startswith("/v1/territoryAvailabilities/")
+        or path in ("/v1/appPriceSchedules", "/v1/appStoreVersions", "/v1/appStoreReviewDetails", "/v2/appAvailabilities")
+    )
+    if method != "GET" and not allowed_write:
+        sys.exit(f"Refusing {method} {path}: it is not tied to DEEP STRIKE.")
     token = token or make_token()
     url = path if path.startswith("https://") else API + path
     data = None if body is None else json.dumps(body).encode("utf-8")
@@ -278,6 +285,31 @@ def price_point(token: str) -> str:
     return hits[0]
 
 
+def price_already_set(token: str) -> bool:
+    try:
+        schedule = api("GET", f"/v1/apps/{APP_ID}/appPriceSchedule", token=token).get("data") or {}
+    except ASCError:
+        return False
+    sid = schedule.get("id")
+    if not sid:
+        return False
+    manual = api(
+        "GET",
+        f"/v1/appPriceSchedules/{sid}/manualPrices?include=appPricePoint&limit=20",
+        token=token,
+    )
+    for row in manual.get("included") or []:
+        if row.get("type") != "appPricePoints":
+            continue
+        raw = str((row.get("attributes") or {}).get("customerPrice") or "")
+        try:
+            if Decimal(raw) == PRICE:
+                return True
+        except Exception:
+            continue
+    return False
+
+
 def set_price(token: str, point_id: str) -> None:
     api(
         "POST",
@@ -307,32 +339,77 @@ def set_price(token: str, point_id: str) -> None:
     print("Price schedule written from the USA base point.")
 
 
+def territory_rows(token: str, availability_id: str) -> list:
+    return pages(
+        f"/v2/appAvailabilities/{availability_id}/territoryAvailabilities?include=territory&limit=200",
+        token,
+    )
+
+
 def set_availability(token: str) -> str:
     territories = pages("/v1/territories?limit=200", token)
     ids = [row["id"] for row in territories]
     print(f"Storefronts listed: {len(ids)}.")
     current = None
     try:
-        current = api("GET", f"/v1/apps/{APP_ID}/appAvailability", token=token).get("data")
+        current = api("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2", token=token).get("data")
     except ASCError as exc:
         print(f"Availability read: {exc}")
-    body = {
-        "data": {
-            "type": "appAvailabilities",
-            "attributes": {"availableInNewTerritories": True},
-            "relationships": {
-                "availableTerritories": {
-                    "data": [{"type": "territories", "id": tid} for tid in ids]
-                }
-            },
-        }
-    }
     if current and current.get("id"):
-        body["data"]["id"] = current["id"]
-        api("PATCH", f"/v1/appAvailabilities/{current['id']}", body, token=token)
-        return f"patched {len(ids)} territories"
-    body["data"]["relationships"]["app"] = {"data": {"type": "apps", "id": APP_ID}}
-    api("POST", "/v1/appAvailabilities", body, token=token)
+        rows = territory_rows(token, current["id"])
+        on = 0
+        off = []
+        for row in rows:
+            available = (row.get("attributes") or {}).get("available")
+            if available:
+                on += 1
+            else:
+                off.append(row)
+        print(f"Availability already exists. Available {on}, not available {len(off)}.")
+        for row in off:
+            api(
+                "PATCH",
+                f"/v1/territoryAvailabilities/{row['id']}",
+                {
+                    "data": {
+                        "type": "territoryAvailabilities",
+                        "id": row["id"],
+                        "attributes": {"available": True},
+                    }
+                },
+                token=token,
+            )
+        flag = (current.get("attributes") or {}).get("availableInNewTerritories")
+        return f"existing available={on} turned-on={len(off)} newTerritories={flag}"
+    included = []
+    links = []
+    for i, tid in enumerate(ids):
+        placeholder = f"${{territory{i}}}"
+        links.append({"type": "territoryAvailabilities", "id": placeholder})
+        included.append({
+            "type": "territoryAvailabilities",
+            "id": placeholder,
+            "attributes": {"available": True},
+            "relationships": {
+                "territory": {"data": {"type": "territories", "id": tid}}
+            },
+        })
+    api(
+        "POST",
+        "/v2/appAvailabilities",
+        {
+            "data": {
+                "type": "appAvailabilities",
+                "attributes": {"availableInNewTerritories": True},
+                "relationships": {
+                    "app": {"data": {"type": "apps", "id": APP_ID}},
+                    "territoryAvailabilities": {"data": links},
+                },
+            },
+            "included": included,
+        },
+        token=token,
+    )
     return f"created {len(ids)} territories"
 
 
@@ -449,9 +526,24 @@ def readback(token: str, version_id: str, info_id: str) -> dict:
                 for row in manual.get("included") or []
                 if row.get("type") == "appPricePoints"
             ]
-            price = {"schedule": sid, "points": points}
+            auto = pages(f"/v1/appPriceSchedules/{sid}/automaticPrices?limit=200", token)
+            price = {"schedule": sid, "points": points, "automaticPrices": len(auto)}
     except ASCError as exc:
         price = {"error": str(exc)}
+    availability = {}
+    try:
+        avail = api("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2", token=token).get("data") or {}
+        aid = avail.get("id")
+        rows = territory_rows(token, aid) if aid else []
+        on = sum(1 for row in rows if (row.get("attributes") or {}).get("available"))
+        availability = {
+            "id": aid,
+            "availableInNewTerritories": (avail.get("attributes") or {}).get("availableInNewTerritories"),
+            "territories": len(rows),
+            "available": on,
+        }
+    except ASCError as exc:
+        availability = {"error": str(exc)}
     age = {}
     try:
         decl = api("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration", token=token)
@@ -475,6 +567,7 @@ def readback(token: str, version_id: str, info_id: str) -> dict:
             "notes": rattrs.get("notes"),
         },
         "price": price,
+        "availability": availability,
         "ageRatingCurrent": age,
     }
 
@@ -499,9 +592,13 @@ def main() -> None:
         report["errors"]["categories"] = str(exc)
         print(f"CATEGORY ERROR: {exc}")
     try:
-        point = price_point(token)
-        set_price(token, point)
-        report["written"].append("price")
+        if price_already_set(token):
+            print("USA price is already 2.99. Left the schedule in place.")
+            report["written"].append("price-already")
+        else:
+            point = price_point(token)
+            set_price(token, point)
+            report["written"].append("price")
     except ASCError as exc:
         report["errors"]["price"] = str(exc)
         print(f"PRICE ERROR: {exc}")
