@@ -1,0 +1,541 @@
+#!/usr/bin/env python3
+"""Write the approved DEEP STRIKE App Store listing fields.
+
+Only app 6840417937, bundle com.shaz010.deepstrike. This does not submit
+for review, does not create a review submission, and does not touch
+certificates or any other app. The API key is read from the environment
+and is never printed.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from decimal import Decimal
+
+APP_ID = "6840417937"
+BUNDLE_ID = "com.shaz010.deepstrike"
+APP_NAME = "DEEP STRIKE"
+VERSION = "1.0"
+BUILD_NUMBER = "3"
+COPYRIGHT = "2026 Shahbaz Mirshahi"
+PRICE = Decimal("2.99")
+BASE_TERRITORY = "USA"
+API = "https://api.appstoreconnect.apple.com"
+
+# Paths that would submit, or that belong to another product. Never called.
+BANNED = (
+    "reviewSubmissions",
+    "reviewSubmissionItems",
+    "/v1/certificates",
+    "/v1/bundleIds",
+    "/v1/apps\"",
+    "your-salon",
+    "yoursalon",
+)
+
+
+class ASCError(Exception):
+    def __init__(self, status: int, payload: dict):
+        self.status = status
+        self.payload = payload
+        super().__init__(f"App Store Connect HTTP {status}: {error_text(payload)}")
+
+
+def error_text(payload: dict) -> str:
+    parts = []
+    for err in payload.get("errors") or []:
+        bits = [err.get("status"), err.get("code"), err.get("title"), err.get("detail")]
+        parts.append(" ".join(str(b) for b in bits if b))
+    if not parts and payload.get("raw"):
+        parts.append(str(payload["raw"])[:800])
+    return " | ".join(parts) or "empty error"
+
+
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "")
+    if not value.strip():
+        sys.exit(f"{name} is not set.")
+    return value
+
+
+def normalize_p8(raw: str) -> str:
+    text = raw.strip().strip('"').strip("'")
+    if text.startswith("\ufeff"):
+        text = text.lstrip("\ufeff")
+    if "\\n" in text:
+        text = text.replace("\\r\\n", "\n").replace("\\n", "\n")
+    if "BEGIN" not in text:
+        compact = "".join(text.split())
+        try:
+            decoded = base64_decode(compact)
+        except Exception:
+            decoded = b""
+        if b"BEGIN" in decoded:
+            text = decoded.decode("utf-8")
+    label = "PRIVATE KEY"
+    match = re.search(r"-----BEGIN ([A-Z0-9 ]+)-----", text)
+    if match:
+        label = match.group(1).strip()
+    body = re.sub(r"-----BEGIN [^-]+-----", "", text)
+    body = re.sub(r"-----END [^-]+-----", "", body)
+    compact = "".join(body.split())
+    if not compact or re.fullmatch(r"[A-Za-z0-9+/=]+", compact) is None:
+        raise ValueError("The API key is not a PEM private key.")
+    lines = [compact[i:i + 64] for i in range(0, len(compact), 64)]
+    return f"-----BEGIN {label}-----\n" + "\n".join(lines) + f"\n-----END {label}-----\n"
+
+
+def base64_decode(compact: str) -> bytes:
+    import base64
+    return base64.b64decode(compact, validate=True)
+
+
+def make_token() -> str:
+    import jwt
+    from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+    key_id = require_env("ASC_KEY_ID").strip()
+    issuer = require_env("ASC_ISSUER_ID").strip()
+    if not re.fullmatch(r"[A-Z0-9]{10}", key_id):
+        sys.exit("ASC_KEY_ID does not look like a key id.")
+    pem = normalize_p8(require_env("ASC_KEY_P8"))
+    key = load_pem_private_key(pem.encode("utf-8"), password=None)
+    now = int(time.time())
+    token = jwt.encode(
+        {"iss": issuer, "iat": now, "exp": now + 15 * 60, "aud": "appstoreconnect-v1"},
+        key,
+        algorithm="ES256",
+        headers={"kid": key_id, "typ": "JWT"},
+    )
+    return token if isinstance(token, str) else token.decode("ascii")
+
+
+def api(method: str, path: str, body: dict | None = None, token: str | None = None) -> dict:
+    blob = json.dumps(body) if body is not None else ""
+    haystack = path + " " + blob
+    lower = haystack.lower()
+    for banned in BANNED:
+        if banned.lower() in lower:
+            sys.exit(f"Refusing {method} because the request mentions a banned target.")
+    if method != "GET":
+        if APP_ID not in haystack and "/v1/appStoreVersions/" not in path and "/v1/appInfos/" not in path and "/v1/appStoreReviewDetails/" not in path and "/v1/appAvailabilities" not in path and path != "/v1/appPriceSchedules" and path != "/v1/appStoreVersions" and path != "/v1/appStoreReviewDetails":
+            sys.exit(f"Refusing {method} {path}: it is not tied to DEEP STRIKE.")
+    token = token or make_token()
+    url = path if path.startswith("https://") else API + path
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(url, data=data, method=method)
+    req.add_header("Authorization", "Bearer " + token)
+    req.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(req, timeout=90) as res:
+            raw = res.read().decode("utf-8")
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            payload = {"raw": raw[:800]}
+        raise ASCError(exc.code, payload) from None
+
+
+def pages(path: str, token: str) -> list:
+    rows = []
+    url = path
+    for _ in range(20):
+        data = api("GET", url, token=token)
+        rows.extend(data.get("data") or [])
+        url = (data.get("links") or {}).get("next") or ""
+        if not url:
+            break
+    return rows
+
+
+def assert_this_app(token: str) -> dict:
+    data = api("GET", f"/v1/apps/{APP_ID}", token=token)
+    row = data["data"]
+    attrs = row.get("attributes") or {}
+    bundle = attrs.get("bundleId")
+    name = attrs.get("name") or ""
+    if bundle != BUNDLE_ID:
+        sys.exit(f"Refusing: app {APP_ID} bundle is {bundle}, not {BUNDLE_ID}.")
+    if "salon" in name.lower() or name != APP_NAME:
+        sys.exit(f"Refusing: app name is {name!r}, not {APP_NAME}.")
+    print(f"App {APP_ID} {name} bundle {bundle}.")
+    return row
+
+
+def editable(state: str) -> bool:
+    return state in {
+        "PREPARE_FOR_SUBMISSION",
+        "DEVELOPER_REJECTED",
+        "REJECTED",
+        "METADATA_REJECTED",
+        "INVALID_BINARY",
+    }
+
+
+def version_row(token: str) -> dict:
+    rows = pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=20", token)
+    match = [row for row in rows if (row.get("attributes") or {}).get("versionString") == VERSION]
+    if match:
+        row = match[0]
+        state = (row.get("attributes") or {}).get("appStoreState")
+        print(f"Found iOS {VERSION} state={state} id={row['id']}")
+        if not editable(state or ""):
+            sys.exit(f"Version {VERSION} is {state}. Not editing a version that is already in review or on sale.")
+        return row
+    created = api(
+        "POST",
+        "/v1/appStoreVersions",
+        {
+            "data": {
+                "type": "appStoreVersions",
+                "attributes": {
+                    "platform": "IOS",
+                    "versionString": VERSION,
+                    "copyright": COPYRIGHT,
+                },
+                "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}},
+            }
+        },
+        token=token,
+    )["data"]
+    print(f"Created iOS {VERSION} id={created['id']}")
+    return created
+
+
+def set_copyright(token: str, version: dict) -> None:
+    api(
+        "PATCH",
+        f"/v1/appStoreVersions/{version['id']}",
+        {
+            "data": {
+                "type": "appStoreVersions",
+                "id": version["id"],
+                "attributes": {"copyright": COPYRIGHT},
+            }
+        },
+        token=token,
+    )
+    print("Copyright written.")
+
+
+def app_info(token: str) -> dict:
+    rows = pages(f"/v1/apps/{APP_ID}/appInfos?limit=10", token)
+    if not rows:
+        sys.exit("DEEP STRIKE has no appInfo record.")
+    # The editable info is the one not yet live. Prefer PREPARE_FOR_SUBMISSION.
+    for row in rows:
+        state = (row.get("attributes") or {}).get("appStoreState") or (row.get("attributes") or {}).get("state")
+        if state in (None, "PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED"):
+            return row
+    return rows[0]
+
+
+def set_categories(token: str, info: dict) -> None:
+    api(
+        "PATCH",
+        f"/v1/appInfos/{info['id']}",
+        {
+            "data": {
+                "type": "appInfos",
+                "id": info["id"],
+                "relationships": {
+                    "primaryCategory": {"data": {"type": "appCategories", "id": "GAMES"}},
+                    "primarySubcategoryOne": {"data": {"type": "appCategories", "id": "GAMES_ACTION"}},
+                    "primarySubcategoryTwo": {"data": {"type": "appCategories", "id": "GAMES_SIMULATION"}},
+                },
+            }
+        },
+        token=token,
+    )
+    print("Categories written: GAMES / GAMES_ACTION / GAMES_SIMULATION.")
+
+
+def price_point(token: str) -> str:
+    rows = pages(
+        f"/v1/apps/{APP_ID}/appPricePoints?filter[territory]={BASE_TERRITORY}&limit=200",
+        token,
+    )
+    hits = []
+    for row in rows:
+        raw = str((row.get("attributes") or {}).get("customerPrice") or "")
+        try:
+            if Decimal(raw) == PRICE:
+                hits.append(row["id"])
+        except Exception:
+            continue
+    if not hits:
+        sys.exit(f"No USA price point equals {PRICE}.")
+    print(f"USA price point for {PRICE} found ({len(hits)} match).")
+    return hits[0]
+
+
+def set_price(token: str, point_id: str) -> None:
+    api(
+        "POST",
+        "/v1/appPriceSchedules",
+        {
+            "data": {
+                "type": "appPriceSchedules",
+                "relationships": {
+                    "app": {"data": {"type": "apps", "id": APP_ID}},
+                    "baseTerritory": {"data": {"type": "territories", "id": BASE_TERRITORY}},
+                    "manualPrices": {"data": [{"type": "appPrices", "id": "${price-usa}"}]},
+                },
+            },
+            "included": [
+                {
+                    "type": "appPrices",
+                    "id": "${price-usa}",
+                    "attributes": {"startDate": None, "endDate": None},
+                    "relationships": {
+                        "appPricePoint": {"data": {"type": "appPricePoints", "id": point_id}}
+                    },
+                }
+            ],
+        },
+        token=token,
+    )
+    print("Price schedule written from the USA base point.")
+
+
+def set_availability(token: str) -> str:
+    territories = pages("/v1/territories?limit=200", token)
+    ids = [row["id"] for row in territories]
+    print(f"Storefronts listed: {len(ids)}.")
+    current = None
+    try:
+        current = api("GET", f"/v1/apps/{APP_ID}/appAvailability", token=token).get("data")
+    except ASCError as exc:
+        print(f"Availability read: {exc}")
+    body = {
+        "data": {
+            "type": "appAvailabilities",
+            "attributes": {"availableInNewTerritories": True},
+            "relationships": {
+                "availableTerritories": {
+                    "data": [{"type": "territories", "id": tid} for tid in ids]
+                }
+            },
+        }
+    }
+    if current and current.get("id"):
+        body["data"]["id"] = current["id"]
+        api("PATCH", f"/v1/appAvailabilities/{current['id']}", body, token=token)
+        return f"patched {len(ids)} territories"
+    body["data"]["relationships"]["app"] = {"data": {"type": "apps", "id": APP_ID}}
+    api("POST", "/v1/appAvailabilities", body, token=token)
+    return f"created {len(ids)} territories"
+
+
+def set_review(token: str, version_id: str) -> None:
+    attrs = {
+        "contactFirstName": "Shahbaz",
+        "contactLastName": "Mirshahi",
+        "contactPhone": "+1 9498799996",
+        "contactEmail": "Chabkchamejun@gmail.com",
+        "demoAccountRequired": False,
+        "notes": "Single-player offline game. No account or login needed.",
+    }
+    try:
+        existing = api("GET", f"/v1/appStoreVersions/{version_id}/appStoreReviewDetail", token=token)
+    except ASCError as exc:
+        if exc.status != 404:
+            raise
+        existing = {}
+    row = existing.get("data")
+    if row and row.get("id"):
+        api(
+            "PATCH",
+            f"/v1/appStoreReviewDetails/{row['id']}",
+            {"data": {"type": "appStoreReviewDetails", "id": row["id"], "attributes": attrs}},
+            token=token,
+        )
+        print("Review contact updated.")
+        return
+    api(
+        "POST",
+        "/v1/appStoreReviewDetails",
+        {
+            "data": {
+                "type": "appStoreReviewDetails",
+                "attributes": attrs,
+                "relationships": {
+                    "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}
+                },
+            }
+        },
+        token=token,
+    )
+    print("Review contact created.")
+
+
+def attach_build(token: str, version_id: str) -> str:
+    rows = pages(f"/v1/builds?filter[app]={APP_ID}&filter[version]={BUILD_NUMBER}&limit=5", token)
+    valid = []
+    for row in rows:
+        attrs = row.get("attributes") or {}
+        if str(attrs.get("version")) == BUILD_NUMBER and attrs.get("processingState") == "VALID":
+            valid.append(row)
+    if not valid:
+        sys.exit(f"No VALID build {BUILD_NUMBER} on this app.")
+    # Newest uploaded build. uploadedDate is the sort key when present.
+    valid.sort(key=lambda row: str((row.get("attributes") or {}).get("uploadedDate") or ""))
+    build = valid[-1]
+    pre = api("GET", f"/v1/builds/{build['id']}/preReleaseVersion", token=token).get("data") or {}
+    train = (pre.get("attributes") or {}).get("version")
+    if train != VERSION:
+        sys.exit(f"Build {BUILD_NUMBER} belongs to train {train}, not {VERSION}.")
+    api(
+        "PATCH",
+        f"/v1/appStoreVersions/{version_id}",
+        {
+            "data": {
+                "type": "appStoreVersions",
+                "id": version_id,
+                "relationships": {"build": {"data": {"type": "builds", "id": build["id"]}}},
+            }
+        },
+        token=token,
+    )
+    print(f"Attached build {BUILD_NUMBER} id={build['id']}.")
+    return build["id"]
+
+
+def rel_ids(included: list, type_name: str) -> list:
+    return [row.get("id") for row in included if row.get("type") == type_name]
+
+
+def readback(token: str, version_id: str, info_id: str) -> dict:
+    version = api(
+        "GET",
+        f"/v1/appStoreVersions/{version_id}?include=build",
+        token=token,
+    )
+    vattrs = (version.get("data") or {}).get("attributes") or {}
+    builds = [row for row in version.get("included") or [] if row.get("type") == "builds"]
+    build = builds[0] if builds else {}
+    info = api(
+        "GET",
+        f"/v1/appInfos/{info_id}?include=primaryCategory,primarySubcategoryOne,primarySubcategoryTwo",
+        token=token,
+    )
+    cats = rel_ids(info.get("included") or [], "appCategories")
+    review = api("GET", f"/v1/appStoreVersions/{version_id}/appStoreReviewDetail", token=token)
+    rattrs = (review.get("data") or {}).get("attributes") or {}
+    price = {}
+    try:
+        schedule = api("GET", f"/v1/apps/{APP_ID}/appPriceSchedule", token=token).get("data") or {}
+        sid = schedule.get("id")
+        if sid:
+            manual = api(
+                "GET",
+                f"/v1/appPriceSchedules/{sid}/manualPrices?include=appPricePoint&limit=20",
+                token=token,
+            )
+            points = [
+                {
+                    "id": row.get("id"),
+                    "customerPrice": (row.get("attributes") or {}).get("customerPrice"),
+                }
+                for row in manual.get("included") or []
+                if row.get("type") == "appPricePoints"
+            ]
+            price = {"schedule": sid, "points": points}
+    except ASCError as exc:
+        price = {"error": str(exc)}
+    age = {}
+    try:
+        decl = api("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration", token=token)
+        age = (decl.get("data") or {}).get("attributes") or {}
+    except ASCError as exc:
+        age = {"error": str(exc)}
+    return {
+        "copyright": vattrs.get("copyright"),
+        "version": vattrs.get("versionString"),
+        "state": vattrs.get("appStoreState"),
+        "buildVersion": (build.get("attributes") or {}).get("version"),
+        "buildState": (build.get("attributes") or {}).get("processingState"),
+        "buildId": build.get("id"),
+        "categories": cats,
+        "review": {
+            "first": rattrs.get("contactFirstName"),
+            "last": rattrs.get("contactLastName"),
+            "phone": rattrs.get("contactPhone"),
+            "email": rattrs.get("contactEmail"),
+            "signIn": rattrs.get("demoAccountRequired"),
+            "notes": rattrs.get("notes"),
+        },
+        "price": price,
+        "ageRatingCurrent": age,
+    }
+
+
+def main() -> None:
+    token = make_token()
+    assert_this_app(token)
+    report = {"written": [], "errors": {}}
+    version = version_row(token)
+    version_id = version["id"]
+    info = app_info(token)
+    try:
+        set_copyright(token, version)
+        report["written"].append("copyright")
+    except ASCError as exc:
+        report["errors"]["copyright"] = str(exc)
+        print(f"COPYRIGHT ERROR: {exc}")
+    try:
+        set_categories(token, info)
+        report["written"].append("categories")
+    except ASCError as exc:
+        report["errors"]["categories"] = str(exc)
+        print(f"CATEGORY ERROR: {exc}")
+    try:
+        point = price_point(token)
+        set_price(token, point)
+        report["written"].append("price")
+    except ASCError as exc:
+        report["errors"]["price"] = str(exc)
+        print(f"PRICE ERROR: {exc}")
+    except SystemExit:
+        raise
+    except Exception as exc:
+        report["errors"]["price"] = str(exc)
+        print(f"PRICE ERROR: {exc}")
+    try:
+        note = set_availability(token)
+        report["written"].append("availability:" + note)
+        print(f"Availability {note}.")
+    except ASCError as exc:
+        report["errors"]["availability"] = str(exc)
+        print(f"AVAILABILITY ERROR: {exc}")
+    try:
+        set_review(token, version_id)
+        report["written"].append("review")
+    except ASCError as exc:
+        report["errors"]["review"] = str(exc)
+        print(f"REVIEW ERROR: {exc}")
+    try:
+        attach_build(token, version_id)
+        report["written"].append("build")
+    except ASCError as exc:
+        report["errors"]["build"] = str(exc)
+        print(f"BUILD ERROR: {exc}")
+    report["readback"] = readback(token, version_id, info["id"])
+    print("READBACK")
+    print(json.dumps(report, indent=2, default=str))
+    failed = [key for key in ("copyright", "categories", "review", "build") if key in report["errors"]]
+    if failed:
+        sys.exit("Required writes failed: " + ", ".join(failed))
+
+
+if __name__ == "__main__":
+    main()
