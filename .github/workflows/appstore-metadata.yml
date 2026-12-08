@@ -32,7 +32,7 @@ jobs:
           "${RUNNER_TEMP}/asc-venv/bin/pip" install --disable-pip-version-check PyJWT cryptography pillow
           echo "ASC_PYTHON=${RUNNER_TEMP}/asc-venv/bin/python" >> "${GITHUB_ENV}"
 
-      - name: Set the age rating and read it back
+      - name: Set the privacy policy URL and read it back
         run: |
           set -euo pipefail
-          "${ASC_PYTHON}" tools/asc-metadata.py age
+          "${ASC_PYTHON}" tools/asc-metadata.py privacy

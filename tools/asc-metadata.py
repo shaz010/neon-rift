@@ -1159,6 +1159,141 @@ def upload_age() -> None:
     print("AGE READBACK MATCH")
 
 
+PRIVACY_URL = "https://shaz010.github.io/neon-rift/deepstrike-privacy/"
+
+
+def try_get(token: str, path: str) -> dict:
+    try:
+        return {"ok": True, "body": api("GET", path, token=token)}
+    except ASCError as exc:
+        return {"ok": False, "status": exc.status, "error": str(exc)}
+
+
+def submission_facts(token: str, version: dict, info: dict) -> dict:
+    """Read-only. Does not create a review submission or change any field."""
+    version_id = version["id"]
+    fresh = api("GET", f"/v1/appStoreVersions/{version_id}?include=build", token=token)
+    vattrs = (fresh.get("data") or {}).get("attributes") or {}
+    builds = [row for row in fresh.get("included") or [] if row.get("type") == "builds"]
+    build = builds[0] if builds else {}
+    battrs = build.get("attributes") or {}
+    app = api("GET", f"/v1/apps/{APP_ID}", token=token)
+    aattrs = (app.get("data") or {}).get("attributes") or {}
+    locs = pages(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations?limit=20", token)
+    en = locale_row(locs) or {}
+    lattrs = en.get("attributes") or {}
+    shots = []
+    if en.get("id"):
+        sets = pages(f"/v1/appStoreVersionLocalizations/{en['id']}/appScreenshotSets?limit=20", token)
+        for row in sets:
+            files = pages(f"/v1/appScreenshotSets/{row['id']}/appScreenshots?limit=20", token)
+            states = [
+                ((item.get("attributes") or {}).get("assetDeliveryState") or {}).get("state")
+                for item in files
+            ]
+            shots.append({
+                "displayType": (row.get("attributes") or {}).get("screenshotDisplayType"),
+                "count": len(files),
+                "states": states,
+            })
+    facts = {
+        "versionState": vattrs.get("appStoreState"),
+        "copyright": vattrs.get("copyright"),
+        "releaseType": vattrs.get("releaseType"),
+        "buildVersion": battrs.get("version"),
+        "buildProcessingState": battrs.get("processingState"),
+        "usesNonExemptEncryption": battrs.get("usesNonExemptEncryption"),
+        "contentRightsDeclaration": aattrs.get("contentRightsDeclaration"),
+        "supportUrl": lattrs.get("supportUrl"),
+        "marketingUrl": lattrs.get("marketingUrl"),
+        "descriptionPresent": bool(lattrs.get("description")),
+        "keywordsPresent": bool(lattrs.get("keywords")),
+        "promotionalTextPresent": bool(lattrs.get("promotionalText")),
+        "screenshots": shots,
+    }
+    # These reads only report whether the public API exposes the answer.
+    probes = {
+        "encryptionDeclarations": f"/v1/apps/{APP_ID}/appEncryptionDeclarations?limit=10",
+        "accessibilityDeclarations": f"/v1/apps/{APP_ID}/accessibilityDeclarations?limit=10",
+        "dataUsages": f"/v1/apps/{APP_ID}/dataUsages?limit=5",
+        "appDataUsages": f"/v1/appDataUsages?filter[app]={APP_ID}&limit=5",
+    }
+    exposed = {}
+    for name, path in probes.items():
+        got = try_get(token, path)
+        if not got["ok"]:
+            exposed[name] = {"status": got["status"], "error": got["error"]}
+            continue
+        rows = (got["body"].get("data") or [])
+        exposed[name] = {"count": len(rows)}
+        if name == "encryptionDeclarations":
+            exposed[name]["rows"] = [
+                {
+                    "id": row.get("id"),
+                    "usesEncryption": (row.get("attributes") or {}).get("usesEncryption"),
+                    "exempt": (row.get("attributes") or {}).get("exempt"),
+                    "platform": (row.get("attributes") or {}).get("platform"),
+                    "appDescription": (row.get("attributes") or {}).get("appDescription"),
+                }
+                for row in rows
+            ]
+    facts["apiExposure"] = exposed
+    return facts
+
+
+def upload_privacy() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    info = app_info(token)
+    state = (info.get("attributes") or {}).get("state") or (info.get("attributes") or {}).get("appStoreState")
+    print(f"appInfo {info['id']} state={state}")
+    if state and not editable(state):
+        sys.exit(f"appInfo is {state}. Not editing a listing that is already in review or on sale.")
+    rows = pages(f"/v1/appInfos/{info['id']}/appInfoLocalizations?limit=20", token)
+    en = locale_row(rows)
+    if not en:
+        sys.exit("en-US app info localization is missing. Not creating one.")
+    before = dict((en.get("attributes") or {}))
+    print("LOCALIZATION BEFORE")
+    print(json.dumps({"id": en["id"], "attributes": before}, indent=2))
+    api(
+        "PATCH",
+        f"/v1/appInfoLocalizations/{en['id']}",
+        {
+            "data": {
+                "type": "appInfoLocalizations",
+                "id": en["id"],
+                "attributes": {"privacyPolicyUrl": PRIVACY_URL},
+            }
+        },
+        token=token,
+    )
+    after_row = api("GET", f"/v1/appInfoLocalizations/{en['id']}", token=token)["data"]
+    after = after_row.get("attributes") or {}
+    print("PRIVACY READBACK")
+    print(json.dumps({"id": after_row.get("id"), "attributes": after}, indent=2))
+    version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
+    vstate = (version_after.get("data") or {}).get("attributes", {}).get("appStoreState")
+    print(f"Version state: {vstate}")
+    bad = []
+    if after.get("privacyPolicyUrl") != PRIVACY_URL:
+        bad.append(f"privacyPolicyUrl={after.get('privacyPolicyUrl')!r}")
+    for key, value in before.items():
+        if key == "privacyPolicyUrl":
+            continue
+        if after.get(key) != value:
+            bad.append(f"{key} changed from {value!r} to {after.get(key)!r}")
+    if vstate != "PREPARE_FOR_SUBMISSION":
+        bad.append(f"version state {vstate}")
+    facts = submission_facts(token, version, info)
+    print("SUBMISSION FACTS")
+    print(json.dumps(facts, indent=2, default=str))
+    if bad:
+        sys.exit("Privacy URL readback failed: " + "; ".join(bad))
+    print("PRIVACY READBACK MATCH")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1166,5 +1301,7 @@ if __name__ == "__main__":
         upload_screenshots()
     elif len(sys.argv) > 1 and sys.argv[1] == "age":
         upload_age()
+    elif len(sys.argv) > 1 and sys.argv[1] == "privacy":
+        upload_privacy()
     else:
         main()
