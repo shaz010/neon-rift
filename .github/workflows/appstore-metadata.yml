@@ -35,4 +35,4 @@ jobs:
       - name: Write the approved fields and read them back
         run: |
           set -euo pipefail
-          "${ASC_PYTHON}" tools/asc-metadata.py
+          "${ASC_PYTHON}" tools/asc-metadata.py text

@@ -129,7 +129,16 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
         or "/v1/appInfos/" in path
         or "/v1/appStoreReviewDetails/" in path
         or path.startswith("/v1/territoryAvailabilities/")
-        or path in ("/v1/appPriceSchedules", "/v1/appStoreVersions", "/v1/appStoreReviewDetails", "/v2/appAvailabilities")
+        or path.startswith("/v1/appInfoLocalizations/")
+        or path.startswith("/v1/appStoreVersionLocalizations/")
+        or path in (
+            "/v1/appPriceSchedules",
+            "/v1/appStoreVersions",
+            "/v1/appStoreReviewDetails",
+            "/v2/appAvailabilities",
+            "/v1/appInfoLocalizations",
+            "/v1/appStoreVersionLocalizations",
+        )
     )
     if method != "GET" and not allowed_write:
         sys.exit(f"Refusing {method} {path}: it is not tied to DEEP STRIKE.")
@@ -572,6 +581,148 @@ def readback(token: str, version_id: str, info_id: str) -> dict:
     }
 
 
+SUBTITLE = "Strike the valley. Trap home."
+KEYWORDS = "jet,carrier,bomb,dogfight,landing,refuel,sam,mission,offline,combat,flight"
+PROMO = "Launch, strike the bunker, tank, and trap on the carrier. One pilot, offline. No account and no music."
+DESCRIPTION = (
+    "DEEP STRIKE is a single-player flight game you play offline. There is no account and no login.\n"
+    "\n"
+    "You launch from a carrier. The catapult puts you over the sea, and you fly a valley toward one bunker. "
+    "Three SAM batteries and anti-aircraft guns defend it. Hold LOCK and release a guided bomb, or drop free "
+    "and read SHORT, LONG, or MISS. The view stays full screen through the release.\n"
+    "\n"
+    "Then you take fuel from a tanker and turn for home. Fighters work the valley, and an ace named Raven "
+    "may hunt the road back. He calls before he shoots. Guns, flares, a break turn, and jamming are how you "
+    "answer. The landing is a trap on the boat: line up, follow the glide path, and catch a wire. Miss it "
+    "and you bolter, then go around.\n"
+    "\n"
+    "The campaign is Iron Veil, twelve missions. The light changes from day to dusk to night. The sky can "
+    "be clear, hazy, or under low cloud. Some strikes are in the valley and some are at sea. The cue, the "
+    "lock, and the deck stay the same tools.\n"
+    "\n"
+    "There is no music. You hear the jet, the radio, and the ship.\n"
+    "\n"
+    "One stick. Portrait or landscape."
+)
+
+
+def locale_row(rows: list) -> dict | None:
+    for row in rows:
+        if (row.get("attributes") or {}).get("locale") == "en-US":
+            return row
+    return None
+
+
+def write_listing(token: str, version_id: str, info_id: str) -> None:
+    infos = pages(f"/v1/appInfos/{info_id}/appInfoLocalizations?limit=20", token)
+    info_en = locale_row(infos)
+    if info_en:
+        api(
+            "PATCH",
+            f"/v1/appInfoLocalizations/{info_en['id']}",
+            {
+                "data": {
+                    "type": "appInfoLocalizations",
+                    "id": info_en["id"],
+                    "attributes": {"subtitle": SUBTITLE},
+                }
+            },
+            token=token,
+        )
+    else:
+        api(
+            "POST",
+            "/v1/appInfoLocalizations",
+            {
+                "data": {
+                    "type": "appInfoLocalizations",
+                    "attributes": {"locale": "en-US", "subtitle": SUBTITLE},
+                    "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info_id}}},
+                }
+            },
+            token=token,
+        )
+    versions = pages(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations?limit=20", token)
+    ver_en = locale_row(versions)
+    attrs = {"description": DESCRIPTION, "keywords": KEYWORDS, "promotionalText": PROMO}
+    if ver_en:
+        api(
+            "PATCH",
+            f"/v1/appStoreVersionLocalizations/{ver_en['id']}",
+            {
+                "data": {
+                    "type": "appStoreVersionLocalizations",
+                    "id": ver_en["id"],
+                    "attributes": attrs,
+                }
+            },
+            token=token,
+        )
+    else:
+        api(
+            "POST",
+            "/v1/appStoreVersionLocalizations",
+            {
+                "data": {
+                    "type": "appStoreVersionLocalizations",
+                    "attributes": {"locale": "en-US", **attrs},
+                    "relationships": {
+                        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}
+                    },
+                }
+            },
+            token=token,
+        )
+    print("Listing text written.")
+
+
+def read_listing(token: str, version_id: str, info_id: str) -> dict:
+    infos = pages(f"/v1/appInfos/{info_id}/appInfoLocalizations?limit=20", token)
+    info_en = locale_row(infos) or {}
+    versions = pages(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations?limit=20", token)
+    ver_en = locale_row(versions) or {}
+    va = ver_en.get("attributes") or {}
+    ia = info_en.get("attributes") or {}
+    return {
+        "subtitle": ia.get("subtitle"),
+        "keywords": va.get("keywords"),
+        "promotionalText": va.get("promotionalText"),
+        "description": va.get("description"),
+    }
+
+
+def confirm_listing(got: dict) -> None:
+    want = {
+        "subtitle": SUBTITLE,
+        "keywords": KEYWORDS,
+        "promotionalText": PROMO,
+        "description": DESCRIPTION,
+    }
+    for key, expected in want.items():
+        actual = got.get(key)
+        if actual == expected:
+            print(f"MATCH {key} {len(expected)}")
+            continue
+        actual = actual or ""
+        limit = min(len(actual), len(expected))
+        at = next((i for i in range(limit) if actual[i] != expected[i]), limit)
+        print(f"MISMATCH {key} at {at} got {len(actual)} want {len(expected)}")
+        print(repr(actual[max(0, at - 20):at + 20]))
+        print(repr(expected[max(0, at - 20):at + 20]))
+        sys.exit(f"Listing text does not match: {key}")
+
+
+def upload_text() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    info = app_info(token)
+    write_listing(token, version["id"], info["id"])
+    got = read_listing(token, version["id"], info["id"])
+    confirm_listing(got)
+    print("TEXT READBACK MATCH")
+
+
 def main() -> None:
     token = make_token()
     assert_this_app(token)
@@ -635,4 +786,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "text":
+        upload_text()
+    else:
+        main()
