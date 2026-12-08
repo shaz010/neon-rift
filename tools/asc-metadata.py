@@ -131,6 +131,8 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
         or path.startswith("/v1/territoryAvailabilities/")
         or path.startswith("/v1/appInfoLocalizations/")
         or path.startswith("/v1/appStoreVersionLocalizations/")
+        or path.startswith("/v1/appScreenshots/")
+        or (method == "DELETE" and path.startswith("/v1/appScreenshotSets/"))
         or path in (
             "/v1/appPriceSchedules",
             "/v1/appStoreVersions",
@@ -138,6 +140,8 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
             "/v2/appAvailabilities",
             "/v1/appInfoLocalizations",
             "/v1/appStoreVersionLocalizations",
+            "/v1/appScreenshotSets",
+            "/v1/appScreenshots",
         )
     )
     if method != "GET" and not allowed_write:
@@ -785,8 +789,216 @@ def main() -> None:
         sys.exit("Required writes failed: " + ", ".join(failed))
 
 
+SHOT_DIR = os.path.join(os.path.dirname(__file__), "..", "store-screenshots")
+SHOT_SETS = (
+    (
+        "APP_IPHONE_67",
+        (
+            "ds_iphone_1_valley.png",
+            "ds_iphone_2_release.png",
+            "ds_iphone_3_fight.png",
+            "ds_iphone_4_trap.png",
+        ),
+        (2868, 1320),
+    ),
+    (
+        "APP_IPAD_PRO_3GEN_129",
+        (
+            "ds_ipad_1_valley.png",
+            "ds_ipad_2_release.png",
+            "ds_ipad_3_fight.png",
+            "ds_ipad_4_trap.png",
+        ),
+        (2752, 2064),
+    ),
+)
+
+
+def png_bytes(path: str, expect: tuple[int, int]) -> bytes:
+    from PIL import Image
+    import io
+    im = Image.open(path)
+    if im.size != expect:
+        sys.exit(f"{path} is {im.size}, expected {expect}.")
+    # Apple rejects an alpha channel. These frames are fully opaque.
+    if "A" in im.getbands():
+        lo, hi = im.getchannel("A").getextrema()
+        if lo != 255 or hi != 255:
+            sys.exit(f"{path} has transparency. Not uploading a changed picture.")
+        im = im.convert("RGB")
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def md5_hex(data: bytes) -> str:
+    import hashlib
+    return hashlib.md5(data).hexdigest()
+
+
+def put_part(op: dict, data: bytes) -> None:
+    offset = int(op.get("offset") or 0)
+    length = int(op.get("length") or len(data))
+    chunk = data[offset:offset + length]
+    req = urllib.request.Request(op["url"], data=chunk, method=op.get("method") or "PUT")
+    for header in op.get("requestHeaders") or []:
+        name = header.get("name") or ""
+        if name.lower() == "authorization":
+            continue
+        req.add_header(name, header.get("value") or "")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as res:
+            res.read()
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")[:400]
+        sys.exit(f"Screenshot upload PUT failed HTTP {exc.code}: {raw}")
+
+
+def en_us_localization(token: str, version_id: str) -> dict:
+    rows = pages(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations?limit=20", token)
+    row = locale_row(rows)
+    if not row:
+        sys.exit("en-US version localization is missing. Not creating one during the screenshot upload.")
+    return row
+
+
+def clear_set(token: str, set_id: str) -> int:
+    rows = pages(f"/v1/appScreenshotSets/{set_id}/appScreenshots?limit=20", token)
+    for row in rows:
+        api("DELETE", f"/v1/appScreenshots/{row['id']}", token=token)
+    return len(rows)
+
+
+def upload_one(token: str, set_id: str, name: str, data: bytes) -> str:
+    created = api(
+        "POST",
+        "/v1/appScreenshots",
+        {
+            "data": {
+                "type": "appScreenshots",
+                "attributes": {"fileName": name, "fileSize": len(data)},
+                "relationships": {
+                    "appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": set_id}}
+                },
+            }
+        },
+        token=token,
+    )["data"]
+    for op in (created.get("attributes") or {}).get("uploadOperations") or []:
+        put_part(op, data)
+    api(
+        "PATCH",
+        f"/v1/appScreenshots/{created['id']}",
+        {
+            "data": {
+                "type": "appScreenshots",
+                "id": created["id"],
+                "attributes": {"uploaded": True, "sourceFileChecksum": md5_hex(data)},
+            }
+        },
+        token=token,
+    )
+    return created["id"]
+
+
+def wait_shot(token: str, shot_id: str) -> dict:
+    state = "AWAITING_UPLOAD"
+    attrs = {}
+    for _ in range(48):
+        row = api("GET", f"/v1/appScreenshots/{shot_id}", token=token)["data"]
+        attrs = row.get("attributes") or {}
+        delivery = attrs.get("assetDeliveryState") or {}
+        state = delivery.get("state") or ""
+        if state in ("COMPLETE", "FAILED"):
+            if state == "FAILED":
+                print(f"FAILED {attrs.get('fileName')}: {json.dumps(delivery)[:800]}")
+            return row
+        time.sleep(5)
+    print(f"TIMEOUT {attrs.get('fileName')} state={state}")
+    return {"attributes": attrs, "id": shot_id}
+
+
+def upload_screenshots() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    loc = en_us_localization(token, version["id"])
+    sets = pages(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets?limit=20", token)
+    report = []
+    for display, names, size in SHOT_SETS:
+        matches = [row for row in sets if (row.get("attributes") or {}).get("screenshotDisplayType") == display]
+        if matches:
+            chosen = matches[0]
+            for extra in matches[1:]:
+                api("DELETE", f"/v1/appScreenshotSets/{extra['id']}", token=token)
+        else:
+            chosen = api(
+                "POST",
+                "/v1/appScreenshotSets",
+                {
+                    "data": {
+                        "type": "appScreenshotSets",
+                        "attributes": {"screenshotDisplayType": display},
+                        "relationships": {
+                            "appStoreVersionLocalization": {
+                                "data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}
+                            }
+                        },
+                    }
+                },
+                token=token,
+            )["data"]
+        removed = clear_set(token, chosen["id"])
+        print(f"{display}: removed {removed} old screenshots.")
+        for name in names:
+            path = os.path.normpath(os.path.join(SHOT_DIR, name))
+            data = png_bytes(path, size)
+            shot_id = upload_one(token, chosen["id"], name, data)
+            print(f"Uploaded {name} ({len(data)} bytes) id={shot_id}")
+        rows = []
+        for _ in range(48):
+            rows = pages(f"/v1/appScreenshotSets/{chosen['id']}/appScreenshots?limit=20", token)
+            states = []
+            for row in rows:
+                delivery = (row.get("attributes") or {}).get("assetDeliveryState") or {}
+                states.append(delivery.get("state") or "")
+            if rows and all(state in ("COMPLETE", "FAILED") for state in states):
+                break
+            time.sleep(5)
+        listed = []
+        for index, row in enumerate(rows, start=1):
+            attrs = row.get("attributes") or {}
+            asset = attrs.get("imageAsset") or {}
+            delivery = attrs.get("assetDeliveryState") or {}
+            listed.append({
+                "order": index,
+                "fileName": attrs.get("fileName"),
+                "width": asset.get("width"),
+                "height": asset.get("height"),
+                "state": delivery.get("state"),
+                "errors": delivery.get("errors") or [],
+                "warnings": delivery.get("warnings") or [],
+            })
+        report.append({"displayType": display, "count": len(listed), "screenshots": listed})
+    print("SCREENSHOT READBACK")
+    print(json.dumps(report, indent=2))
+    bad = []
+    for item in report:
+        names = [shot["fileName"] for shot in item["screenshots"]]
+        expected = next(names_ for display, names_, _size in SHOT_SETS if display == item["displayType"])
+        if names != list(expected):
+            bad.append(item["displayType"] + " order")
+        for shot in item["screenshots"]:
+            if shot["state"] != "COMPLETE":
+                bad.append(f"{shot['fileName']} {shot['state']}")
+    if bad:
+        sys.exit("Screenshot readback failed: " + ", ".join(bad))
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
+    elif len(sys.argv) > 1 and sys.argv[1] == "screenshots":
+        upload_screenshots()
     else:
         main()
