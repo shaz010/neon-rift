@@ -1582,6 +1582,201 @@ def submit_for_review() -> None:
     print("SUBMIT READBACK DONE")
 
 
+DRAFT_SUBMISSION = "b52238ec-13c1-46a7-9fe6-feb72f63273d"
+
+
+def territory_code(row: dict) -> str:
+    rel = ((row.get("relationships") or {}).get("territory") or {}).get("data") or {}
+    return str(rel.get("id") or "")
+
+
+def availability_snapshot(token: str) -> tuple[str, list]:
+    current = api("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2", token=token).get("data") or {}
+    aid = current.get("id")
+    if not aid:
+        sys.exit("DEEP STRIKE has no availability record. Not creating one.")
+    return aid, territory_rows(token, aid)
+
+
+def remove_chn(token: str) -> dict:
+    aid, rows = availability_snapshot(token)
+    chn = [row for row in rows if territory_code(row) == "CHN"]
+    if len(chn) != 1:
+        print(json.dumps({"territories": len(rows), "chnRows": len(chn)}, indent=2))
+        sys.exit("Stopping. China mainland was not found as one territory row. Nothing was changed.")
+    row = chn[0]
+    others_off = sorted(territory_code(item) for item in rows if item is not row and not (item.get("attributes") or {}).get("available"))
+    if others_off:
+        print("OTHER UNAVAILABLE " + ", ".join(others_off))
+        sys.exit("Stopping. Another storefront is already unavailable. China mainland was not changed.")
+    if (row.get("attributes") or {}).get("available") is not False:
+        api(
+            "PATCH",
+            f"/v1/territoryAvailabilities/{row['id']}",
+            {
+                "data": {
+                    "type": "territoryAvailabilities",
+                    "id": row["id"],
+                    "attributes": {"available": False},
+                }
+            },
+            token=token,
+        )
+    _, after = availability_snapshot(token)
+    chn_after = [item for item in after if territory_code(item) == "CHN"]
+    available = [item for item in after if (item.get("attributes") or {}).get("available")]
+    unavailable = [territory_code(item) for item in after if not (item.get("attributes") or {}).get("available")]
+    report = {
+        "availabilityId": aid,
+        "territories": len(after),
+        "available": len(available),
+        "unavailable": unavailable,
+        "chnAvailable": (chn_after[0].get("attributes") or {}).get("available") if chn_after else None,
+    }
+    print("CHN READBACK")
+    print(json.dumps(report, indent=2))
+    if report["chnAvailable"] is not False or unavailable != ["CHN"] or report["available"] != 174:
+        sys.exit("Stopping. China mainland did not read back as the only storefront turned off, with 174 still available.")
+    return report
+
+
+def submission_app_id(token: str, row: dict) -> str:
+    rel = ((row.get("relationships") or {}).get("app") or {}).get("data") or {}
+    if rel.get("id"):
+        return str(rel["id"])
+    linked = api("GET", f"/v1/reviewSubmissions/{row['id']}/app", token=token, allow_review=True)
+    return str((linked.get("data") or {}).get("id") or "")
+
+
+def create_submission(token: str) -> dict:
+    try:
+        created = api(
+            "POST",
+            "/v1/reviewSubmissions",
+            {
+                "data": {
+                    "type": "reviewSubmissions",
+                    "attributes": {"platform": "IOS"},
+                    "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}},
+                }
+            },
+            token=token,
+            allow_review=True,
+        )
+    except ASCError as exc:
+        stop_apple(exc)
+    print(f"Created review submission {created['data']['id']}")
+    return created["data"]
+
+
+def submission_for_resubmit(token: str) -> dict:
+    try:
+        row = api("GET", f"/v1/reviewSubmissions/{DRAFT_SUBMISSION}", token=token, allow_review=True)["data"]
+    except ASCError as exc:
+        if exc.status == 404:
+            print("Draft review submission was not found. Creating a new one.")
+            return create_submission(token)
+        stop_apple(exc)
+    owner = submission_app_id(token, row)
+    if owner != APP_ID:
+        sys.exit(f"Stopping. Draft submission belongs to app {owner}, not DEEP STRIKE.")
+    state = (row.get("attributes") or {}).get("state")
+    if state == "READY_FOR_REVIEW":
+        print(f"Reusing draft {row['id']} state={state}")
+        return row
+    print(f"Draft {row['id']} state={state} cannot take the version.")
+    if state in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES", "COMPLETE"):
+        sys.exit("Stopping. That submission is already with review or finished. Not creating another.")
+    print("Creating a new review submission.")
+    return create_submission(token)
+
+
+def version_already_item(token: str, sub_id: str, version_id: str) -> bool:
+    data = api(
+        "GET",
+        f"/v1/reviewSubmissions/{sub_id}/items?include=appStoreVersion&limit=20",
+        token=token,
+        allow_review=True,
+    )
+    for row in data.get("data") or []:
+        rel = ((row.get("relationships") or {}).get("appStoreVersion") or {}).get("data") or {}
+        if rel.get("id") == version_id:
+            return True
+    for row in data.get("included") or []:
+        if row.get("type") == "appStoreVersions" and row.get("id") == version_id:
+            return True
+    return False
+
+
+def remove_chn_and_submit() -> None:
+    token = make_token()
+    assert_this_app(token)
+    remove_chn(token)
+    version = version_row(token)
+    version_id = version["id"]
+    fresh = api("GET", f"/v1/appStoreVersions/{version_id}?include=build", token=token, allow_review=True)
+    vattrs = (fresh.get("data") or {}).get("attributes") or {}
+    if vattrs.get("versionString") != VERSION or vattrs.get("appStoreState") != "PREPARE_FOR_SUBMISSION":
+        sys.exit(f"Stopping before submit. Version is {vattrs.get('versionString')} {vattrs.get('appStoreState')}.")
+    if vattrs.get("releaseType") != "AFTER_APPROVAL":
+        sys.exit(f"Stopping before submit. Release type is {vattrs.get('releaseType')}. Not changing it.")
+    builds = [row for row in fresh.get("included") or [] if row.get("type") == "builds"]
+    battrs = (builds[0].get("attributes") if builds else {}) or {}
+    if str(battrs.get("version")) != BUILD_NUMBER or battrs.get("processingState") != "VALID":
+        sys.exit(f"Stopping before submit. Build is {battrs.get('version')} {battrs.get('processingState')}.")
+    submission = submission_for_resubmit(token)
+    sub_id = submission["id"]
+    if not version_already_item(token, sub_id, version_id):
+        try:
+            item = api(
+                "POST",
+                "/v1/reviewSubmissionItems",
+                {
+                    "data": {
+                        "type": "reviewSubmissionItems",
+                        "relationships": {
+                            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
+                            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}},
+                        },
+                    }
+                },
+                token=token,
+                allow_review=True,
+            )
+        except ASCError as exc:
+            stop_apple(exc)
+        print(f"Added version item {(item.get('data') or {}).get('id')}")
+    else:
+        print("Version 1.0 is already an item on this review submission.")
+    try:
+        api(
+            "PATCH",
+            f"/v1/reviewSubmissions/{sub_id}",
+            {
+                "data": {
+                    "type": "reviewSubmissions",
+                    "id": sub_id,
+                    "attributes": {"submitted": True},
+                }
+            },
+            token=token,
+            allow_review=True,
+        )
+    except ASCError as exc:
+        stop_apple(exc)
+    final = api("GET", f"/v1/reviewSubmissions/{sub_id}", token=token, allow_review=True)
+    version_after = api("GET", f"/v1/appStoreVersions/{version_id}", token=token, allow_review=True)
+    print("SUBMIT READBACK")
+    print(json.dumps({
+        "reviewSubmissionId": sub_id,
+        "reviewSubmissionState": ((final.get("data") or {}).get("attributes") or {}).get("state"),
+        "appStoreVersionState": ((version_after.get("data") or {}).get("attributes") or {}).get("appStoreState"),
+        "releaseType": ((version_after.get("data") or {}).get("attributes") or {}).get("releaseType"),
+        "submittedDate": ((final.get("data") or {}).get("attributes") or {}).get("submittedDate"),
+    }, indent=2))
+    print("SUBMIT READBACK DONE")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1599,5 +1794,7 @@ if __name__ == "__main__":
         upload_content_rights()
     elif len(sys.argv) > 1 and sys.argv[1] == "submit":
         submit_for_review()
+    elif len(sys.argv) > 1 and sys.argv[1] == "chn-submit":
+        remove_chn_and_submit()
     else:
         main()
