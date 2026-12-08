@@ -116,11 +116,17 @@ def make_token() -> str:
     return token if isinstance(token, str) else token.decode("ascii")
 
 
-def api(method: str, path: str, body: dict | None = None, token: str | None = None) -> dict:
+def api(method: str, path: str, body: dict | None = None, token: str | None = None, allow_review: bool = False) -> dict:
     blob = json.dumps(body) if body is not None else ""
     haystack = path + " " + blob
     lower = haystack.lower()
     for banned in BANNED:
+        if not allow_review and banned.lower() in ("reviewsubmissions", "reviewsubmissionitems"):
+            if banned.lower() in lower:
+                sys.exit(f"Refusing {method} because the request mentions a banned target.")
+            continue
+        if banned.lower() in ("reviewsubmissions", "reviewsubmissionitems"):
+            continue
         if banned.lower() in lower:
             sys.exit(f"Refusing {method} because the request mentions a banned target.")
     allowed_write = (
@@ -145,7 +151,14 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
             "/v1/appScreenshots",
         )
     )
-    if method != "GET" and not allowed_write:
+    review_write = allow_review and (
+        path == "/v1/reviewSubmissions"
+        or path == "/v1/reviewSubmissionItems"
+        or path.startswith("/v1/reviewSubmissions/")
+    )
+    if review_write and APP_ID not in haystack and method == "POST" and path == "/v1/reviewSubmissions":
+        sys.exit("Refusing a review submission that is not tied to DEEP STRIKE.")
+    if method != "GET" and not allowed_write and not review_write:
         sys.exit(f"Refusing {method} {path}: it is not tied to DEEP STRIKE.")
     token = token or make_token()
     url = path if path.startswith("https://") else API + path
@@ -1459,6 +1472,116 @@ def upload_content_rights() -> None:
     print("CONTENT RIGHTS MATCH")
 
 
+def stop_apple(exc: ASCError) -> None:
+    print("APPLE ERROR")
+    print(json.dumps(exc.payload, indent=2, default=str))
+    sys.exit(f"Stopped. App Store Connect HTTP {exc.status}.")
+
+
+def submit_for_review() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    version_id = version["id"]
+    fresh = api("GET", f"/v1/appStoreVersions/{version_id}?include=build", token=token, allow_review=True)
+    vattrs = (fresh.get("data") or {}).get("attributes") or {}
+    if vattrs.get("versionString") != VERSION:
+        sys.exit(f"Refusing: version is {vattrs.get('versionString')}, not {VERSION}.")
+    if vattrs.get("appStoreState") != "PREPARE_FOR_SUBMISSION":
+        sys.exit(f"Refusing: version state is {vattrs.get('appStoreState')}.")
+    if vattrs.get("releaseType") != "AFTER_APPROVAL":
+        sys.exit(f"Refusing: release type is {vattrs.get('releaseType')}, not AFTER_APPROVAL. Not changing it.")
+    builds = [row for row in fresh.get("included") or [] if row.get("type") == "builds"]
+    build = builds[0] if builds else {}
+    battrs = build.get("attributes") or {}
+    if str(battrs.get("version")) != BUILD_NUMBER or battrs.get("processingState") != "VALID":
+        sys.exit(f"Refusing: attached build is {battrs.get('version')} {battrs.get('processingState')}, not VALID build {BUILD_NUMBER}.")
+    print(f"Ready: iOS {VERSION} build {BUILD_NUMBER} release AFTER_APPROVAL id={version_id}")
+    listed = api(
+        "GET",
+        f"/v1/reviewSubmissions?filter[app]={APP_ID}&filter[platform]=IOS&limit=20",
+        token=token,
+        allow_review=True,
+    )
+    open_rows = []
+    for row in listed.get("data") or []:
+        state = (row.get("attributes") or {}).get("state")
+        if state not in ("COMPLETE", "CANCELING"):
+            open_rows.append({"id": row.get("id"), "state": state, "submittedDate": (row.get("attributes") or {}).get("submittedDate")})
+    if open_rows:
+        print("EXISTING REVIEW SUBMISSIONS")
+        print(json.dumps(open_rows, indent=2))
+        sys.exit("Stopping. An open review submission already exists. Not creating another.")
+    try:
+        created = api(
+            "POST",
+            "/v1/reviewSubmissions",
+            {
+                "data": {
+                    "type": "reviewSubmissions",
+                    "attributes": {"platform": "IOS"},
+                    "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}},
+                }
+            },
+            token=token,
+            allow_review=True,
+        )
+    except ASCError as exc:
+        stop_apple(exc)
+    submission = created["data"]
+    sub_id = submission["id"]
+    print(f"Created review submission {sub_id} state={(submission.get('attributes') or {}).get('state')}")
+    try:
+        item = api(
+            "POST",
+            "/v1/reviewSubmissionItems",
+            {
+                "data": {
+                    "type": "reviewSubmissionItems",
+                    "relationships": {
+                        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
+                        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}},
+                    },
+                }
+            },
+            token=token,
+            allow_review=True,
+        )
+    except ASCError as exc:
+        stop_apple(exc)
+    print(f"Added version item {(item.get('data') or {}).get('id')}")
+    try:
+        api(
+            "PATCH",
+            f"/v1/reviewSubmissions/{sub_id}",
+            {
+                "data": {
+                    "type": "reviewSubmissions",
+                    "id": sub_id,
+                    "attributes": {"submitted": True},
+                }
+            },
+            token=token,
+            allow_review=True,
+        )
+    except ASCError as exc:
+        stop_apple(exc)
+    final = api("GET", f"/v1/reviewSubmissions/{sub_id}", token=token, allow_review=True)
+    version_after = api("GET", f"/v1/appStoreVersions/{version_id}", token=token, allow_review=True)
+    sub_state = ((final.get("data") or {}).get("attributes") or {}).get("state")
+    ver_state = ((version_after.get("data") or {}).get("attributes") or {}).get("appStoreState")
+    release = ((version_after.get("data") or {}).get("attributes") or {}).get("releaseType")
+    print("SUBMIT READBACK")
+    print(json.dumps({
+        "reviewSubmissionId": sub_id,
+        "reviewSubmissionState": sub_state,
+        "appStoreVersionState": ver_state,
+        "releaseType": release,
+        "submittedDate": ((final.get("data") or {}).get("attributes") or {}).get("submittedDate"),
+    }, indent=2))
+    print("SUBMIT READBACK DONE")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1474,5 +1597,7 @@ if __name__ == "__main__":
         upload_support_url()
     elif len(sys.argv) > 1 and sys.argv[1] == "content-rights":
         upload_content_rights()
+    elif len(sys.argv) > 1 and sys.argv[1] == "submit":
+        submit_for_review()
     else:
         main()

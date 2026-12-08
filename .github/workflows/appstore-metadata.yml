@@ -32,7 +32,7 @@ jobs:
           "${RUNNER_TEMP}/asc-venv/bin/pip" install --disable-pip-version-check PyJWT cryptography pillow
           echo "ASC_PYTHON=${RUNNER_TEMP}/asc-venv/bin/python" >> "${GITHUB_ENV}"
 
-      - name: Set content rights and read them back
+      - name: Submit version 1.0 for review and read it back
         run: |
           set -euo pipefail
-          "${ASC_PYTHON}" tools/asc-metadata.py content-rights
+          "${ASC_PYTHON}" tools/asc-metadata.py submit
