@@ -1391,6 +1391,55 @@ def upload_support_url() -> None:
     print("SUPPORT READBACK MATCH")
 
 
+CONTENT_RIGHTS = "USES_THIRD_PARTY_CONTENT"
+
+
+def upload_content_rights() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    before_row = api("GET", f"/v1/apps/{APP_ID}", token=token)["data"]
+    before = dict(before_row.get("attributes") or {})
+    print("APP BEFORE")
+    print(json.dumps({"contentRightsDeclaration": before.get("contentRightsDeclaration")}, indent=2))
+    api(
+        "PATCH",
+        f"/v1/apps/{APP_ID}",
+        {
+            "data": {
+                "type": "apps",
+                "id": APP_ID,
+                "attributes": {"contentRightsDeclaration": CONTENT_RIGHTS},
+            }
+        },
+        token=token,
+    )
+    after_row = api("GET", f"/v1/apps/{APP_ID}", token=token)["data"]
+    after = after_row.get("attributes") or {}
+    print("CONTENT RIGHTS READBACK")
+    print(json.dumps({"contentRightsDeclaration": after.get("contentRightsDeclaration")}, indent=2))
+    version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
+    vstate = (version_after.get("data") or {}).get("attributes", {}).get("appStoreState")
+    print(f"Version state: {vstate}")
+    bad = []
+    if after.get("contentRightsDeclaration") != CONTENT_RIGHTS:
+        bad.append(f"contentRightsDeclaration={after.get('contentRightsDeclaration')!r}")
+    for key, value in before.items():
+        if key == "contentRightsDeclaration":
+            continue
+        if after.get(key) != value:
+            bad.append(f"{key} changed")
+    if vstate != "PREPARE_FOR_SUBMISSION":
+        bad.append(f"version state {vstate}")
+    info = app_info(token)
+    facts = submission_facts(token, version, info)
+    print("SUBMISSION FACTS")
+    print(json.dumps(facts, indent=2, default=str))
+    if bad:
+        sys.exit("Content rights readback failed: " + "; ".join(bad))
+    print("CONTENT RIGHTS MATCH")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1404,5 +1453,7 @@ if __name__ == "__main__":
         upload_review_email()
     elif len(sys.argv) > 1 and sys.argv[1] == "support-url":
         upload_support_url()
+    elif len(sys.argv) > 1 and sys.argv[1] == "content-rights":
+        upload_content_rights()
     else:
         main()
