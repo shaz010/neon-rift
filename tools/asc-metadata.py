@@ -1087,12 +1087,13 @@ def age_patch(current: dict) -> dict:
             print(f"Boolean {key} is not on this declaration, so it is not sent.")
     if "kidsAgeBand" in current:
         attrs["kidsAgeBand"] = None
-    # ageRatingOverrideV2 is the current name of the override. The approved
-    # answer is no override, and the declaration already stores NONE there.
-    if "ageRatingOverride" in current:
-        attrs["ageRatingOverride"] = "NONE"
+    # The approved answer is no override. The API rejects a request that sets
+    # ageRatingOverride while ageRatingOverrideV2 is present, so the writable
+    # field is ageRatingOverrideV2. Its stored value is already NONE.
     if "ageRatingOverrideV2" in current:
         attrs["ageRatingOverrideV2"] = "NONE"
+    elif "ageRatingOverride" in current:
+        attrs["ageRatingOverride"] = "NONE"
     return attrs
 
 
@@ -1146,6 +1147,8 @@ def upload_age() -> None:
         actual = got.get(key, "<missing>")
         if actual != expected:
             bad.append(f"{key}={actual!r} want {expected!r}")
+    if "ageRatingOverride" in got and got.get("ageRatingOverride") not in (None, "NONE"):
+        bad.append(f"ageRatingOverride={got.get('ageRatingOverride')!r} want 'NONE'")
     version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
     vstate = (version_after.get("data") or {}).get("attributes", {}).get("appStoreState")
     print(f"Version state after the age-rating write: {vstate}")
