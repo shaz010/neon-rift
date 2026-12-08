@@ -132,6 +132,7 @@ def api(method: str, path: str, body: dict | None = None, token: str | None = No
         or path.startswith("/v1/appInfoLocalizations/")
         or path.startswith("/v1/appStoreVersionLocalizations/")
         or path.startswith("/v1/appScreenshots/")
+        or path.startswith("/v1/ageRatingDeclarations/")
         or (method == "DELETE" and path.startswith("/v1/appScreenshotSets/"))
         or path in (
             "/v1/appPriceSchedules",
@@ -995,10 +996,172 @@ def upload_screenshots() -> None:
         sys.exit("Screenshot readback failed: " + ", ".join(bad))
 
 
+# Answers Shahbaz approved. Enum values are the ones the current API still
+# lists, including the older INFREQUENT_OR_MILD and FREQUENT_OR_INTENSE names.
+# Boolean names below are every boolean the declaration returned on 7 Dec 2026.
+# A field that shows up and is not in this map, and is not one of the optional
+# regional overrides, stops the write.
+AGE_ENUMS = {
+    "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD",
+    "gunsOrOtherWeapons": "FREQUENT_OR_INTENSE",
+    "violenceRealistic": "NONE",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+    "profanityOrCrudeHumor": "NONE",
+    "matureOrSuggestiveThemes": "NONE",
+    "horrorOrFearThemes": "NONE",
+    "medicalOrTreatmentInformation": "NONE",
+    "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+    "sexualContentOrNudity": "NONE",
+    "sexualContentGraphicAndNudity": "NONE",
+    "contests": "NONE",
+    "gamblingSimulated": "NONE",
+}
+AGE_BOOLS = (
+    "advertising",
+    "ageAssurance",
+    "datingAndRelationships",
+    "gambling",
+    "healthOrWellnessTopics",
+    "lootBox",
+    "messagingAndChat",
+    "parentalControls",
+    "sharedLocation",
+    "socialMedia",
+    "socialMediaAgeRestricted",
+    "unrestrictedWebAccess",
+    "userGeneratedContent",
+)
+# Optional overrides and a free-text URL. Not part of the questionnaire, and
+# not given a value here. koreaAgeRatingOverride is already NONE.
+AGE_LEAVE = (
+    "koreaAgeRatingOverride",
+    "gracRatingClassificationNumber",
+    "developerAgeRatingInfoUrl",
+)
+
+
+def age_snapshot(token: str, info_id: str, version_id: str) -> dict:
+    decl = api("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration", token=token)
+    data = decl.get("data") or {}
+    info = api("GET", f"/v1/appInfos/{info_id}", token=token)
+    iattrs = (info.get("data") or {}).get("attributes") or {}
+    computed = {
+        key: value
+        for key, value in iattrs.items()
+        if "age" in key.lower() or "rating" in key.lower() or key in ("state",)
+    }
+    version_note: object
+    try:
+        vdecl = api("GET", f"/v1/appStoreVersions/{version_id}/ageRatingDeclaration", token=token)
+        version_note = (vdecl.get("data") or {}).get("id")
+    except ASCError as exc:
+        version_note = {"status": exc.status, "error": str(exc)}
+    return {
+        "declarationId": data.get("id"),
+        "attributes": data.get("attributes") or {},
+        "appInfo": computed,
+        "versionDeclarationId": version_note,
+    }
+
+
+def age_patch(current: dict) -> dict:
+    covered = set(AGE_ENUMS) | set(AGE_BOOLS) | {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2"}
+    uncovered = []
+    for key, value in current.items():
+        if key in covered or key in AGE_LEAVE:
+            continue
+        uncovered.append({"field": key, "current": value})
+    if uncovered:
+        print("UNCOVERED AGE RATING FIELDS")
+        print(json.dumps(uncovered, indent=2))
+        sys.exit("Stopping before the age-rating write. The API returned a field this request does not cover.")
+    missing = [key for key in AGE_ENUMS if key not in current]
+    if missing:
+        print("NAMED FIELDS ABSENT: " + ", ".join(missing))
+        sys.exit("Stopping before the age-rating write. A named field is not on this declaration.")
+    attrs: dict = {key: value for key, value in AGE_ENUMS.items()}
+    for key in AGE_BOOLS:
+        if key in current:
+            attrs[key] = False
+        else:
+            print(f"Boolean {key} is not on this declaration, so it is not sent.")
+    if "kidsAgeBand" in current:
+        attrs["kidsAgeBand"] = None
+    # ageRatingOverrideV2 is the current name of the override. The approved
+    # answer is no override, and the declaration already stores NONE there.
+    if "ageRatingOverride" in current:
+        attrs["ageRatingOverride"] = "NONE"
+    if "ageRatingOverrideV2" in current:
+        attrs["ageRatingOverrideV2"] = "NONE"
+    return attrs
+
+
+def required_attribute_names(exc: ASCError) -> list:
+    names = []
+    for err in exc.payload.get("errors") or []:
+        if err.get("code") != "ENTITY_ERROR.ATTRIBUTE.REQUIRED":
+            continue
+        detail = str(err.get("detail") or "")
+        match = re.search(r"attribute '([^']+)'", detail)
+        names.append(match.group(1) if match else detail)
+    return names
+
+
+def upload_age() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    info = app_info(token)
+    state = (info.get("attributes") or {}).get("state") or (info.get("attributes") or {}).get("appStoreState")
+    print(f"appInfo {info['id']} state={state}")
+    if state and not editable(state):
+        sys.exit(f"appInfo is {state}. Not editing an age rating that is already in review or on sale.")
+    before = age_snapshot(token, info["id"], version["id"])
+    decl_id = before.get("declarationId")
+    if not decl_id:
+        sys.exit("DEEP STRIKE has no age rating declaration on its appInfo.")
+    print(f"Declaration {decl_id}. Version relationship id={before.get('versionDeclarationId')}.")
+    attrs = age_patch(before["attributes"])
+    print("AGE WRITE")
+    print(json.dumps(attrs, indent=2))
+    try:
+        api(
+            "PATCH",
+            f"/v1/ageRatingDeclarations/{decl_id}",
+            {"data": {"type": "ageRatingDeclarations", "id": decl_id, "attributes": attrs}},
+            token=token,
+        )
+    except ASCError as exc:
+        required = required_attribute_names(exc)
+        if required:
+            print("API REQUIRES UNCOVERED OR REJECTED FIELDS: " + ", ".join(required))
+            sys.exit("Stopping. No guessed value was written for a required field.")
+        raise
+    after = age_snapshot(token, info["id"], version["id"])
+    print("AGE READBACK")
+    print(json.dumps(after, indent=2, default=str))
+    got = after["attributes"]
+    bad = []
+    for key, expected in attrs.items():
+        actual = got.get(key, "<missing>")
+        if actual != expected:
+            bad.append(f"{key}={actual!r} want {expected!r}")
+    version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
+    vstate = (version_after.get("data") or {}).get("attributes", {}).get("appStoreState")
+    print(f"Version state after the age-rating write: {vstate}")
+    if vstate != "PREPARE_FOR_SUBMISSION":
+        bad.append(f"version state {vstate}")
+    if bad:
+        sys.exit("Age rating readback failed: " + "; ".join(bad))
+    print("AGE READBACK MATCH")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
     elif len(sys.argv) > 1 and sys.argv[1] == "screenshots":
         upload_screenshots()
+    elif len(sys.argv) > 1 and sys.argv[1] == "age":
+        upload_age()
     else:
         main()
