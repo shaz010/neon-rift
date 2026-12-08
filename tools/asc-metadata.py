@@ -432,7 +432,7 @@ def set_review(token: str, version_id: str) -> None:
         "contactFirstName": "Shahbaz",
         "contactLastName": "Mirshahi",
         "contactPhone": "+1 9498799996",
-        "contactEmail": "Chabkchamejun@gmail.com",
+        "contactEmail": "chabokchamejun@gmail.com",
         "demoAccountRequired": False,
         "notes": "Single-player offline game. No account or login needed.",
     }
@@ -1294,6 +1294,55 @@ def upload_privacy() -> None:
     print("PRIVACY READBACK MATCH")
 
 
+REVIEW_EMAIL = "chabokchamejun@gmail.com"
+REVIEW_KEEP = (
+    "contactFirstName",
+    "contactLastName",
+    "contactPhone",
+    "demoAccountRequired",
+    "notes",
+)
+
+
+def upload_review_email() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    existing = api("GET", f"/v1/appStoreVersions/{version['id']}/appStoreReviewDetail", token=token)
+    row = existing.get("data")
+    if not row or not row.get("id"):
+        sys.exit("Review contact is missing. Not creating a new one.")
+    before = dict(row.get("attributes") or {})
+    print("REVIEW BEFORE")
+    print(json.dumps({key: before.get(key) for key in ("contactEmail",) + REVIEW_KEEP}, indent=2))
+    attrs = {key: before.get(key) for key in REVIEW_KEEP}
+    attrs["contactEmail"] = REVIEW_EMAIL
+    api(
+        "PATCH",
+        f"/v1/appStoreReviewDetails/{row['id']}",
+        {"data": {"type": "appStoreReviewDetails", "id": row["id"], "attributes": attrs}},
+        token=token,
+    )
+    after_row = api("GET", f"/v1/appStoreReviewDetails/{row['id']}", token=token)["data"]
+    after = after_row.get("attributes") or {}
+    print("REVIEW READBACK")
+    print(json.dumps({key: after.get(key) for key in ("contactEmail",) + REVIEW_KEEP}, indent=2))
+    version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
+    vstate = (version_after.get("data") or {}).get("attributes", {}).get("appStoreState")
+    print(f"Version state: {vstate}")
+    bad = []
+    if after.get("contactEmail") != REVIEW_EMAIL:
+        bad.append(f"contactEmail={after.get('contactEmail')!r}")
+    for key in REVIEW_KEEP:
+        if after.get(key) != before.get(key):
+            bad.append(f"{key} changed from {before.get(key)!r} to {after.get(key)!r}")
+    if vstate != "PREPARE_FOR_SUBMISSION":
+        bad.append(f"version state {vstate}")
+    if bad:
+        sys.exit("Review email readback failed: " + "; ".join(bad))
+    print("REVIEW EMAIL MATCH")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1303,5 +1352,7 @@ if __name__ == "__main__":
         upload_age()
     elif len(sys.argv) > 1 and sys.argv[1] == "privacy":
         upload_privacy()
+    elif len(sys.argv) > 1 and sys.argv[1] == "review-email":
+        upload_review_email()
     else:
         main()
