@@ -1394,28 +1394,47 @@ def upload_support_url() -> None:
 CONTENT_RIGHTS = "USES_THIRD_PARTY_CONTENT"
 
 
+def app_record(token: str) -> dict:
+    return api("GET", f"/v1/apps/{APP_ID}", token=token)["data"]
+
+
 def upload_content_rights() -> None:
     token = make_token()
     assert_this_app(token)
     version = version_row(token)
-    before_row = api("GET", f"/v1/apps/{APP_ID}", token=token)["data"]
+    before_row = app_record(token)
     before = dict(before_row.get("attributes") or {})
     print("APP BEFORE")
     print(json.dumps({"contentRightsDeclaration": before.get("contentRightsDeclaration")}, indent=2))
-    api(
-        "PATCH",
-        f"/v1/apps/{APP_ID}",
-        {
-            "data": {
-                "type": "apps",
-                "id": APP_ID,
-                "attributes": {"contentRightsDeclaration": CONTENT_RIGHTS},
-            }
-        },
-        token=token,
-    )
-    after_row = api("GET", f"/v1/apps/{APP_ID}", token=token)["data"]
-    after = after_row.get("attributes") or {}
+    if before.get("contentRightsDeclaration") != CONTENT_RIGHTS:
+        # A read of this record can lag the write by several seconds. The PATCH
+        # body is the immediate answer. availableInNewTerritories is repeated at
+        # its current value because Apple's documented update sends it alongside
+        # content rights; it is not changed.
+        echoed = before.get("availableInNewTerritories")
+        attributes = {"contentRightsDeclaration": CONTENT_RIGHTS}
+        if isinstance(echoed, bool):
+            attributes["availableInNewTerritories"] = echoed
+        written = api(
+            "PATCH",
+            f"/v1/apps/{APP_ID}",
+            {
+                "data": {
+                    "type": "apps",
+                    "id": APP_ID,
+                    "attributes": attributes,
+                }
+            },
+            token=token,
+        )
+        patch_value = ((written.get("data") or {}).get("attributes") or {}).get("contentRightsDeclaration")
+        print(f"PATCH response contentRightsDeclaration={patch_value!r}")
+    after = before
+    for _ in range(8):
+        after = app_record(token).get("attributes") or {}
+        if after.get("contentRightsDeclaration") == CONTENT_RIGHTS:
+            break
+        time.sleep(2)
     print("CONTENT RIGHTS READBACK")
     print(json.dumps({"contentRightsDeclaration": after.get("contentRightsDeclaration")}, indent=2))
     version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
