@@ -1343,6 +1343,54 @@ def upload_review_email() -> None:
     print("REVIEW EMAIL MATCH")
 
 
+SUPPORT_URL = "https://shaz010.github.io/neon-rift/deepstrike-support/"
+
+
+def upload_support_url() -> None:
+    token = make_token()
+    assert_this_app(token)
+    version = version_row(token)
+    rows = pages(f"/v1/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=20", token)
+    en = locale_row(rows)
+    if not en:
+        sys.exit("en-US version localization is missing. Not creating one.")
+    before = dict(en.get("attributes") or {})
+    print("VERSION LOCALIZATION BEFORE")
+    print(json.dumps({"id": en["id"], "attributes": before}, indent=2))
+    api(
+        "PATCH",
+        f"/v1/appStoreVersionLocalizations/{en['id']}",
+        {
+            "data": {
+                "type": "appStoreVersionLocalizations",
+                "id": en["id"],
+                "attributes": {"supportUrl": SUPPORT_URL},
+            }
+        },
+        token=token,
+    )
+    after_row = api("GET", f"/v1/appStoreVersionLocalizations/{en['id']}", token=token)["data"]
+    after = after_row.get("attributes") or {}
+    print("SUPPORT READBACK")
+    print(json.dumps({"id": after_row.get("id"), "attributes": after}, indent=2))
+    version_after = api("GET", f"/v1/appStoreVersions/{version['id']}", token=token)
+    vstate = (version_after.get("data") or {}).get("attributes", {}).get("appStoreState")
+    print(f"Version state: {vstate}")
+    bad = []
+    if after.get("supportUrl") != SUPPORT_URL:
+        bad.append(f"supportUrl={after.get('supportUrl')!r}")
+    for key, value in before.items():
+        if key == "supportUrl":
+            continue
+        if after.get(key) != value:
+            bad.append(f"{key} changed")
+    if vstate != "PREPARE_FOR_SUBMISSION":
+        bad.append(f"version state {vstate}")
+    if bad:
+        sys.exit("Support URL readback failed: " + "; ".join(bad))
+    print("SUPPORT READBACK MATCH")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1354,5 +1402,7 @@ if __name__ == "__main__":
         upload_privacy()
     elif len(sys.argv) > 1 and sys.argv[1] == "review-email":
         upload_review_email()
+    elif len(sys.argv) > 1 and sys.argv[1] == "support-url":
+        upload_support_url()
     else:
         main()
