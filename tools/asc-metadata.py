@@ -1640,12 +1640,17 @@ def remove_chn(token: str) -> dict:
     return report
 
 
-def submission_app_id(token: str, row: dict) -> str:
+def submission_belongs_here(token: str, row: dict) -> bool:
     rel = ((row.get("relationships") or {}).get("app") or {}).get("data") or {}
     if rel.get("id"):
-        return str(rel["id"])
-    linked = api("GET", f"/v1/reviewSubmissions/{row['id']}/app", token=token, allow_review=True)
-    return str((linked.get("data") or {}).get("id") or "")
+        return str(rel["id"]) == APP_ID
+    listed = api(
+        "GET",
+        f"/v1/reviewSubmissions?filter[app]={APP_ID}&limit=20",
+        token=token,
+        allow_review=True,
+    )
+    return any(item.get("id") == row.get("id") for item in listed.get("data") or [])
 
 
 def create_submission(token: str) -> dict:
@@ -1677,9 +1682,8 @@ def submission_for_resubmit(token: str) -> dict:
             print("Draft review submission was not found. Creating a new one.")
             return create_submission(token)
         stop_apple(exc)
-    owner = submission_app_id(token, row)
-    if owner != APP_ID:
-        sys.exit(f"Stopping. Draft submission belongs to app {owner}, not DEEP STRIKE.")
+    if not submission_belongs_here(token, row):
+        sys.exit("Stopping. The draft review submission is not on DEEP STRIKE.")
     state = (row.get("attributes") or {}).get("state")
     if state == "READY_FOR_REVIEW":
         print(f"Reusing draft {row['id']} state={state}")
