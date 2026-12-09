@@ -1781,6 +1781,47 @@ def remove_chn_and_submit() -> None:
     print("SUBMIT READBACK DONE")
 
 
+def read_review_status() -> None:
+    """GET only. Does not create, patch, or submit anything."""
+    token = make_token()
+    assert_this_app(token)
+    rows = pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=20", token)
+    match = [row for row in rows if (row.get("attributes") or {}).get("versionString") == VERSION]
+    if not match:
+        sys.exit(f"iOS {VERSION} was not found.")
+    version_id = match[0]["id"]
+    version = api("GET", f"/v1/appStoreVersions/{version_id}?include=build", token=token)
+    vattrs = (version.get("data") or {}).get("attributes") or {}
+    builds = [row for row in version.get("included") or [] if row.get("type") == "builds"]
+    battrs = (builds[0].get("attributes") if builds else {}) or {}
+    submission = api("GET", f"/v1/reviewSubmissions/{DRAFT_SUBMISSION}", token=token, allow_review=True)
+    sattrs = (submission.get("data") or {}).get("attributes") or {}
+    items = api(
+        "GET",
+        f"/v1/reviewSubmissions/{DRAFT_SUBMISSION}/items?limit=20",
+        token=token,
+        allow_review=True,
+    )
+    item_rows = []
+    for row in items.get("data") or []:
+        item_rows.append({"id": row.get("id"), "attributes": row.get("attributes") or {}})
+    print("STATUS READ")
+    print(json.dumps({
+        "appStoreVersionId": version_id,
+        "versionString": vattrs.get("versionString"),
+        "appStoreState": vattrs.get("appStoreState"),
+        "appVersionState": vattrs.get("appVersionState"),
+        "releaseType": vattrs.get("releaseType"),
+        "buildVersion": battrs.get("version"),
+        "buildProcessingState": battrs.get("processingState"),
+        "reviewSubmissionId": DRAFT_SUBMISSION,
+        "reviewSubmissionState": sattrs.get("state"),
+        "reviewSubmissionAttributes": sattrs,
+        "items": item_rows,
+    }, indent=2, default=str))
+    print("STATUS READ DONE")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "text":
         upload_text()
@@ -1800,5 +1841,7 @@ if __name__ == "__main__":
         submit_for_review()
     elif len(sys.argv) > 1 and sys.argv[1] == "chn-submit":
         remove_chn_and_submit()
+    elif len(sys.argv) > 1 and sys.argv[1] == "status":
+        read_review_status()
     else:
         main()
