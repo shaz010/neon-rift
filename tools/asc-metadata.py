@@ -1785,6 +1785,7 @@ def read_review_status() -> None:
     """GET only. Does not create, patch, or submit anything."""
     token = make_token()
     assert_this_app(token)
+    checked = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     rows = pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=20", token)
     match = [row for row in rows if (row.get("attributes") or {}).get("versionString") == VERSION]
     if not match:
@@ -1804,9 +1805,35 @@ def read_review_status() -> None:
     )
     item_rows = []
     for row in items.get("data") or []:
-        item_rows.append({"id": row.get("id"), "attributes": row.get("attributes") or {}})
+        full = api("GET", f"/v1/reviewSubmissionItems/{row['id']}", token=token, allow_review=True)
+        item_rows.append({
+            "id": row.get("id"),
+            "listAttributes": row.get("attributes") or {},
+            "itemAttributes": (full.get("data") or {}).get("attributes") or {},
+        })
+    probes = {
+        "resolutionCenterThreads": (
+            f"/v1/resolutionCenterThreads?filter[reviewSubmission]={DRAFT_SUBMISSION}&limit=10"
+        ),
+        "appStoreReviewDetail": f"/v1/appStoreVersions/{version_id}/appStoreReviewDetail",
+    }
+    reasons = {}
+    for name, path in probes.items():
+        got = try_get(token, path)
+        if not got["ok"]:
+            reasons[name] = {"status": got["status"], "error": got["error"]}
+            continue
+        body = got["body"]
+        data = body.get("data")
+        if isinstance(data, list):
+            reasons[name] = {"count": len(data), "rows": data}
+        elif isinstance(data, dict):
+            reasons[name] = {"id": data.get("id"), "attributes": data.get("attributes") or {}}
+        else:
+            reasons[name] = {"data": data}
     print("STATUS READ")
     print(json.dumps({
+        "checkedAt": checked,
         "appStoreVersionId": version_id,
         "versionString": vattrs.get("versionString"),
         "appStoreState": vattrs.get("appStoreState"),
@@ -1818,6 +1845,7 @@ def read_review_status() -> None:
         "reviewSubmissionState": sattrs.get("state"),
         "reviewSubmissionAttributes": sattrs,
         "items": item_rows,
+        "reasonLookups": reasons,
     }, indent=2, default=str))
     print("STATUS READ DONE")
 
