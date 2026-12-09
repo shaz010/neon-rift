@@ -1805,11 +1805,15 @@ def read_review_status() -> None:
     )
     item_rows = []
     for row in items.get("data") or []:
-        full = api("GET", f"/v1/reviewSubmissionItems/{row['id']}", token=token, allow_review=True)
+        try:
+            full = api("GET", f"/v1/reviewSubmissionItems/{row['id']}", token=token, allow_review=True)
+            detail = (full.get("data") or {}).get("attributes") or {}
+        except ASCError as exc:
+            detail = {"status": exc.status, "error": str(exc)}
         item_rows.append({
             "id": row.get("id"),
             "listAttributes": row.get("attributes") or {},
-            "itemAttributes": (full.get("data") or {}).get("attributes") or {},
+            "itemRead": detail,
         })
     probes = {
         "resolutionCenterThreads": (
