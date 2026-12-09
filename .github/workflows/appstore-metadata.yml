@@ -1,0 +1,38 @@
+name: App Store metadata
+
+# Writes the approved DEEP STRIKE listing fields. It does not submit for review.
+# It runs only when this branch is pushed. It does not run on main or on the
+# TestFlight branch.
+on:
+  push:
+    branches:
+      - cursor/appstore-metadata-06c8
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    name: Write DEEP STRIKE listing fields
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Install the App Store Connect client
+        run: |
+          set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/asc-venv"
+          "${RUNNER_TEMP}/asc-venv/bin/pip" install --disable-pip-version-check PyJWT cryptography pillow
+          echo "ASC_PYTHON=${RUNNER_TEMP}/asc-venv/bin/python" >> "${GITHUB_ENV}"
+
+      - name: Read the review state
+        run: |
+          set -euo pipefail
+          "${ASC_PYTHON}" tools/asc-metadata.py status
