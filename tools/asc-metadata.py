@@ -1781,6 +1781,77 @@ def remove_chn_and_submit() -> None:
     print("SUBMIT READBACK DONE")
 
 
+REVIEW_NOTES = (
+    "1. A screen recording from a physical iPhone is attached to our App Review reply.\n"
+    "2. DEEP STRIKE is a single-player arcade jet game for players aged 9 and up. "
+    "You launch from a carrier, refuel, strike targets, dogfight and land back on the carrier.\n"
+    "3. No account or login is needed. Open the app, tap Begin Sortie, and play. "
+    "The camera shake during aerial refueling is intentional turbulence, part of the challenge.\n"
+    "4. The game uses no external services: no network calls, analytics, ads or AI services.\n"
+    "5. The app works the same in every region where it is sold.\n"
+    "6. The app is not in a regulated industry. Third-party content is royalty-free audio used under its license.\n"
+    "7. There are no in-app purchases. The game is a one-time paid download ($2.99)."
+)
+
+
+def upload_review_notes() -> None:
+    """Replace only the review notes. Does not submit or touch a review submission."""
+    token = make_token()
+    assert_this_app(token)
+    rows = pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=20", token)
+    match = [row for row in rows if (row.get("attributes") or {}).get("versionString") == VERSION]
+    if not match:
+        sys.exit(f"iOS {VERSION} was not found. Not creating one.")
+    version_id = match[0]["id"]
+    before_version = api("GET", f"/v1/appStoreVersions/{version_id}", token=token)
+    before_state = (before_version.get("data") or {}).get("attributes") or {}
+    existing = api("GET", f"/v1/appStoreVersions/{version_id}/appStoreReviewDetail", token=token)
+    row = existing.get("data")
+    if not row or not row.get("id"):
+        sys.exit("Review detail is missing. Not creating one.")
+    before = dict(row.get("attributes") or {})
+    keep = {key: value for key, value in before.items() if key != "notes"}
+    api(
+        "PATCH",
+        f"/v1/appStoreReviewDetails/{row['id']}",
+        {
+            "data": {
+                "type": "appStoreReviewDetails",
+                "id": row["id"],
+                "attributes": {**keep, "notes": REVIEW_NOTES},
+            }
+        },
+        token=token,
+    )
+    after_row = api("GET", f"/v1/appStoreReviewDetails/{row['id']}", token=token)["data"]
+    after = after_row.get("attributes") or {}
+    after_version = api("GET", f"/v1/appStoreVersions/{version_id}", token=token)
+    after_state = (after_version.get("data") or {}).get("attributes") or {}
+    print("NOTES READBACK")
+    print(after.get("notes") or "")
+    print("VERSION STATE")
+    print(json.dumps({
+        "beforeAppStoreState": before_state.get("appStoreState"),
+        "afterAppStoreState": after_state.get("appStoreState"),
+        "beforeAppVersionState": before_state.get("appVersionState"),
+        "afterAppVersionState": after_state.get("appVersionState"),
+    }, indent=2))
+    bad = []
+    if after.get("notes") != REVIEW_NOTES:
+        bad.append("notes text does not match")
+    for key, value in before.items():
+        if key == "notes":
+            continue
+        if after.get(key) != value:
+            bad.append(f"{key} changed")
+    for key in ("appStoreState", "appVersionState", "releaseType"):
+        if after_state.get(key) != before_state.get(key):
+            bad.append(f"{key} changed from {before_state.get(key)!r} to {after_state.get(key)!r}")
+    if bad:
+        sys.exit("Review notes readback failed: " + "; ".join(bad))
+    print("NOTES READBACK MATCH")
+
+
 def read_review_status() -> None:
     """GET only. Does not create, patch, or submit anything."""
     token = make_token()
@@ -1875,5 +1946,7 @@ if __name__ == "__main__":
         remove_chn_and_submit()
     elif len(sys.argv) > 1 and sys.argv[1] == "status":
         read_review_status()
+    elif len(sys.argv) > 1 and sys.argv[1] == "review-notes":
+        upload_review_notes()
     else:
         main()
