@@ -974,8 +974,8 @@ const GUIDE_ORDER = ['rock', 'stream', 'pull', 'push', 'heat'];
 const GUIDE_TEXT = {
   rock: 'Dark rocks: dodge them — drag to steer',
   stream: 'Glowing streams: molten iron currents',
-  pull: 'Tap to PULL onto the current',
-  push: 'Tap to PUSH — fling deeper',
+  pull: 'Press PULL, bottom left, to swing onto the current',
+  push: 'Press PUSH, bottom right, to fling deeper',
   heat: 'Keep speed up to stay cool',
 };
 const LAYER_CAPTION = {
@@ -994,6 +994,10 @@ let nearCd = 0;
 let shake = 0;
 let flingT = 0;
 let layerSeen = 0;
+let combo = 0;
+let comboT = 0;
+let rateT = 0;
+const steer = { on: false, id: null, x0: 0, y0: 0, cx: 0, cy: 0, px: 0, pz: 0, bank: 0, t: 0 };
 
 function resetDive() {
   pos.set(0, 0, 0);
@@ -1013,6 +1017,10 @@ function resetDive() {
   snapCam = true;
   layerSeen = 0;
   guideHold = false;
+  combo = 0;
+  comboT = 0;
+  steer.on = false;
+  steer.bank = 0;
   reseedDust(pos);
 }
 function captureReport() {
@@ -1270,49 +1278,121 @@ function onHullHit(dealt, x, y, z) {
   hullFlash = 1;
   shake = Math.max(shake, 0.4);
   spawnSparks(x, y, z);
+  combo = 0;
+  comboT = 0;
   setBanner('hit', 'HULL HIT -' + pct + '%', 1.3);
+}
+function bumpCombo() {
+  combo = Math.min(8, combo + 1);
+  comboT = 4.2;
+  const el = $('combo');
+  if (combo >= 2) {
+    el.textContent = 'COMBO ' + combo;
+    el.classList.add('on');
+  }
+}
+function showRate(word) {
+  const el = $('rate');
+  el.textContent = word;
+  el.className = 'on ' + word.toLowerCase();
+  rateT = 1.15;
 }
 function flingBurst(wasPull) {
   updateNearest();
   const dist = streamHit.dist;
-  if (dist > TUNE.influence) {
-    ringLife = Math.max(ringLife, 0.35);
-    return;
-  }
-  const good = wasPull && dist < 3.15;
-  const add = good ? 9.2 : 4;
+  ringLife = 0.55;
+  ring.visible = true;
+  if (!wasPull || dist > TUNE.influence) return;
+  let grade = 'LATE';
+  let base = 3.4;
+  if (dist < 1.55) { grade = 'PERFECT'; base = 16; }
+  else if (dist < 3.05) { grade = 'GOOD'; base = 8.6; }
+  const mult = 1 + Math.min(combo, 6) * 0.18;
+  const add = base * mult;
   const sp = Math.max(0.4, vel.length());
   vel.x += streamHit.tx * add * 0.7 + (vel.x / sp) * add * 0.4;
   vel.y += streamHit.ty * add * 0.9 + (vel.y / sp) * add * 0.35;
   vel.z += streamHit.tz * add * 0.7 + (vel.z / sp) * add * 0.4;
-  const cap = TUNE.maxSpeed + (good ? 4 : 0);
+  const cap = TUNE.maxSpeed + (grade === 'PERFECT' ? 6 : grade === 'GOOD' ? 3 : 0);
   const m = vel.length();
   if (m > cap) vel.multiplyScalar(cap / m);
-  flingT = 0.75;
-  shake = Math.max(shake, good ? 0.16 : 0.08);
-  ringLife = 0.55;
-  ring.visible = true;
-  if (!guide) setBanner('fling', good ? 'FLING' : 'PUSH', 0.9);
+  if (grade === 'PERFECT') heat = Math.max(0, heat - 14 * mult);
+  else if (grade === 'GOOD') heat = Math.max(0, heat - 6);
+  flingT = 0.8;
+  shake = Math.max(shake, grade === 'PERFECT' ? 0.18 : 0.08);
+  showRate(grade);
+  if (grade === 'PERFECT') bumpCombo();
 }
-function flip() {
+function centeredEntry() {
+  updateNearest();
+  if (streamHit.dist > 1.45) return;
+  heat = Math.max(0, heat - 8);
+  bumpCombo();
+  showRate('CENTERED');
+}
+function setPolarity(next) {
   if (mode !== 'dive') return false;
   if (guide && guide.phase === 'hold') {
     const id = guideId();
-    if (id !== 'pull' && id !== 'push') return false;
+    if (!(id === 'pull' && next > 0) && !(id === 'push' && next < 0)) return false;
   }
-  if (simTime - lastFlipT < 0.16) return false;
+  if (simTime - lastFlipT < 0.12) return false;
+  if (next === polarity) return false;
   const wasPull = polarity > 0;
   lastFlipT = simTime;
-  polarity *= -1;
+  polarity = next;
   ringLife = 0.5;
   ring.visible = true;
   if (polarity < 0) flingBurst(wasPull);
+  else centeredEntry();
   if (guide && guide.phase === 'hold') {
     const id = guideId();
     if (id === 'pull' && polarity > 0) advanceGuide();
     else if (id === 'push' && polarity < 0) advanceGuide();
   }
   return true;
+}
+function flip() {
+  return setPolarity(polarity > 0 ? -1 : 1);
+}
+function fingerWorld(dx, dy) {
+  const dist = Math.max(2.5, cam.position.distanceTo(pos));
+  const worldH = 2 * Math.tan((cam.fov * Math.PI / 180) / 2) * dist;
+  const s = worldH / Math.max(1, canvas.clientHeight || 1);
+  const e = cam.matrixWorld.elements;
+  let rx = e[0];
+  let rz = e[2];
+  const rl = Math.hypot(rx, rz) || 1;
+  rx /= rl; rz /= rl;
+  let fx = -e[8];
+  let fz = -e[10];
+  let fl = Math.hypot(fx, fz);
+  if (fl < 0.25) { fx = Math.sin(heading); fz = Math.cos(heading); fl = 1; }
+  fx /= fl; fz /= fl;
+  return { x: (rx * dx + fx * dy) * s, z: (rz * dx + fz * dy) * s };
+}
+function holdFinger() {
+  if (!steer.on || mode !== 'dive') return;
+  const w = fingerWorld(steer.cx - steer.x0, steer.cy - steer.y0);
+  let x = steer.px + w.x;
+  let z = steer.pz + w.z;
+  paramsAtFast(Math.max(0, -pos.y), layerNow, false);
+  const R = Math.max(2.5, layerNow.tunnelR - 1.25);
+  const rad = Math.hypot(x, z);
+  if (rad > R) { x *= R / rad; z *= R / rad; }
+  const now = performance.now();
+  const dt = Math.max(0.008, (now - steer.t) / 1000);
+  let vx = (x - pos.x) / dt;
+  let vz = (z - pos.z) / dt;
+  const sp = Math.hypot(vx, vz);
+  const cap = 18;
+  if (sp > cap) { vx *= cap / sp; vz *= cap / sp; }
+  vel.x = vx;
+  vel.z = vz;
+  steer.bank = clamp(-(x - steer.px) * 0.28 - vx * 0.02, -0.62, 0.62);
+  pos.x = x;
+  pos.z = z;
+  steer.t = now;
 }
 
 function updateNearest() {
@@ -1423,7 +1503,9 @@ function collide() {
     if (nearCd <= 0 && iframe <= 0 && rd > limit && rd < limit + 1.2 && vel.length() > 7) {
       nearCd = 1.15;
       shake = Math.max(shake, 0.1);
-      if (!guide) setBanner('near', 'NEAR MISS', 0.75);
+      const close = rd < limit + 0.62;
+      if (close) bumpCombo();
+      if (!guide) setBanner('near', close && combo >= 2 ? 'NEAR MISS  ×' + combo : 'NEAR MISS', 0.75);
     }
     hitSphere(rockTmp.x, -rockTmp.travel, rockTmp.z, rockTmp.radius);
     if (mode !== 'dive') return;
@@ -1596,36 +1678,45 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 
-const pointers = new Map();
+function polePress(which) {
+  const btn = $(which === 'pull' ? 'btn-pull' : 'btn-push');
+  btn.classList.add('pressed');
+  window.setTimeout(() => btn.classList.remove('pressed'), 160);
+  setPolarity(which === 'pull' ? 1 : -1);
+}
 function onDown(e) {
-  if (mode !== 'dive') return;
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false });
+  if (mode !== 'dive' || bot || steer.on) return;
+  if (e.target && e.target.closest && e.target.closest('button')) return;
+  const h = window.innerHeight || canvas.clientHeight;
+  if (e.clientY < h * 0.4) return;
+  steer.on = true;
+  steer.id = e.pointerId;
+  steer.x0 = steer.cx = e.clientX;
+  steer.y0 = steer.cy = e.clientY;
+  steer.px = pos.x;
+  steer.pz = pos.z;
+  steer.t = performance.now();
   try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
 }
 function onMove(e) {
-  const p = pointers.get(e.pointerId);
-  if (!p || mode !== 'dive' || bot) return;
-  const dx = e.clientX - p.lx;
-  const dy = e.clientY - p.ly;
-  if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 16) p.moved = true;
-  if (p.moved) {
-    heading += dx * 0.0082;
-    pitch = clamp(pitch - dy * 0.0031, PITCH_MIN, PITCH_MAX);
-  }
-  p.lx = e.clientX;
-  p.ly = e.clientY;
+  if (!steer.on || e.pointerId !== steer.id || mode !== 'dive' || bot) return;
+  steer.cx = e.clientX;
+  steer.cy = e.clientY;
+  holdFinger();
 }
 function onUp(e) {
-  const p = pointers.get(e.pointerId);
-  pointers.delete(e.pointerId);
-  if (p && !p.moved && mode === 'dive') flip();
+  if (steer.id !== e.pointerId) return;
+  steer.on = false;
+  steer.id = null;
 }
 canvas.addEventListener('pointerdown', onDown);
 canvas.addEventListener('pointermove', onMove);
 canvas.addEventListener('pointerup', onUp);
 canvas.addEventListener('pointercancel', onUp);
-$('flip').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); });
-$('flip').addEventListener('click', (e) => { e.preventDefault(); if (mode === 'dive') flip(); });
+$('btn-pull').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); });
+$('btn-push').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); });
+$('btn-pull').addEventListener('click', (e) => { e.preventDefault(); polePress('pull'); });
+$('btn-push').addEventListener('click', (e) => { e.preventDefault(); polePress('push'); });
 $('dive').addEventListener('click', () => beginDive());
 $('again').addEventListener('click', () => showMenu());
 $('guide-skip').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (guide) endGuide(); });
@@ -1827,20 +1918,21 @@ function placeCraft(at, velLike) {
     dir.x /= m; dir.y /= m; dir.z /= m;
   }
   craft.group.lookAt(at.x + dir.x, at.y + dir.y, at.z + dir.z);
-  craft.group.rotateZ(clamp(-headingRate * 0.22, -0.35, 0.35));
+  craft.group.rotateZ(clamp(steer.bank - headingRate * 0.08, -0.55, 0.55));
 }
 
 function updateCamera(at, dt, instant) {
-  const k = instant ? 1 : 1 - Math.exp(-3.4 * dt);
-  const bx = at.x - Math.sin(heading) * 6.5;
+  const k = instant ? 1 : 1 - Math.exp((steer.on ? -1.1 : -3.4) * dt);
+  const xzFollow = steer.on ? 0.12 : 1;
+  const bx = at.x * xzFollow - Math.sin(heading) * 6.5;
   const by = at.y + 1.25;
-  const bz = at.z - Math.cos(heading) * 6.5;
+  const bz = at.z * xzFollow - Math.cos(heading) * 6.5;
   cam.position.x += (bx - cam.position.x) * k;
   cam.position.y += (by - cam.position.y) * k;
   cam.position.z += (bz - cam.position.z) * k;
-  let lx = at.x;
+  let lx = at.x * xzFollow;
   let ly = at.y - 3.1;
-  let lz = at.z;
+  let lz = at.z * xzFollow;
   if (guideFocus && guideHold) {
     lx = lerp(at.x, guideFocus.x, 0.7);
     ly = lerp(at.y - 0.6, guideFocus.y, 0.78);
@@ -1900,10 +1992,11 @@ function hud() {
   $('h-hull').style.background = u < 35 ? '#b85c42' : '#9aa89a';
   const prog = clamp(travel / TOTAL, 0, 1);
   $('rail-mark').style.left = (prog * 100) + '%';
-  const word = polarity > 0 ? 'PULL' : 'PUSH';
-  if ($('flip-word').textContent !== word) $('flip-word').textContent = word;
-  $('flip').classList.toggle('push', polarity < 0);
-  $('flip').classList.toggle('pull', polarity > 0);
+  const attached = polarity > 0 && streamHit.dist < TUNE.orbit + 0.85;
+  $('btn-pull').classList.toggle('on', polarity > 0);
+  $('btn-push').classList.toggle('on', polarity < 0);
+  $('btn-pull').classList.toggle('attached', attached);
+  $('pull-state').textContent = attached ? 'ATTACHED' : 'SWING IN';
   const heatGlow = clamp((heat - 38) / 62, 0, 1);
   $('heatvig').style.opacity = String(heatGlow * 0.62);
   $('warn').classList.toggle('on', heat >= 70);
@@ -1992,6 +2085,9 @@ function tick(dt, wall) {
       if (bot) autopilot(gdt);
       applyKeys(gdt);
       physics(gdt);
+      holdFinger();
+    } else if (steer.on) {
+      holdFinger();
     } else if (frozen && !guideHold) {
       vel.set(0, 0, 0);
       applyHeat(dt);
@@ -1999,6 +2095,20 @@ function tick(dt, wall) {
     if (hullFlash > 0) hullFlash = Math.max(0, hullFlash - wdt * 2.1);
     updateSparks(wdt);
     updateBanner(wdt);
+    if (comboT > 0) {
+      comboT -= wdt;
+      if (comboT <= 0) combo = 0;
+    }
+    if (!steer.on) steer.bank *= Math.exp(-8 * wdt);
+    if (rateT > 0) {
+      rateT -= wdt;
+      if (rateT <= 0) $('rate').className = '';
+    }
+    const comboEl = $('combo');
+    if (combo >= 2 && comboT > 0) {
+      comboEl.textContent = 'COMBO ' + combo;
+      comboEl.classList.add('on');
+    } else comboEl.classList.remove('on');
   } else if (mode === 'pause' || mode === 'fail') {
     updateBanner(wdt);
     if (hullFlash > 0) hullFlash = Math.max(0, hullFlash - wdt * 2.1);
@@ -2037,7 +2147,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 window.__IRON__ = {
-  version: 'ih7',
+  version: 'ih8',
+  setPolarity,
   guideState() {
     return {
       active: !!guide,

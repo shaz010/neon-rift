@@ -10,7 +10,9 @@
 <meta name="theme-color" content="#0b0c0e">
 <meta name="description" content="IRON HEART — a magnetic probe dive through the Earth.">
 <title>IRON HEART</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%230b0c0e' width='32' height='32'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='none' stroke='%23c4a574' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
@@ -99,25 +101,54 @@ body[data-mode="win"] #hud { display: block; }
   display: flex; justify-content: space-between;
   color: var(--quiet); font-size: 9px; letter-spacing: 0.14em;
 }
-#flip {
-  position: fixed; z-index: 5; left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  min-width: 168px; height: 64px; padding: 0 22px;
-  border-radius: 3px;
-  background: rgba(10,12,14,0.62);
-  color: var(--pull);
-  border: 1px solid rgba(197,210,222,0.55);
-  font: 650 18px/1 var(--mono);
-  letter-spacing: 0.22em;
-  display: none; align-items: center; justify-content: center; flex-direction: column; gap: 3px;
+#btn-pull, #btn-push {
+  position: fixed; z-index: 5;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 112px; height: 76px; padding: 0 8px;
+  border-radius: 4px;
+  display: none; align-items: center; justify-content: center; flex-direction: column; gap: 4px;
+  font: 700 18px/1 var(--mono); letter-spacing: 0.16em;
   touch-action: none;
-  transition: color 0.18s linear, border-color 0.18s linear, background 0.18s linear;
+  transition: background 0.12s linear, transform 0.12s linear, border-color 0.12s linear;
 }
-#flip small { font-size: 9px; letter-spacing: 0.18em; opacity: 0.7; font-weight: 500; }
-#flip.push { color: var(--push); border-color: rgba(237,211,180,0.6); }
-body[data-mode="dive"] #flip { display: flex; }
-#flip:active { background: rgba(243,239,230,0.12); }
+#btn-pull small, #btn-push small { font-size: 9px; letter-spacing: 0.12em; font-weight: 600; opacity: 0.75; }
+#btn-pull {
+  left: calc(12px + env(safe-area-inset-left));
+  color: #d5e2ee; border: 1px solid rgba(168, 196, 220, 0.72);
+  background: rgba(28, 40, 52, 0.78);
+}
+#btn-push {
+  right: calc(12px + env(safe-area-inset-right));
+  color: #f0d7bc; border: 1px solid rgba(214, 170, 122, 0.75);
+  background: rgba(54, 36, 24, 0.78);
+}
+body[data-mode="dive"] #btn-pull,
+body[data-mode="dive"] #btn-push { display: flex; }
+#btn-pull.on { background: rgba(70, 104, 132, 0.9); border-color: rgba(198, 220, 236, 0.95); }
+#btn-push.on { background: rgba(122, 78, 46, 0.9); border-color: rgba(236, 196, 150, 0.95); }
+#btn-pull.attached { box-shadow: 0 0 0 1px rgba(198, 220, 236, 0.45), inset 0 0 18px rgba(170, 200, 224, 0.28); }
+#btn-pull.attached small, #btn-push.on small { opacity: 1; }
+#btn-pull.pressed, #btn-push.pressed { transform: scale(0.96); }
+#rate, #combo {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+  pointer-events: none; text-align: center; opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#rate {
+  top: 34%; width: min(280px, 80vw);
+  font: 600 28px/1.1 var(--serif); letter-spacing: 0.14em; color: #f3efe6;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+}
+#rate.perfect { color: #f0e2c8; }
+#rate.good { color: #e4d3bc; }
+#rate.late { color: #cbb8a4; }
+#rate.centered { color: #d5e2ee; }
+#rate.on, #combo.on { opacity: 1; }
+#combo {
+  top: calc(198px + env(safe-area-inset-top));
+  font: 700 16px/1 var(--mono); letter-spacing: 0.18em; color: #e7d3b8;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+}
 #pause {
   position: fixed; z-index: 6;
   top: calc(8px + env(safe-area-inset-top));
@@ -194,8 +225,8 @@ h1 {
 }
 #guide.on, #guide.live { display: block; }
 #guide.live {
-  width: auto; left: auto; right: calc(12px + env(safe-area-inset-right));
-  bottom: calc(18px + env(safe-area-inset-bottom)); transform: none; padding: 8px;
+  width: auto; left: calc(12px + env(safe-area-inset-left)); right: auto;
+  top: calc(58px + env(safe-area-inset-top)); bottom: auto; transform: none; padding: 8px;
 }
 #guide.live p, #guide.live .gk { display: none; }
 #guide.live #guide-skip { position: static; }
@@ -294,17 +325,19 @@ html.ready #boot { display: none; }
   <div id="layers"><span>CRUST</span><span>MANTLE</span><span>OUTER</span><span>INNER</span></div>
 </div>
 <button id="pause" type="button" aria-label="Pause">II</button>
-<button id="flip" type="button" class="pull"><span id="flip-word">PULL</span><small>TAP FLIPS</small></button>
+<button id="btn-pull" type="button">PULL<small id="pull-state">SWING IN</small></button>
+<button id="btn-push" type="button">PUSH<small>FLING</small></button>
+<div id="rate"></div>
+<div id="combo"></div>
 <div id="menu">
   <div class="kicker">EARTH · DYNAMO</div>
   <h1>IRON HEART</h1>
   <p class="goal">Reach Earth’s center before your probe overheats.</p>
   <p class="lead">Earth’s magnetic field is failing. Pilot a probe down through the crust, the mantle, the liquid-iron outer core, and the solid inner core.</p>
   <div class="ctrl">
-    <div><b>TAP</b><span>flip the craft’s magnetic pole</span></div>
-    <div><b>DRAG</b><span>steer. Works with a thumb.</span></div>
-    <div><b>PULL</b><span>swing into a flowing iron current</span></div>
-    <div><b>PUSH</b><span>fling off it and dive faster</span></div>
+    <div><b>DRAG</b><span>the lower screen. The probe follows your finger.</span></div>
+    <div><b>PULL</b><span>left button. Swing onto an iron current.</span></div>
+    <div><b>PUSH</b><span>right button. Fling off it. Timing matters.</span></div>
   </div>
   <p class="note">Deeper iron flows faster and runs hotter. Speed keeps the hull cool. Rock breaks it. Depth, pressure and temperature follow the Earth. A full dive is compressed into a few minutes. No sound in this preview.</p>
   <button id="dive" class="act" type="button">DIVE</button>
@@ -327,6 +360,12 @@ html.ready #boot { display: none; }
 <div id="pauseov"><div>PAUSED</div></div>
 <div id="fade"></div>
 <div id="boot">ALIGNING</div>
-<script type="module" src="./main.js?v=ih7"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  var scope = location.pathname.indexOf('/neon-rift/iron-heart-1/') === 0 ? '/neon-rift/iron-heart-1/' : './';
+  navigator.serviceWorker.register('sw.js', { scope: scope }).catch(function () {});
+}
+</script>
+<script type="module" src="./main.js?v=ih8"></script>
 </body>
 </html>
