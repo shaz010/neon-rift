@@ -269,17 +269,28 @@ composer.addPass(renderPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.24, 0.5, 0.94);
 composer.addPass(bloom);
 const heatPass = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, amount: { value: 0 }, time: { value: 0 } },
+  uniforms: {
+    tDiffuse: { value: null }, amount: { value: 0 }, time: { value: 0 }, blur: { value: 0 },
+  },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float amount; uniform float time; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float amount; uniform float time; uniform float blur; varying vec2 vUv;
     void main() {
       vec2 uv = vUv;
       float w1 = sin(uv.y * 26.0 + time * 0.55) * sin(uv.x * 15.0 - time * 0.32);
       float w2 = sin(uv.y * 8.0 - time * 0.28 + uv.x * 5.0);
       uv.x += (w1 * 0.65 + w2 * 0.35) * amount;
       uv.y += w2 * amount * 0.35;
-      gl_FragColor = texture2D(tDiffuse, uv);
+      vec4 col = texture2D(tDiffuse, uv);
+      if (blur > 0.0004) {
+        vec2 dir = vec2(0.12, 1.0) * blur;
+        col += texture2D(tDiffuse, uv + dir);
+        col += texture2D(tDiffuse, uv - dir);
+        col += texture2D(tDiffuse, uv + dir * 1.8);
+        col += texture2D(tDiffuse, uv - dir * 1.8);
+        col *= 0.2;
+      }
+      gl_FragColor = col;
     }`,
 });
 heatPass.enabled = false;
@@ -431,6 +442,7 @@ const tunnelMat = new THREE.ShaderMaterial({
     uGlow: { value: new THREE.Color(0.25, 0.3, 0.35) },
     uFog: { value: new THREE.Color(0x14161c) },
     uFogDensity: { value: 0.05 },
+    uRush: { value: 0 },
   },
   vertexShader: `
     varying vec3 vW;
@@ -450,6 +462,7 @@ const tunnelMat = new THREE.ShaderMaterial({
     uniform vec3 uGlow;
     uniform vec3 uFog;
     uniform float uFogDensity;
+    uniform float uRush;
     float hash13(vec3 p) {
       p = fract(p * 0.1031);
       p += dot(p, p.zyx + 33.33);
@@ -519,6 +532,11 @@ const tunnelMat = new THREE.ShaderMaterial({
       vec3 col = crust * wC + mantle * wM + outer * wO + inner * wI;
       float distC = length(uCraft - p);
       col += uGlow * exp(-distC * 0.075) * 2.2;
+      float slip = fract(p.y * 0.08 - uTime * (0.25 + uRush * 1.6));
+      float rushBand = smoothstep(0.0, 0.015, slip) * smoothstep(0.07, 0.02, slip);
+      col += vec3(0.07, 0.06, 0.05) * rushBand * uRush;
+      float streak = smoothstep(0.86, 0.98, abs(sin(p.x * 2.4 + p.z * 1.7)));
+      col += vec3(0.05, 0.045, 0.04) * streak * uRush;
       float dist = length(uCam - p);
       float f = clamp(1.0 - exp(-dist * uFogDensity), 0.0, 0.94);
       col = mix(col, uFog, f);
@@ -708,6 +726,92 @@ function reseedDust(origin) {
   }
   dustGeo.attributes.position.needsUpdate = true;
 }
+const SPARK_N = 32;
+const sparkPos = new Float32Array(SPARK_N * 3);
+const sparkVel = new Float32Array(SPARK_N * 3);
+const sparkLife = new Float32Array(SPARK_N);
+const sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+const sparkMat = new THREE.PointsMaterial({ map: moteTexture(), color: 0xe2b48a, size: 0.55, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true, alphaTest: 0.02 });
+sparkMat.toneMapped = false;
+const sparks = new THREE.Points(sparkGeo, sparkMat);
+sparks.frustumCulled = false;
+sparks.visible = false;
+diveScene.add(sparks);
+function spawnSparks(x, y, z) {
+  let left = 14;
+  for (let i = 0; i < SPARK_N && left > 0; i++) {
+    if (sparkLife[i] > 0) continue;
+    const a = hash(i * 1.7 + x) * Math.PI * 2;
+    const up = hash(i * 2.3 + z) * 2 - 0.4;
+    sparkPos[i * 3] = x;
+    sparkPos[i * 3 + 1] = y;
+    sparkPos[i * 3 + 2] = z;
+    sparkVel[i * 3] = Math.cos(a) * 2.4;
+    sparkVel[i * 3 + 1] = up * 1.6;
+    sparkVel[i * 3 + 2] = Math.sin(a) * 2.4;
+    sparkLife[i] = 0.55;
+    left--;
+  }
+  sparks.visible = true;
+}
+function updateSparks(dt) {
+  let alive = 0;
+  for (let i = 0; i < SPARK_N; i++) {
+    if (sparkLife[i] <= 0) {
+      sparkPos[i * 3 + 1] = -4000;
+      continue;
+    }
+    sparkLife[i] -= dt;
+    sparkPos[i * 3] += sparkVel[i * 3] * dt;
+    sparkPos[i * 3 + 1] += sparkVel[i * 3 + 1] * dt;
+    sparkPos[i * 3 + 2] += sparkVel[i * 3 + 2] * dt;
+    if (sparkLife[i] > 0) alive++;
+  }
+  sparks.visible = alive > 0;
+  sparkGeo.attributes.position.needsUpdate = true;
+}
+const STREAK_N = 18;
+const streakArr = new Float32Array(STREAK_N * 2 * 3);
+const streakGeo = new THREE.BufferGeometry();
+streakGeo.setAttribute('position', new THREE.BufferAttribute(streakArr, 3));
+const streakMat = new THREE.LineBasicMaterial({ color: 0xd9d0c4, transparent: true, opacity: 0.28, toneMapped: false });
+const streaks = new THREE.LineSegments(streakGeo, streakMat);
+streaks.frustumCulled = false;
+streaks.visible = false;
+diveScene.add(streaks);
+function updateStreaks(origin) {
+  const sp = vel.length();
+  streaks.visible = sp > 11 && !guideHold && (mode === 'dive' || mode === 'fail');
+  if (!streaks.visible) return;
+  const len = Math.min(3.6, (sp - 8) * 0.11);
+  const dx = vel.x / sp;
+  const dy = vel.y / sp;
+  const dz = vel.z / sp;
+  for (let i = 0; i < STREAK_N; i++) {
+    const ph = (visTime * (0.55 + sp * 0.04) + hash(i * 4.4)) % 1;
+    const along = (ph - 0.35) * 7;
+    const ox = (hash(i * 2.2) - 0.5) * 2.8;
+    const oz = (hash(i * 6.6) - 0.5) * 2.8;
+    const oy = (hash(i * 8.8) - 0.5) * 1.4;
+    const o = i * 6;
+    streakArr[o] = origin.x + ox + dx * along;
+    streakArr[o + 1] = origin.y + oy + dy * along;
+    streakArr[o + 2] = origin.z + oz + dz * along;
+    streakArr[o + 3] = streakArr[o] - dx * len;
+    streakArr[o + 4] = streakArr[o + 1] - dy * len;
+    streakArr[o + 5] = streakArr[o + 2] - dz * len;
+  }
+  streakGeo.attributes.position.needsUpdate = true;
+  streakMat.opacity = clamp((sp - 11) / 18, 0.08, 0.34);
+}
+const guideRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1, 0.025, 8, 28),
+  new THREE.MeshBasicMaterial({ color: 0xe6dccb, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }),
+);
+guideRing.visible = false;
+guideRing.frustumCulled = false;
+diveScene.add(guideRing);
 
 // ---------------------------------------------------------------------------
 // Surface — partial field, calm aurora
@@ -863,6 +967,33 @@ const dummy = new THREE.Object3D();
 const pullCol = new THREE.Color(0x8ea4b8);
 const pushCol = new THREE.Color(0xd0a070);
 const glowCol = new THREE.Color();
+const projV = new THREE.Vector3();
+const GUIDE_KEY = 'iron-heart-1-guide';
+const GOAL_LINE = "Reach Earth's center before your probe overheats.";
+const GUIDE_ORDER = ['rock', 'stream', 'pull', 'push', 'heat'];
+const GUIDE_TEXT = {
+  rock: 'Dark rocks: dodge them — drag to steer',
+  stream: 'Glowing streams: molten iron currents',
+  pull: 'Tap to PULL onto the current',
+  push: 'Tap to PUSH — fling deeper',
+  heat: 'Keep speed up to stay cool',
+};
+const LAYER_CAPTION = {
+  mantle: 'ENTERING MANTLE — glowing hot rock',
+  outer: 'ENTERING OUTER CORE — liquid iron, 4,000 °C',
+  inner: 'ENTERING INNER CORE — solid iron, about 5,400 °C',
+};
+let guide = null;
+let guideHold = false;
+let guideFocus = null;
+let goalT = 0;
+let calloutT = 0;
+let hitFlash = 0;
+let hullFlash = 0;
+let nearCd = 0;
+let shake = 0;
+let flingT = 0;
+let layerSeen = 0;
 
 function resetDive() {
   pos.set(0, 0, 0);
@@ -880,6 +1011,8 @@ function resetDive() {
   report = null;
   lockI = 0;
   snapCam = true;
+  layerSeen = 0;
+  guideHold = false;
   reseedDust(pos);
 }
 function captureReport() {
@@ -936,6 +1069,10 @@ function showMenu() {
   cam.fov = 70;
   cam.near = 0.12;
   cam.far = 900;
+  guideHold = false;
+  hideGuide();
+  $('goalrun').classList.remove('on');
+  $('banner').className = '';
 }
 function showEnd(kind) {
   const end = $('end');
@@ -958,13 +1095,223 @@ function showEnd(kind) {
   $('stats').textContent = fmtDepth(r.depth) + '  ·  ' + r.layer + '\n' + fmtPressure(r.pressure) + '  ·  ' + fmtTemp(r.temp);
 }
 
+function guideStored() {
+  try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { return false; }
+}
+function guideSave() {
+  try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) { /* private mode */ }
+}
+function guideId() { return guide ? GUIDE_ORDER[guide.i] : null; }
+function hideGuide() {
+  $('guide').className = '';
+  $('marker').classList.remove('on');
+  guideRing.visible = false;
+}
+function endGuide() {
+  guideSave();
+  guide = null;
+  guideHold = false;
+  hideGuide();
+}
+function armGuide() {
+  if (guideStored()) { guide = null; hideGuide(); return; }
+  guide = { i: 0, phase: 'seek', hold: 0, beat: 0, log: [] };
+  polarity = -1;
+  guideHold = false;
+  hideGuide();
+}
+function showGuideStep() {
+  if (!guide) return;
+  const id = guideId();
+  if (guide.log[guide.log.length - 1] !== id) guide.log.push(id);
+  guide.phase = 'hold';
+  guide.hold = (id === 'pull' || id === 'push') ? 0 : 2.6;
+  guideHold = true;
+  $('guide-text').textContent = GUIDE_TEXT[id];
+  $('guide').className = 'on';
+  if (id === 'pull' || id === 'push') lastFlipT = -10;
+  if (id === 'heat') { ringLife = 0; ring.visible = false; }
+}
+function advanceGuide() {
+  if (!guide) return;
+  guide.i += 1;
+  if (guide.i >= GUIDE_ORDER.length) { endGuide(); return; }
+  const id = guideId();
+  guide.phase = 'beat';
+    guide.beat = id === 'heat' ? 0.95 : (id === 'pull' || id === 'push' ? 0.75 : 0);
+  guideHold = false;
+  if (id === 'rock' || id === 'stream') guide.phase = 'seek';
+  $('guide').className = 'live';
+  $('marker').classList.remove('on');
+  guideRing.visible = false;
+}
+function rockAhead() {
+  const travel = -pos.y;
+  const first = Math.max(0, Math.floor((travel - 4) / ROCK_EVERY) - 1);
+  const last = Math.floor((travel + 28) / ROCK_EVERY) + 2;
+  let best = null;
+  for (let id = first; id <= last; id++) {
+    rockWrite(id, rockTmp);
+    if (!rockTmp.collidable) continue;
+    const ahead = rockTmp.travel - travel;
+    if (ahead < -2 || ahead > 26) continue;
+    const d = Math.hypot(rockTmp.x - pos.x, rockTmp.z - pos.z);
+    if (d > 10) continue;
+    if (!best || ahead < best.ahead) best = { ahead, x: rockTmp.x, y: -rockTmp.travel, z: rockTmp.z, r: rockTmp.radius };
+  }
+  return best;
+}
+function projectToScreen(x, y, z) {
+  projV.set(x, y, z).project(cam);
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (projV.x * 0.5 + 0.5) * rect.width,
+    y: (-projV.y * 0.5 + 0.5) * rect.height,
+    ok: projV.z < 1,
+  };
+}
+function placeGuideMarker() {
+  const marker = $('marker');
+  if (!guide || guide.phase !== 'hold' || mode !== 'dive') {
+    marker.classList.remove('on');
+    guideRing.visible = false;
+    guideFocus = null;
+    return;
+  }
+  const id = guideId();
+  if (id === 'heat') {
+    guideFocus = null;
+    const bar = $('h-heat').parentElement.getBoundingClientRect();
+    marker.style.left = (bar.left + bar.width * 0.5) + 'px';
+    marker.style.top = (bar.top + bar.height * 0.5) + 'px';
+    marker.classList.add('on');
+    guideRing.visible = false;
+    return;
+  }
+  let wx = 0; let wy = 0; let wz = 0; let scale = 1.4;
+  if (id === 'rock') {
+    const rock = rockAhead();
+    if (!rock) { marker.classList.remove('on'); guideRing.visible = false; return; }
+    wx = rock.x; wy = rock.y; wz = rock.z; scale = Math.max(1.2, rock.r * 1.8);
+  } else {
+    updateNearest();
+    streamPoint(streamHit.i, Math.max(0, -pos.y) + 7, spB);
+    wx = spB.x; wy = spB.y; wz = spB.z; scale = 0.55;
+  }
+  guideFocus = { x: wx, y: wy, z: wz };
+  guideRing.visible = true;
+  guideRing.position.set(wx, wy, wz);
+  guideRing.scale.setScalar(scale);
+  guideRing.lookAt(cam.position);
+  const p = projectToScreen(wx, wy, wz);
+  if (!p.ok) { marker.classList.remove('on'); return; }
+  marker.style.left = p.x + 'px';
+  marker.style.top = p.y + 'px';
+  marker.classList.add('on');
+}
+function updateGuide(wall) {
+  if (!guide || mode !== 'dive') return;
+  const id = guideId();
+  if (guide.phase === 'seek') {
+    guideHold = false;
+    if (id === 'rock' && rockAhead()) showGuideStep();
+    else if (id === 'stream') {
+      updateNearest();
+      if (streamHit.dist < 8.2) showGuideStep();
+    }
+  } else if (guide.phase === 'beat') {
+    guideHold = false;
+    guide.beat -= wall;
+    if (guide.beat <= 0) showGuideStep();
+  } else if (guide.phase === 'hold') {
+    guideHold = true;
+    if (id !== 'pull' && id !== 'push') {
+      guide.hold -= wall;
+      if (guide.hold <= 0) advanceGuide();
+    }
+  }
+  if (guide && mode === 'dive' && guide.phase !== 'hold') $('guide').className = 'live';
+  placeGuideMarker();
+}
+function setBanner(kind, text, time) {
+  const el = $('banner');
+  el.textContent = text;
+  el.className = 'on ' + kind;
+  calloutT = time;
+}
+function updateBanner(wall) {
+  if (calloutT > 0) {
+    calloutT -= wall;
+    if (calloutT <= 0) $('banner').className = '';
+  }
+  const goal = $('goalrun');
+  if (goalT > 0 && (mode === 'dive' || mode === 'pause')) {
+    goalT -= wall;
+    goal.textContent = GOAL_LINE;
+    goal.classList.add('on');
+    if (goalT <= 0) goal.classList.remove('on');
+  } else if (mode !== 'dive' && mode !== 'pause') {
+    goal.classList.remove('on');
+  }
+}
+function noteLayer(travel, crossed) {
+  const idx = layerIndexAt(Math.min(Math.max(travel, 0), TOTAL - 0.01));
+  if (!crossed) { layerSeen = idx; return; }
+  if (idx !== layerSeen) {
+    const id = LAYERS[idx].id;
+    layerSeen = idx;
+    const line = LAYER_CAPTION[id];
+    if (line && !guide) setBanner('layer', line, 2.5);
+  }
+}
+function onHullHit(dealt, x, y, z) {
+  const pct = Math.max(1, Math.round(dealt));
+  hitFlash = 1;
+  hullFlash = 1;
+  shake = Math.max(shake, 0.4);
+  spawnSparks(x, y, z);
+  setBanner('hit', 'HULL HIT -' + pct + '%', 1.3);
+}
+function flingBurst(wasPull) {
+  updateNearest();
+  const dist = streamHit.dist;
+  if (dist > TUNE.influence) {
+    ringLife = Math.max(ringLife, 0.35);
+    return;
+  }
+  const good = wasPull && dist < 3.15;
+  const add = good ? 9.2 : 4;
+  const sp = Math.max(0.4, vel.length());
+  vel.x += streamHit.tx * add * 0.7 + (vel.x / sp) * add * 0.4;
+  vel.y += streamHit.ty * add * 0.9 + (vel.y / sp) * add * 0.35;
+  vel.z += streamHit.tz * add * 0.7 + (vel.z / sp) * add * 0.4;
+  const cap = TUNE.maxSpeed + (good ? 4 : 0);
+  const m = vel.length();
+  if (m > cap) vel.multiplyScalar(cap / m);
+  flingT = 0.75;
+  shake = Math.max(shake, good ? 0.16 : 0.08);
+  ringLife = 0.55;
+  ring.visible = true;
+  if (!guide) setBanner('fling', good ? 'FLING' : 'PUSH', 0.9);
+}
 function flip() {
   if (mode !== 'dive') return false;
+  if (guide && guide.phase === 'hold') {
+    const id = guideId();
+    if (id !== 'pull' && id !== 'push') return false;
+  }
   if (simTime - lastFlipT < 0.16) return false;
+  const wasPull = polarity > 0;
   lastFlipT = simTime;
   polarity *= -1;
-  ringLife = 0.42;
+  ringLife = 0.5;
   ring.visible = true;
+  if (polarity < 0) flingBurst(wasPull);
+  if (guide && guide.phase === 'hold') {
+    const id = guideId();
+    if (id === 'pull' && polarity > 0) advanceGuide();
+    else if (id === 'push' && polarity < 0) advanceGuide();
+  }
   return true;
 }
 
@@ -1051,9 +1398,12 @@ function hitSphere(cx, cy, cz, radius) {
   const buried = pen > 0.3 && vel.length() > 7;
   if (iframe <= 0 && (impact > 2.2 || buried)) {
     const smash = Math.max(impact, buried ? vel.length() * 0.4 : 0);
+    const before = hull;
     hull -= Math.min(28, TUNE.hitMin + smash * TUNE.hitScale);
     heat = Math.min(100, heat + 4);
     iframe = TUNE.iframe;
+    const dealt = before - hull;
+    if (dealt > 0) onHullHit(dealt, pos.x, pos.y, pos.z);
     if (hull <= 0) triggerFail('IMPACT');
   }
 }
@@ -1065,6 +1415,16 @@ function collide() {
   for (let id = first; id <= last; id++) {
     rockWrite(id, rockTmp);
     if (!rockTmp.collidable) continue;
+    const rdx = pos.x - rockTmp.x;
+    const rdy = pos.y - (-rockTmp.travel);
+    const rdz = pos.z - rockTmp.z;
+    const rd = Math.hypot(rdx, rdy, rdz);
+    const limit = rockTmp.radius + TUNE.craftR;
+    if (nearCd <= 0 && iframe <= 0 && rd > limit && rd < limit + 1.2 && vel.length() > 7) {
+      nearCd = 1.15;
+      shake = Math.max(shake, 0.1);
+      if (!guide) setBanner('near', 'NEAR MISS', 0.75);
+    }
     hitSphere(rockTmp.x, -rockTmp.travel, rockTmp.z, rockTmp.radius);
     if (mode !== 'dive') return;
   }
@@ -1132,6 +1492,8 @@ function physicsStep(dt) {
   if (mode !== 'dive') return;
   applyHeat(dt);
   if (mode !== 'dive') return;
+  nearCd = Math.max(0, nearCd - dt);
+  noteLayer(Math.max(0, -pos.y), true);
   if (-pos.y >= TOTAL - 0.35) triggerWin();
   if (!Number.isFinite(pos.x) || !Number.isFinite(vel.y)) triggerFail('NUMERICAL');
 }
@@ -1266,6 +1628,7 @@ $('flip').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPro
 $('flip').addEventListener('click', (e) => { e.preventDefault(); if (mode === 'dive') flip(); });
 $('dive').addEventListener('click', () => beginDive());
 $('again').addEventListener('click', () => showMenu());
+$('guide-skip').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (guide) endGuide(); });
 $('pause').addEventListener('click', () => {
   if (mode === 'dive') { mode = 'pause'; document.body.dataset.mode = 'pause'; }
   else if (mode === 'pause') { mode = 'dive'; document.body.dataset.mode = 'dive'; }
@@ -1284,6 +1647,8 @@ function beginDive() {
     renderPass.scene = diveScene;
     snapCam = true;
     diveQueued = false;
+    goalT = 3.6;
+    armGuide();
     $('fade').classList.remove('on');
   }, 340);
 }
@@ -1296,6 +1661,10 @@ function startImmediate() {
   renderPass.scene = diveScene;
   snapCam = true;
   diveQueued = false;
+  goalT = 3.4;
+  guide = null;
+  guideHold = false;
+  hideGuide();
 }
 
 // ---------------------------------------------------------------------------
@@ -1381,7 +1750,7 @@ function syncDust(origin, dt) {
   const arr = dustArr;
   for (let i = 0; i < PCOUNT; i++) {
     let x = arr[i * 3];
-    let y = arr[i * 3 + 1] - dt * 1.4;
+    let y = arr[i * 3 + 1] - dt * (1.4 + vel.length() * 0.22);
     let z = arr[i * 3 + 2];
     if (y < origin.y - 24) y += 48;
     if (y > origin.y + 24) y -= 48;
@@ -1412,9 +1781,13 @@ function syncWorld(travel, craftPos, dt) {
   renderer.setClearColor(fogColor, 1);
   const shade = layerNow.shade;
   const haze = shade < 0.8 ? 0 : shade < 1.8 ? lerp(0.0004, 0.00115, clamp(shade - 0.8, 0, 1)) : shade < 2.6 ? lerp(0.00115, 0.0017, clamp(shade - 1.8, 0, 1)) : 0.00035;
+  const rush = clamp((vel.length() - 10) / 22, 0, 1);
+  tunnelMat.uniforms.uRush.value = rush;
+  const blur = guideHold ? 0 : ((mode === 'dive' || mode === 'fail') ? clamp((vel.length() - 13) / 24, 0, 1) * 0.0065 : 0);
   heatPass.uniforms.amount.value = haze;
   heatPass.uniforms.time.value = visTime;
-  heatPass.enabled = haze > 0.0002 && (mode === 'dive' || mode === 'pause' || mode === 'fail' || mode === 'menu');
+  heatPass.uniforms.blur.value = blur;
+  heatPass.enabled = (haze > 0.0002 || blur > 0.0008) && (mode === 'dive' || mode === 'pause' || mode === 'fail' || mode === 'menu' || mode === 'win');
   bloom.strength = lerp(0.16, 0.3, clamp(shade / 2.4, 0, 1));
   if (diveScene.environmentIntensity !== undefined) {
     diveScene.environmentIntensity = lerp(0.42, 0.95, clamp((shade - 0.6) / 1.6, 0, 1));
@@ -1433,12 +1806,12 @@ function syncWorld(travel, craftPos, dt) {
     ring.visible = ringLife > 0;
     ring.position.copy(craftPos);
     ring.lookAt(cam.position);
-    const k = 1 - ringLife / 0.42;
+    const k = 1 - clamp(ringLife / 0.55, 0, 1);
     const sc = 1 + k * 3.2;
     ring.scale.setScalar(sc);
     ringMat.opacity = (1 - k) * 0.22;
     ringMat.color.copy(glowCol);
-  }
+  } else ring.visible = false;
 }
 
 function placeCraft(at, velLike) {
@@ -1465,16 +1838,28 @@ function updateCamera(at, dt, instant) {
   cam.position.x += (bx - cam.position.x) * k;
   cam.position.y += (by - cam.position.y) * k;
   cam.position.z += (bz - cam.position.z) * k;
-  const lx = at.x;
-  const ly = at.y - 3.1;
-  const lz = at.z;
+  let lx = at.x;
+  let ly = at.y - 3.1;
+  let lz = at.z;
+  if (guideFocus && guideHold) {
+    lx = lerp(at.x, guideFocus.x, 0.7);
+    ly = lerp(at.y - 0.6, guideFocus.y, 0.78);
+    lz = lerp(at.z, guideFocus.z, 0.7);
+  }
   lookS.x += (lx - lookS.x) * k;
   lookS.y += (ly - lookS.y) * k;
   lookS.z += (lz - lookS.z) * k;
   cam.up.set(0, 1, 0);
   cam.lookAt(lookS);
   cam.rotateZ(clamp(-headingRate * 0.12, -0.07, 0.07));
-  const targetFov = 68 + Math.min(5, vel.length() * 0.08);
+  if (shake > 0.004) {
+    cam.position.x += Math.sin(visTime * 31) * shake * 0.07;
+    cam.position.y += Math.sin(visTime * 22) * shake * 0.035;
+    cam.position.z += Math.cos(visTime * 27) * shake * 0.07;
+    shake *= Math.exp(-7 * Math.max(dt, 0.001));
+  }
+  const spCam = vel.length();
+  const targetFov = 68 + Math.min(14, Math.max(0, spCam - 8) * 0.45);
   cam.fov += (targetFov - cam.fov) * (instant ? 1 : 0.06);
   cam.updateProjectionMatrix();
 }
@@ -1519,8 +1904,17 @@ function hud() {
   if ($('flip-word').textContent !== word) $('flip-word').textContent = word;
   $('flip').classList.toggle('push', polarity < 0);
   $('flip').classList.toggle('pull', polarity > 0);
-  const stress = Math.max(heat / 100, (100 - hull) / 100);
-  $('heatvig').style.opacity = String(Math.max(0, (stress - 0.42) / 0.58) * 0.55);
+  const heatGlow = clamp((heat - 38) / 62, 0, 1);
+  $('heatvig').style.opacity = String(heatGlow * 0.62);
+  $('warn').classList.toggle('on', heat >= 70);
+  $('h-heat').classList.toggle('warn', heat >= 70);
+  if (hullFlash > 0) {
+    const k = hullFlash;
+    const rr = Math.round(lerp(154, 196, k));
+    const gg = Math.round(lerp(168, 116, k));
+    const bb = Math.round(lerp(154, 82, k));
+    $('h-hull').style.background = 'rgb(' + rr + ',' + gg + ',' + bb + ')';
+  }
 }
 
 function snapshot() {
@@ -1590,23 +1984,35 @@ function tick(dt, wall) {
     return;
   }
   if (mode === 'dive') {
-    simTime += dt;
-    if (!frozen) {
-      if (bot) autopilot(dt);
-      applyKeys(dt);
-      physics(dt);
-    } else {
+    updateGuide(wdt);
+    const scale = guide && !guideHold ? 0.4 : 1;
+    const gdt = guideHold ? 0 : dt * scale;
+    if (gdt > 0) simTime += gdt;
+    if (!frozen && gdt > 0) {
+      if (bot) autopilot(gdt);
+      applyKeys(gdt);
+      physics(gdt);
+    } else if (frozen && !guideHold) {
       vel.set(0, 0, 0);
       applyHeat(dt);
     }
+    if (hullFlash > 0) hullFlash = Math.max(0, hullFlash - wdt * 2.1);
+    updateSparks(wdt);
+    updateBanner(wdt);
+  } else if (mode === 'pause' || mode === 'fail') {
+    updateBanner(wdt);
+    if (hullFlash > 0) hullFlash = Math.max(0, hullFlash - wdt * 2.1);
+    updateSparks(wdt);
   }
   const travel = Math.max(0, -pos.y);
   if (mode === 'fail' || mode === 'pause' || mode === 'dive') {
     placeCraft(pos, vel);
-    updateCamera(pos, dt, snapCam);
+    updateCamera(pos, wdt, snapCam);
     snapCam = false;
     syncWorld(travel, pos, dt);
+    updateStreaks(pos);
     hud();
+    if (guide) placeGuideMarker();
     renderer.toneMappingExposure = lerp(1.12, 0.98, clamp(shadeAt(travel) / 3, 0, 1));
   }
 }
@@ -1631,7 +2037,16 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 window.__IRON__ = {
-  version: 'ih1',
+  version: 'ih7',
+  guideState() {
+    return {
+      active: !!guide,
+      step: guideId(),
+      phase: guide ? guide.phase : '',
+      log: guide ? guide.log.slice() : [],
+      stored: guideStored(),
+    };
+  },
   start: startImmediate,
   begin: beginDive,
   flip,
@@ -1647,6 +2062,7 @@ window.__IRON__ = {
     heading = Math.atan2(vel.x, vel.z);
     pitch = -1.14;
     snapCam = true;
+    noteLayer(t, false);
     reseedDust(pos);
     mode = 'dive';
     document.body.dataset.mode = 'dive';
@@ -1693,7 +2109,7 @@ window.__IRON__ = {
 reseedDust(new THREE.Vector3(0, -30, 0));
 
 document.addEventListener('touchmove', (e) => {
-  if (e.target.closest && e.target.closest('#menu, #end')) return;
+  if (e.target.closest && e.target.closest('#menu, #end, #guide')) return;
   e.preventDefault();
 }, { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
