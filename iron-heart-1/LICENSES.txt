@@ -1,0 +1,40 @@
+IRON HEART — licenses
+
+Original work
+  All game code, shaders, procedural textures, and procedural meshes in this
+  folder were made for IRON HEART. No purchased assets. No audio. No Freesound,
+  Mixamo, or other third-party art or sound files are included.
+
+three.js r170
+  Copyright (c) 2010-2024 three.js Authors
+  https://github.com/mrdoob/three.js
+  SPDX-License-Identifier: MIT
+
+  Vendored from this repository's existing DEEP STRIKE copy
+  (origin/strike-17 vendor/three.module.min.js and the postprocessing helpers
+  under vendor/jsm). The minified build carries the same copyright header.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Earth model
+  Depth boundaries (crust ~35 km, mantle to ~2,900 km, outer core to ~5,150 km,
+  center ~6,371 km), the pressure knots, and the temperature knots are a
+  readable piecewise fit to a continental geotherm and PREM-style pressures.
+  They are for the instrument panel, not a scientific dataset. The inner-core
+  temperature is shown near 5,400 °C.
