@@ -574,7 +574,7 @@ function openSea(x,z){if(!(S&&(S.home||takingOff())))return false;
  if(Math.abs(z-MOUTH_Z)<1000&&x>Math.min(vx(MOUTH_Z),WIRE_X)-700&&x<WIRE_X+1800)return true;
  return false}
 function inWaveZone(){return !!(S&&S.home&&!S.trapped&&Math.abs(S.pos.x-WIRE_X)<1100&&S.pos.z>AIM_Z-2600&&S.pos.z<CVN.sternZ+1400)}
-function markGo(){if(!S||S.trapped||S.dead)return; if(!S.goAround){S.goAround=1; S.goLeg=0; S.goSide=-1; S.bolters=(S.bolters||0)+1; if(AC)thud(AC.out,.28,42,20,.28); deckCall('bolter')} if(!S._goMsg||S.t-S._goMsg>2.2){S._goMsg=S.t; msg('GO AROUND'); S.msgT=2.4}}
+function markGo(){if(!S||S.trapped||S.dead)return; if(!S.goAround){S.goAround=1; S.goLeg=0; S.goSide=-1; S.bolters=(S.bolters||0)+1; haptic('bolter'); if(AC)thud(AC.out,.28,42,20,.28); deckCall('bolter')} if(!S._goMsg||S.t-S._goMsg>2.2){S._goMsg=S.t; msg('GO AROUND'); S.msgT=2.4}}
 {const wakeMat=new THREE.MeshBasicMaterial({color:0xd5dde4,transparent:true,opacity:.22,depthWrite:false});
  const wake=new THREE.Group();
  for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(16+i*7, 46), wakeMat.clone()); m.rotation.x=-Math.PI/2; m.position.set(CVN_X+30+i*34, 0.4, CVN.sternZ+36+i*36); wake.add(m)}
@@ -700,7 +700,7 @@ function poseShooter(t){const pack=CVN.crewPack; if(!pack)return;
 function launchCat(){if(!S||S.phase!=='deck'||!S.to||!S.to.armed)return;
  S.phase='signal'; S.to.sig=0; S.roll=0; S.pitch=0; S.yaw=0;
  document.body.classList.remove('to-arm'); deckOne('deck_call',.5)}
-function beginShot(){S.phase='cat'; S.to.shot=0; S.roll=0; S.pitch=0; S.yaw=0; deckOne('deck_clank',.62); deckOne('deck_steam',.38)}
+function beginShot(){S.phase='cat'; S.to.shot=0; S.roll=0; S.pitch=0; S.yaw=0; haptic('cat'); deckOne('deck_clank',.62); deckOne('deck_steam',.38)}
 function flyClimb(rdt){
  let tP=-inp.y*30*D2R;
  // Below a safe height the nose will not stay down. A few degrees of climb,
@@ -986,7 +986,7 @@ const VOL=Object.assign({eng:.7,mus:.7,bed:.85,fx:.85},JSON.parse(localStorage.d
 function applyVol(){[['eng','s_eng','v_eng'],['mus','s_mus','v_mus'],['bed','s_bedvol','v_bed'],['fx','s_fx','v_fx']].forEach(([k,id,vid])=>{const el=$(id),v=$(vid);if(el)el.value=Math.round((VOL[k]??.7)*100);if(v)v.textContent=Math.round((VOL[k]??.7)*100)});if(!AC)return;const t=AC.currentTime;AC.engB.gain.setTargetAtTime(VOL.eng*1.4,t,.05);AC.musB.gain.setTargetAtTime(VOL.mus*1.4,t,.05);if(AC.bedB)AC.bedB.gain.setTargetAtTime((VOL.bed??.85)*1.8,t,.05);AC.fxB.gain.setTargetAtTime(VOL.fx/.85,t,.05)}
 [['eng','s_eng'],['mus','s_mus'],['bed','s_bedvol'],['fx','s_fx']].forEach(([k,id])=>{const el=$(id);if(el)el.addEventListener('input',e=>{VOL[k]=e.target.value/100;localStorage.ds_vol=JSON.stringify(VOL);applyVol()})});
 window.__frozen=false;let freezeWhy=null;
-function setFrozen(on,why){window.__frozen=!!on;freezeWhy=on?why:null; if(!on)wake();
+function setFrozen(on,why){window.__frozen=!!on;freezeWhy=on?why:null; if(on)hapticHalt(); if(!on){wake(); resumeBoom()}
  if(on&&why==='user'){$('pauseOv').classList.add('on');$('pauseb').textContent='▶';if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
  else if(!on){$('pauseOv').classList.remove('on');$('pauseb').textContent='⏸';if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
  else if(on&&why==='settings'){$('pauseOv').classList.remove('on')}}
@@ -1002,9 +1002,16 @@ applyVol();if($('s_bed')){$('s_bed').value=BED;$('s_bed').addEventListener('chan
 function setBattery(on){batt=!!on; try{localStorage.ds17n_batt=batt?'1':'0'}catch(e){} renderScale=batt?0.8:1; useBloom=!MOB&&!batt; bloom.enabled=useBloom; sun.castShadow=!MOB&&!batt; PR=pickPR(); applyRenderScale(); if(AC&&AC.state==='suspended')AC.resume(); wake()}
 if($('s_batt')){$('s_batt').value=batt?'1':'0'; $('s_batt').addEventListener('change',e=>{setBattery(e.target.value==='1')})}
 let HAPTICS=1; try{if(localStorage.ds17x_haptics==='0')HAPTICS=0}catch(e){}
-const HAPTIC_PAT={gun:[8],menu:[10],close:[12],lock:[14],release:[18],fuel:[20],sam:[26],hit:[30],full:[16,22,16],kill:[36],wire:[20,46,30],crash:[64]};
-function haptic(kind){if(!HAPTICS)return; const k=kind||'menu'; try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic; if(h&&h.postMessage){h.postMessage({kind:k}); return}}catch(e){} try{if(navigator.vibrate)navigator.vibrate(HAPTIC_PAT[k]||[12])}catch(e){}}
-function setHaptics(on){HAPTICS=on?1:0; try{localStorage.ds17x_haptics=HAPTICS?'1':'0'}catch(e){} const sel=$('s_haptics'); if(sel&&sel.value!==(HAPTICS?'1':'0'))sel.value=HAPTICS?'1':'0'}
+// Web vibrate fallback. iOS uses the named kind. boom is the detonation; shock is the camera shockwave at 2.6s.
+const HAPTIC_PAT={gun:[8],menu:[10],close:[12],lock:[14],release:[18],fuel:[20],sam:[26],hit:[30],full:[16,22,16],kill:[36],wire:[20,46,30],crash:[64],
+ flare:[10,28,14],cat:[16,22,26,18],launch:[8,22,16],bolter:[22,40,16],gate:[12,32,12],complete:[12,40,14,40,20],
+ strike:[26,18,20],burst:[36,24,28,20,34],miss:[14,30,12],rumble:[24,80,30,70,40,60,56,40,80],
+ boom:[24,220,28,200,32,180,38,160,46,140,56,120,70,100,90,80,120],shock:[70,40,60]};
+function postHaptic(body){try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic; if(h&&h.postMessage){h.postMessage(body); return 1}}catch(e){} return 0}
+function haptic(kind, extra){if(!HAPTICS)return; const k=kind||'menu'; const body={kind:k}; if(extra){if(extra.at!=null)body.at=extra.at; if(extra.sec!=null)body.sec=extra.sec} if(postHaptic(body))return; try{if(navigator.vibrate)navigator.vibrate(HAPTIC_PAT[k]||[12])}catch(e){}}
+function hapticHalt(){if(postHaptic({kind:'off'}))return; try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
+function resumeBoom(){if(!HAPTICS||!NK||NK.hit||NK.r>=2.6)return; haptic('rumble',{at:+NK.r.toFixed(3), sec:+Math.max(.2, 2.85-NK.r).toFixed(3)})}
+function setHaptics(on){HAPTICS=on?1:0; try{localStorage.ds17x_haptics=HAPTICS?'1':'0'}catch(e){} const sel=$('s_haptics'); if(sel&&sel.value!==(HAPTICS?'1':'0'))sel.value=HAPTICS?'1':'0'; if(!HAPTICS)hapticHalt()}
 if($('s_haptics')){$('s_haptics').value=HAPTICS?'1':'0'; $('s_haptics').addEventListener('change',e=>{setHaptics(e.target.value!=='0')})}
 function readFunny(){try{const v=localStorage.ds17x_funny; if(v==='0'||v==='1')return v!=='0'}catch(e){} try{const m=/(?:^|; )ds17xf=([01])/.exec(document.cookie||''); if(m)return m[1]!=='0'}catch(e){} return true}
 let FUNNY=readFunny()?1:0;
@@ -1354,7 +1361,7 @@ function doBreak(){if(!S||S.dead||S.phase==='done')return; if(S.cine){msg('BREAK
  if(m&&!m.decoy&&!m.lost){const d=m.p.distanceTo(S.pos),w=S.samShots<=1?1500:1100;if(d<w&&d>220){m.lost=true;m.over=1;defeat(m,'BREAK! MISSILE OVERSHOOT')}else msg(d>=w?'BREAK TOO EARLY — WAIT <'+(w/1000).toFixed(1)+' KM':'TOO LATE')} else msg('BREAK')}
 function doECM(){if(!S||S.dead||S.phase==='done')return; if(S.ecmN<=0&&S.ecmCD<=0){msg('NO JAMS'); if(AC)blip(220,.08,.05); return} if(S.ecmCD>0){msg('JAMS — WAIT'); if(AC)blip(240,.06,.04); return} S.ecmN--;S.ecmCD=12;S.ecm=4;if(AC){for(let k=0;k<6;k++)blip(k%2?340:300,.12,.05);nburst(AC.out,.08,900,1.2)}
  const m=S.missile;if(m&&!m.decoy&&!m.lost){const d=m.p.distanceTo(S.pos);if(d>1600){m.lost=true;defeat(m,'ECM — MISSILE SEEKER JAMMED')}else msg('ECM ON — TOO CLOSE TO JAM, FLARE/BREAK')}else msg('JAMS '+S.ecmN)}
-function fireFlares(){if(!S||S.dead||S.phase==='done')return; if(S.flares<=0){msg('NO FLARES'); if(AC)blip(180,.1,.06); const el=$('flr'); if(el)el.textContent='NO FLARES'; return} if(S.flareCD>0){msg('FLARE — WAIT'); if(AC)blip(260,.05,.04); return} S.flares--;S.flareCD=1;S.flareT=2.4; msg('FLARE'); const el=$('flr'); if(el)el.textContent=S.flares>0?('FLR '+S.flares):'NO FLARES';
+function fireFlares(){if(!S||S.dead||S.phase==='done')return; if(S.flares<=0){msg('NO FLARES'); if(AC)blip(180,.1,.06); const el=$('flr'); if(el)el.textContent='NO FLARES'; return} if(S.flareCD>0){msg('FLARE — WAIT'); if(AC)blip(260,.05,.04); return} S.flares--;S.flareCD=1;S.flareT=2.4; msg('FLARE'); haptic('flare'); const el=$('flr'); if(el)el.textContent=S.flares>0?('FLR '+S.flares):'NO FLARES';
  for(let i=0;i<8;i++){const v=new THREE.Vector3(rnd(22),-8-Math.random()*18,rnd(22)).add(fwd.clone().multiplyScalar(-42));spr(S.pos,0xffe8b0,6,3.4,v,{g:7,fog:false,add:true,tex:glowTex,must:1,grow:4});spr(S.pos,0xc8c4bc,4,5.5,v.clone().multiplyScalar(.55),{grow:14,o:.55,drag:.25,must:1,fadeIn:.08,c1:new THREE.Color(0x6a6660)});spr(S.pos,0x9a968e,3,7,v.clone().multiplyScalar(.35),{grow:18,o:.4,drag:.35,must:1,fadeIn:.15})}
  flareSfx();
  const m=S.missile;if(m&&!m.decoy){const d=m.p.distanceTo(S.pos);if(d<flrWin()){m.decoy=S.pos.clone();m.decoyV=fwd.clone().multiplyScalar(-30);m.dt=1.3;defeat(m,'MISSILE DECOYED')}else msg('FLARE EARLY — WAIT FOR <'+(flrWin()/1000).toFixed(1)+' KM')}}
@@ -1558,7 +1565,7 @@ function startFlare(opt){if(!AC)return; const choice=opt||flareChoice();
  setTimeout(()=>{try{pn.disconnect()}catch(e){} const i=flareLive.indexOf(nodes); if(i>=0)flareLive.splice(i,1)}, dur*1000)}
 function flareSfx(){if(playBank('flare',S.pos))return; startFlare(flareChoice())}
 function launchSAM(i){if(S.missile||S.samShots>=7||S.cine||S.safe||S.calm||S.gridSafe)return;if(i==null){let bd=1e9;SITES.forEach((st,k)=>{const d=st.p.distanceTo(S.pos);if(d<bd){bd=d;i=k}});if(bd>9000)return}
- const P=SITES[i].p;S.samShots++;S.missile={p:P.clone().add(new THREE.Vector3(0,8,0)),v:new THREE.Vector3(0,90,0),life:20,decoy:null,site:i,blind:0,lost:false};msl.visible=true;mslAudioStart(S.missile);if(S.samShots===1&&!localStorage.ds14_def){localStorage.ds14_def=1;S.teachT=5}const sal=S.sites[i].shots>1;msg((sal?'SECOND LAUNCH — ':'LAUNCH LAUNCH — ')+SITES[i].n);S.lastLaunch=S.t;samRoar(P.distanceTo(S.pos));rwrLaunch(P,sal);
+ const P=SITES[i].p;S.samShots++;S.missile={p:P.clone().add(new THREE.Vector3(0,8,0)),v:new THREE.Vector3(0,90,0),life:20,decoy:null,site:i,blind:0,lost:false};msl.visible=true;haptic('launch');mslAudioStart(S.missile);if(S.samShots===1&&!localStorage.ds14_def){localStorage.ds14_def=1;S.teachT=5}const sal=S.sites[i].shots>1;msg((sal?'SECOND LAUNCH — ':'LAUNCH LAUNCH — ')+SITES[i].n);S.lastLaunch=S.t;samRoar(P.distanceTo(S.pos));rwrLaunch(P,sal);
  for(let k=0;k<(MOB?16:28);k++){const a=Math.random()*6.283,sp=20+Math.random()*45;spr(tmp.copy(P).setY(P.y+3),k%3?0xcfc8bc:0xe8e2d8,14,6+Math.random()*5,new THREE.Vector3(Math.cos(a)*sp,4+Math.random()*12,Math.sin(a)*sp),{grow:16,o:.75,drag:.5,fadeIn:.15,must:1})}
  spr(tmp.copy(P).setY(P.y+6),0xffd8a0,70,.5,null,{add:true,tex:glowTex,fog:false,grow:60,must:1});for(let k=0;k<6;k++)spr(P,0xffa050,10,.6,new THREE.Vector3(rnd(30),20+Math.random()*30,rnd(30)),{add:true,fog:false,must:1})}
 function samRoar(d){if(!AC)return; if(holdCustom('sam',S.missile?S.missile.p:S.pos))return; sfxLog('samRoar',{d:+d.toFixed(0)});const t=AC.currentTime,v=.45*clamp(1-d/9000,0.08,1),n=AC.createBufferSource();n.buffer=noiseBuf(4);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(280,t);lp.frequency.exponentialRampToValueAtTime(120,t+3.5);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.setTargetAtTime(v*.5,t+.5,.7);g.gain.setTargetAtTime(0,t+2,.9);n.connect(lp).connect(g).connect(AC.out);n.start(t);n.stop(t+4);if(SB.sub08)src(SB.sub08,.35*clamp(1-d/9000,.2,1),AC.out,{fadeIn:.008,tag:'heavy:sub08'});if(S.missile){psrc('mlaunch',.85,S.missile.p,true,{ref:400,pri:1,fadeIn:.008,tag:'mlaunch'});psrc('msub',.65,S.missile.p,true,{ref:500,pri:1,fadeIn:.008,tag:'msub'})}else heavy('msub',.5*clamp(1-d/9000,.25,1),1,true)}
@@ -1592,7 +1599,7 @@ function splashMissile(m){if(!m||S.missile!==m)return;const P=m.p.clone();fire(P
  for(let k=0;k<12;k++)spr(P,0xffc080,4,1.1,new THREE.Vector3(rnd(90),rnd(90),rnd(90)),{add:true,tex:glowTex,g:12,fog:false,must:1});
  boomSfx(false);mslAudioStop(m);haptic('kill');if(m.site!=null&&S.sites[m.site])S.sites[m.site].next=samNext(3.5);S.missile=null;msl.visible=false;mslG.visible=false;
  if(m.homeShot)S.homeSamNext=(S.t||0)+10; if(AC&&warnG)warnG.gain.setTargetAtTime(0,AC.currentTime,.02);S.defeated++;msg('MISSILE DESTROYED')}
-function killSite(i){const s=S.sites[i];if(!s||s.dead)return;s.dead=1;s.st='off';s.trk=0;s.warned=0;s.warnT=0;haptic('kill');if(SITE_G[i])SITE_G[i].visible=false;
+function killSite(i,skipTap){const s=S.sites[i];if(!s||s.dead)return;s.dead=1;s.st='off';s.trk=0;s.warned=0;s.warnT=0;if(!skipTap)haptic('kill');if(SITE_G[i])SITE_G[i].visible=false;
  const P=SITES[i].p;fire(P,.65);spr(new THREE.Vector3(P.x,P.y+8,P.z),0xffe0b0,76,.45,null,{add:true,tex:glowTex,fog:false,grow:90,must:1});boomSfx(false,P);S.defeated++;msg(SITES[i].n+' DESTROYED')}
 function updRounds(rdt){for(let i=rounds.length-1;i>=0;i--){const r=rounds[i];r.px=r.p.x;r.py=r.p.y;r.pz=r.p.z;r.p.addScaledVector(r.v,rdt);r.life-=rdt;if(r.m){r.m.visible=true;r.m.position.copy(r.p)}
   let hit=false;const m=S.missile;if(m&&segNear(r.px,r.py,r.pz,r.p.x,r.p.y,r.p.z,m.p.x,m.p.y,m.p.z)<MSL_HIT){splashMissile(m);hit=true}
@@ -1605,7 +1612,7 @@ function siteInBox(p){const s=scr(p);if(!s)return 0;const bw=innerWidth*.16,bh=i
 function aimSite(){if(!S||S.iron<=0||S.phase!=='ingress'||S.cine||S.ironBomb)return -1;let best=-1,sc=0;for(let i=0;i<SITES.length;i++){if(S.sites[i].dead)continue;const d=S.pos.distanceTo(SITES[i].p);if(d<700||d>4200)continue;const q=siteInBox(SITES[i].p);if(q>sc){sc=q;best=i}}return best}
 function dropIron(i){if(i<0||!S||S.iron<=0||S.ironBomb||S.sites[i].dead)return;S.iron--;S.ironHold=0;const spd=Math.max(40,S.spd||(85+(S.thr||0)*195));S.ironBomb={p:S.pos.clone().add(new THREE.Vector3(0,-2,0)),v:new THREE.Vector3(-Math.sin(S.yaw)*Math.cos(S.pitch),Math.sin(S.pitch),-Math.cos(S.yaw)*Math.cos(S.pitch)).multiplyScalar(spd),i,age:0};ironMesh.visible=true;if(AC)thud(AC.out,.35,52,28,.4);haptic('release');msg('BOMB AWAY — '+SITES[i].n)}
 function updIron(rdt){const b=S.ironBomb;if(!b)return;b.age=(b.age||0)+rdt;const prev=b.p.clone();bombAccel(b.v,rdt);_bombNext.copy(b.p).addScaledVector(b.v,rdt);const hit=bombCast(prev,_bombNext);if(hit)b.p.copy(hit.p);else b.p.copy(_bombNext);ironMesh.position.copy(b.p);ironMesh.lookAt(b.p.clone().add(b.v));
- if(hit||b.age>16){const p=b.p.clone();ironMesh.visible=false;S.ironBomb=null;groundBurst(p);if(!S.sites[b.i].dead&&p.distanceTo(SITES[b.i].p)<BOMB_R)killSite(b.i);else msg('BOMB MISS')}}
+ if(hit||b.age>16){const p=b.p.clone();ironMesh.visible=false;S.ironBomb=null;const onSite=!S.sites[b.i].dead&&p.distanceTo(SITES[b.i].p)<BOMB_R;groundBurst(p,onSite);if(onSite)killSite(b.i,1);else msg('BOMB MISS')}}
 function lockSite(){let best=-1,t=-1;for(let i=0;i<SITES.length;i++){const s=S.sites[i];if(s.warned&&!s.dead&&s.warnT>=t){t=s.warnT;best=i}}return best}
 let endTimer=0;
 let banditMesh=null, wingMesh=null;
@@ -1856,7 +1863,7 @@ function updNuke(dt,rdt){if(!NK)return;NK.t+=dt;NK.r+=rdt;const t=NK.t,B=BUNK;
  // ground shockwave in REAL time: reaches the BDA camera at 2.6 s (matches baked shock in nuke.mp3)
  const D=S.cineA?Math.hypot(S.cineA.x-B.x,S.cineA.z-B.z):1900,rad=D*NK.r/2.6;
  if(NK.r<6){ring.visible=true;ring.scale.setScalar(rad);ring.material.opacity=.7*Math.max(0,1-NK.r/6);NK.dust-=rdt;if(NK.dust<=0){NK.dust=MOB?.09:.05;for(let k=0;k<(MOB?3:6);k++){const a=Math.random()*6.283,x=B.x+Math.cos(a)*rad,z=B.z+Math.sin(a)*rad;spr(tmp.set(x,H(x,z)+12,z),0xa59a88,70+Math.random()*50,2.6,new THREE.Vector3(Math.cos(a)*90,14,Math.sin(a)*90),{grow:45,o:.6,drag:.6,fadeIn:.1,must:1})}}}else ring.visible=false;
- if(!NK.hit&&NK.r>=2.6){NK.hit=true;S.shake=Math.max(S.shake,.85)}
+ if(!NK.hit&&NK.r>=2.6){NK.hit=true;S.shake=Math.max(S.shake,.85);haptic('shock')}
  grade.u.uS.value=Math.max(0,1-t/16)*sstep(0,.6,t);const sc=tmp.set(B.x,B.y+h*.35,B.z).project(cam);grade.u.uC.value.set(sc.x*.5+.5,sc.y*.5+.5);
  if(fade<=0){NK.all.forEach(x=>scene.remove(x));NK=null;grade.u.uS.value=0}}
 window.__nuke=()=>{S.phase="penetrate";S.penT=1.7;bigBoom()};window.__sam=i=>{S.sites[i].shots=0;S.missile=null;launchSAM(i)};
@@ -1939,13 +1946,13 @@ function updGrid(dt,rdt){if(!S||S.dead||!S.gridOn||!S.grids){gridHumSet(false); 
   if(S.gridRise>0.98&&gridHit(curr,prev)){S._wingPrev=curr; return die('DEFENCE GRID','CABLE')}
   if(prev&&S.gridRise>0.98&&!next.done){for(let i=0;i<curr.length;i++){const z0=prev[i].z, z1=curr[i].z; if((z0-next.z)*(z1-next.z)<=0){
    const inside=curr.every(p=>p.x>next.gapL+0.2&&p.x<next.gapR-0.2&&p.y>next.yBot+0.2&&p.y<next.yTop-0.2);
-   if(inside){next.done=1; const bonus=Math.round(900*(S.mult||1)*clamp((S.spd||160)/220,.55,1.55)*clamp((110-(S.agl||50))/70,.4,1.6)); S.score=(S.score||0)+bonus; S.gridSlow=1.15; nearWhoosh(); radio('Threaded'); msg('THREADED  +'+bonus); S.msgT=2.4; if(practice!=='grid')rememberGrid();
+   if(inside){next.done=1; haptic('gate'); const bonus=Math.round(900*(S.mult||1)*clamp((S.spd||160)/220,.55,1.55)*clamp((110-(S.agl||50))/70,.4,1.6)); S.score=(S.score||0)+bonus; S.gridSlow=1.15; nearWhoosh(); radio('Threaded'); msg('THREADED  +'+bonus); S.msgT=2.4; if(practice!=='grid')rememberGrid();
     if(S.grids.every(g=>g.done))S.gridOut=1.6}
    break}}}
   S._wingPrev=curr.map(p=>p.clone());
  } else gridHumSet(false);
  if(S.gridOut>0){S.gridOut-=rdt; if(S.gridOut<=0&&S.phase!=='done'){S.phase='done'; showEnd(true)}}}
-function bigBoom(){S.boomT=0;S.shake=.9;haptic('kill');bunker.visible=false; if(typeof tgtRadar!=='undefined'&&tgtRadar)tgtRadar.visible=false; bulge.visible=false;nightKick(.2);bunkerBlast(BUNK); playBank('rumble',BUNK); S.quiet=0;ring.visible=dome.visible=true;ring.position.copy(BUNK).y+=3;dome.position.copy(BUNK);
+function bigBoom(){S.boomT=0;S.shake=.9;haptic('boom');bunker.visible=false; if(typeof tgtRadar!=='undefined'&&tgtRadar)tgtRadar.visible=false; bulge.visible=false;nightKick(.2);bunkerBlast(BUNK); playBank('rumble',BUNK); S.quiet=0;ring.visible=dome.visible=true;ring.position.copy(BUNK).y+=3;dome.position.copy(BUNK);
  $('flash').style.transition='none';$('flash').style.background='#ffffff';$('flash').style.opacity=1;setTimeout(()=>{$('flash').style.transition='opacity 2.6s ease-out';$('flash').style.opacity=0},140);S.cineA=null;nukeStart();
  const K=2.6,o={must:1};
  spr(tmp.copy(BUNK).setY(BUNK.y+40),0xfff2d0,160*K,.8,null,{add:true,tex:glowTex,fog:false,grow:300*K,must:1});
@@ -1992,7 +1999,7 @@ function homeSamTick(){
  const p=S.pos.clone(); p.x+=fwd.x*ahead+(fwd.z/rl)*side*off; p.y=S.pos.y+36; p.z+=fwd.z*ahead+(-fwd.x/rl)*side*off;
  S.homeSam=(S.homeSam|0)+1;
  S.missile={p, v:S.pos.clone().sub(p).normalize().multiplyScalar(90), life:16, decoy:null, site:-1, blind:0, lost:false, homeShot:1, hud:1};
- msl.visible=true; samRoar(ahead); rwrLaunch(p,false); msg('SAM LAUNCH');
+ msl.visible=true; haptic('launch'); samRoar(ahead); rwrLaunch(p,false); msg('SAM LAUNCH');
  sfxLog('homeSam',{n:S.homeSam, ahead:Math.round(ahead), off:Math.round(side*off), boat:Math.round(boatDist())});
  spr(p,0xffd8a0,70,.5,null,{add:true,tex:glowTex,fog:false,grow:60,must:1});
  for(let k=0;k<8;k++)spr(p,0xffa050,10,.6,new THREE.Vector3(rnd(30),20+Math.random()*30,rnd(30)),{add:true,fog:false,must:1});
@@ -2210,7 +2217,7 @@ function gagLayer(tk){
  }
 }
 function fuelClunk(){if(!AC||!S)return; if(S.t-(S._clunk||-9)<.85)return; S._clunk=S.t; thud(AC.out,.32,44,26,.34)}
-function fuelLatch(){if(!AC||!S)return; if(S.t-(S._latch||-9)<1.2)return; S._latch=S.t; haptic('fuel'); const play=k=>{SB.get(k).then(buf=>{if(!buf||!AC)return; const hiss=k.indexOf('hiss')>=0; src(buf,hiss?.2:.46,AC.out,{pri:1,fadeIn:.01,tag:'latch'})})}; play('sn_impact_metal_thud'); play('nb_fl_hiss')}
+function fuelLatch(){if(!S)return; if(S.t-(S._latch||-9)<1.2)return; S._latch=S.t; haptic('fuel'); if(!AC)return; const play=k=>{SB.get(k).then(buf=>{if(!buf||!AC)return; const hiss=k.indexOf('hiss')>=0; src(buf,hiss?.2:.46,AC.out,{pri:1,fadeIn:.01,tag:'latch'})})}; play('sn_impact_metal_thud'); play('nb_fl_hiss')}
 function playHorn(which, why){
   if(!AC||!AC.out)return;
   const up=which==='up';
@@ -2578,11 +2585,11 @@ function update(rdt){
  if(S.pos.z<EXZ-900&&S.phase!=='egress'&&S.phase!=='done'&&!(S.reattack&&targetMeshUp()&&S.pos.y>1300&&S.pos.z>EXZ-3500))die('LEFT THE AO');
  if(S.phase==='ingress'&&!S.cine) updTanker(dt,rdt);
  if(NIGHT_ON){expPulse=Math.max(0,expPulse-rdt*.32); const nv=nvOn?1.35:1; R.toneMappingExposure=(nightBase||SCEN.exposure)*nv*(1+expPulse)*(MOB?.82/.88:1)} mixFlightAudio(rdt); try{syncRtb();syncLand()}catch(e){}}
-function groundBurst(p){const q=p.clone(); q.y=Math.max(p.y, groundY(p.x,p.z)); fire(q,.45); boomSfx(false,q);
+function groundBurst(p,onSite){const q=p.clone(); q.y=Math.max(p.y, groundY(p.x,p.z)); haptic(onSite?'burst':'miss'); fire(q,.45); boomSfx(false,q);
  for(let i=0;i<(MOB?8:14);i++)spr(q.clone(),0x9a8a72,16+Math.random()*22,1.6+Math.random()*1.4,new THREE.Vector3(rnd(14),6+Math.random()*16,rnd(14)),{grow:14,o:.82,drag:.25,fadeIn:.15,must:1});
  for(let i=0;i<10;i++)spr(q.clone(),0x5c564c,8+Math.random()*6,2.2,new THREE.Vector3(rnd(8),1+Math.random()*3,rnd(8)),{grow:6,o:.7,drag:.4,must:1})}
 function bombCall(p){const dx=p.x-BUNK.x, dz=p.z-BUNK.z; if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dz)*0.75)return 'MISS'; if(dz>40)return 'SHORT'; if(dz<-40)return 'LONG'; return 'MISS'}
-function bombStrike(p){S.err=Math.hypot(p.x-BUNK.x,p.z-BUNK.z); if(!S.reattack)payClose('first',1000,'FIRST PASS'); S.bomb=null; bomb.visible=false; S.phase='penetrate'; S.penT=0; riser(false);
+function bombStrike(p){haptic('strike'); S.err=Math.hypot(p.x-BUNK.x,p.z-BUNK.z); if(!S.reattack)payClose('first',1000,'FIRST PASS'); S.bomb=null; bomb.visible=false; S.phase='penetrate'; S.penT=0; riser(false);
  if(!S.quiet)blip(90,.4,.4,'sine'); if(!S.quiet){if(bunkerLayered()){if(AC)thud(AC.out,.22,42,24,.3)}else{boomSfx(false,BUNK);heavy('sub08',.35,.9)}}
  bulge.position.copy(BUNK); bulge.visible=true; bulge.scale.set(46,.1,40);
  for(let i=0;i<22;i++)spr(BUNK,0x8f8270,16,3,new THREE.Vector3(rnd(22),18+Math.random()*35,rnd(22)),{grow:20,o:.85,must:1})}
@@ -2599,7 +2606,7 @@ function release(){if(window.__ft)window.__ft.markRel();S.relHold=0;S._relT0=0; 
  S.quiet=1; S.graceHold=8; S.safe=1; stopMood(true); riser(false); haptic('release'); S.msg=guided?'GUIDED':'BOMB AWAY'; S.msgT=guided?2.4:1.4; paintRelease()}
 function silenceScore(){stopMood(true); stopIntroMusic(); stopDeckAmbience(); try{stopBed()}catch(e){} stopWin(); riser(false); if(typeof endHandle!=='undefined'&&endHandle){try{endHandle.stop()}catch(e){} endHandle=null} try{if(JET){JET.stop(0.05); JET=null}}catch(e){} try{if(windBed){windBed.stop(); windBed=null}}catch(e){} try{if(AC&&AC.wind)stopLive(AC.wind.live)}catch(e){} try{if(AC&&AC.rumble)stopLive(AC.rumble.live)}catch(e){} try{gridHumSet(false)}catch(e){} if(!AC)return; const t=AC.currentTime; [AC.amb,AC.moodG,AC.mus,AC.introG,AC.wind&&AC.wind.g,AC.jet,AC.sub,AC.engB,AC.deckJetG,AC.deckRotorG,AC.rumble&&AC.rumble.g,eng&&eng.g,warnG,trkG,seekG].forEach(g=>{if(g&&g.gain){try{g.gain.cancelScheduledValues(t); g.gain.value=0}catch(e){}}})}
 function bookAce(){if(!S||S.aceBooked||practice)return; S.aceBooked=1; if(S.aceKilled)return; const rec=aceRecord(); if(S.aceHitYou)rec.kills=Math.min(4,(rec.kills|0)+1); else if(S.aceMet)rec.escapes=Math.min(4,(rec.escapes|0)+1); saveAce(rec)}
-function showEnd(win){running=false;try{gagStopAll()}catch(e){} releaseControls();clearTimeout(endTimer);silenceScore(); try{bookAce()}catch(e){} try{bankSortie(!!win)}catch(e){} if(AC){const t=AC.currentTime;riser(false);AC.jet.gain.setTargetAtTime(0,t,.05);AC.amb.gain.setTargetAtTime(0,t,.05);try{stopBed()}catch(e){};eng.g.gain.setTargetAtTime(0,t,.05);warnG.gain.setTargetAtTime(0,t,.05);trkG.gain.setTargetAtTime(0,t,.05);AC.sub.gain.setTargetAtTime(0,t,.05);if(S.missile)mslAudioStop(S.missile);$('vig').style.opacity=0;$('teach').style.display='none';seekG.gain.setTargetAtTime(0,t,.05);
+function showEnd(win){if(win)haptic('complete'); running=false;try{gagStopAll()}catch(e){} releaseControls();clearTimeout(endTimer);silenceScore(); try{bookAce()}catch(e){} try{bankSortie(!!win)}catch(e){} if(AC){const t=AC.currentTime;riser(false);AC.jet.gain.setTargetAtTime(0,t,.05);AC.amb.gain.setTargetAtTime(0,t,.05);try{stopBed()}catch(e){};eng.g.gain.setTargetAtTime(0,t,.05);warnG.gain.setTargetAtTime(0,t,.05);trkG.gain.setTargetAtTime(0,t,.05);AC.sub.gain.setTargetAtTime(0,t,.05);if(S.missile)mslAudioStop(S.missile);$('vig').style.opacity=0;$('teach').style.display='none';seekG.gain.setTargetAtTime(0,t,.05);
  }const prec=win?Math.round(clamp(100-S.err*5,0,100)):0,st=Math.round(clamp(100-S.detT/Math.max(1,S.t)*100-S.samShots*10,0,100)),tm=S.t;
  const stars=win?1+(prec>=80)+(st>=75&&tm<170):0;$('et').textContent=win?(S.landed?'MISSION COMPLETE // TRAP':'MISSION COMPLETE // ESCAPED'):'MISSION FAILED // KILLED BY: '+killText();$('es').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
  let hi=0,hs=0; try{hi=+localStorage.ds17e_hi||0; hs=+localStorage.ds17e_streak||0}catch(e){}
