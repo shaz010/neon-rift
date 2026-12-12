@@ -71,8 +71,8 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             VALIDATE_PRODUCT=NO \
-            CURRENT_PROJECT_VERSION=3 \
-            MARKETING_VERSION=1.0 \
+            CURRENT_PROJECT_VERSION=4 \
+            MARKETING_VERSION=1.0.1 \
             PRODUCT_BUNDLE_IDENTIFIER=com.shaz010.deepstrike
 
       - name: Prove the bundled game matches 17x61
@@ -88,10 +88,12 @@ jobs:
           test -f "${app}/web/sfx/jet.ogg"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "${app}/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app}/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${app}/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${app}/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "${app}/Info.plist")" = "DEEP STRIKE"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app}/Info.plist")" = "com.shaz010.deepstrike"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${app}/Info.plist")" = "3"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${app}/Info.plist")" = "1.0.1"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "${app}/Info.plist")" = "4"
           echo "Unsigned compile ok. Upload was not run."
 
       - name: Write the build summary
@@ -101,8 +103,8 @@ jobs:
             echo "## DEEP STRIKE unsigned compile"
             echo "- Display name: DEEP STRIKE"
             echo "- Bundle ID: \`com.shaz010.deepstrike\`"
-            echo "- Marketing version: 1.0"
-            echo "- Build number: 3 on the unsigned compile; the upload uses the next App Store Connect build"
+            echo "- Marketing version: 1.0.1"
+            echo "- Build number: 4"
             echo "- Game: 17x61, copied byte for byte"
             echo "- Upload: not run"
           } >> "${GITHUB_STEP_SUMMARY}"
@@ -203,6 +205,7 @@ jobs:
       - name: Archive
         run: |
           set -euo pipefail
+          test "${BUILD_NUMBER}" = "4"
           xcodebuild \
             -project ios/deepstrike.xcodeproj \
             -scheme deepstrike \
@@ -216,7 +219,7 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="${SIGNING_PROFILE_NAME}" \
             PRODUCT_BUNDLE_IDENTIFIER=com.shaz010.deepstrike \
             CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
-            MARKETING_VERSION=1.0
+            MARKETING_VERSION=1.0.1
 
       - name: Export the IPA
         run: |
@@ -243,6 +246,8 @@ jobs:
           cmp main.mjs "$app/web/main.mjs"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "com.shaz010.deepstrike"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Info.plist")" = "DEEP STRIKE"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")" = "1.0.1"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")" = "4"
 
       - name: Upload to TestFlight
         run: |

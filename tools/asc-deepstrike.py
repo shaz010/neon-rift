@@ -267,7 +267,7 @@ def lookup() -> None:
         )
     emit("BUILD_NUMBER", str(number))
     emit("ASC_APP_ID", str(app["id"]))
-    emit("MARKETING_VERSION", "1.0")
+    emit("MARKETING_VERSION", "1.0.1")
     print(f"App record exists for {BUNDLE_ID}. Next build number is {number}.")
 
 
