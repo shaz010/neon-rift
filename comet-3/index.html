@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="COMET 3">
+<meta name="theme-color" content="#141c28">
+<meta name="description" content="Dodge missiles to catch them. Release your tail to destroy.">
+<title>COMET 3</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<style>
+:root {
+  --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --sans: -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+  --ink: #e7eef4;
+  --dim: #b7c4ce;
+  --quiet: #8ea0ad;
+  --teal: #8ec9c2;
+  --amber: #e2b56a;
+  --coral: #d9897a;
+  --panel: rgba(14, 22, 34, 0.92);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%;
+  background: #141c28; color: var(--ink);
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: none; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  font-family: var(--sans);
+}
+canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; touch-action: none;
+}
+#vignette, #hurt {
+  position: fixed; inset: 0; pointer-events: none;
+}
+#vignette {
+  z-index: 2;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(8, 12, 18, 0.5) 100%);
+}
+#hurt {
+  z-index: 3; opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(150, 78, 58, 0.42) 100%);
+}
+#hud {
+  display: none;
+  position: fixed; z-index: 4; left: 0; right: 0; top: 0;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 0;
+  text-align: center; pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+body[data-mode="run"] #hud { display: block; }
+#score-k, #clock, #mass, #phase {
+  letter-spacing: 0.16em; font-weight: 650; font-size: 11px; color: var(--dim);
+}
+#phase { margin-top: 3px; font-weight: 750; letter-spacing: 0.22em; min-height: 14px; }
+#score {
+  display: block; margin: 0;
+  font: 760 64px/0.9 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}
+#score.pop { animation: pop 0.28s ease; }
+@keyframes pop { 40% { transform: scale(1.05); color: var(--amber); } }
+#meters {
+  margin-top: 4px;
+  display: flex; justify-content: center; align-items: baseline; gap: 14px;
+}
+#tailcount {
+  font: 760 15px/1 var(--sans);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+#mult {
+  font: 780 22px/1 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+}
+#mult.pop { animation: pop 0.28s ease; }
+#mass { min-height: 14px; margin-top: 4px; color: var(--coral); }
+#hull { margin-top: 6px; display: flex; gap: 6px; justify-content: center; }
+#hull i {
+  width: 22px; height: 6px; border-radius: 3px;
+  background: var(--teal);
+}
+#hull i.off { background: rgba(231, 238, 244, 0.18); }
+#goalrun, #rate, #call, #chain {
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  text-align: center; pointer-events: none; opacity: 0;
+  width: min(380px, 92vw);
+}
+#goalrun {
+  top: calc(148px + env(safe-area-inset-top));
+  font: 650 17px/1.35 var(--serif); color: var(--ink);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  visibility: hidden;
+}
+#goalrun.on, #rate.on, #call.on, #chain.on { opacity: 1; }
+#goalrun.on { visibility: visible; }
+#rate { top: 30%; }
+#rate b, #chain b {
+  display: block;
+  font: 650 40px/1 var(--serif);
+  letter-spacing: 0.12em;
+  color: var(--teal);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+#rate.close b { color: #e7c7a4; }
+#rate.razor b { color: var(--amber); }
+#rate em, #chain em {
+  display: block; margin-top: 6px;
+  font: 760 34px/1 var(--sans);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#rate small, #chain small {
+  display: block; margin-top: 6px;
+  letter-spacing: 0.12em; font-weight: 700; color: var(--amber); font-size: 13px;
+}
+#chain { top: 46%; }
+#chain b { color: var(--amber); font-size: 36px; }
+#call {
+  top: 62%;
+  font: 750 16px/1.3 var(--sans);
+  letter-spacing: 0.12em;
+  color: var(--coral);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+#lock {
+  display: none;
+  position: fixed; z-index: 4; left: 0; top: 0;
+  width: 64px; height: 64px; margin: 0;
+  border: 1.5px solid rgba(226, 181, 106, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(226, 181, 106, 0.12);
+  pointer-events: none;
+  transform: translate(-80px, -80px);
+}
+#lock span {
+  position: absolute; left: 50%; top: 68px; transform: translateX(-50%);
+  font: 750 10px/1 var(--sans); letter-spacing: 0.16em; color: var(--amber);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+body[data-mode="run"] #lock.on { display: block; }
+#release {
+  display: none;
+  position: fixed; z-index: 7;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 132px; height: 86px;
+  border-radius: 8px;
+  border: 1px solid rgba(226, 181, 106, 0.55);
+  background: rgba(28, 24, 18, 0.78);
+  color: rgba(240, 220, 190, 0.55);
+  font: 800 20px/1 var(--sans);
+  letter-spacing: 0.14em;
+  flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  touch-action: none;
+}
+#release small { font-size: 10px; letter-spacing: 0.14em; font-weight: 650; }
+body[data-mode="run"] #release { display: flex; }
+#release.ready {
+  border-color: rgba(226, 181, 106, 0.95);
+  background: rgba(48, 36, 20, 0.9);
+  color: #f0dcc0;
+}
+#guide {
+  display: none;
+  position: fixed; z-index: 6;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(250px, calc(100vw - 168px));
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid rgba(180, 204, 196, 0.38);
+  pointer-events: none;
+}
+body[data-mode="run"] #guide.on { display: block; }
+#guide .gk {
+  color: var(--teal); letter-spacing: 0.2em; font-size: 11px; font-weight: 750; margin-bottom: 6px;
+}
+#guide p { margin: 0; font: 620 15px/1.35 var(--serif); color: var(--ink); }
+#guide-skip {
+  pointer-events: auto; touch-action: manipulation;
+  margin-top: 10px; height: 34px; padding: 0 12px;
+  background: transparent; color: var(--dim);
+  border: 1px solid rgba(180, 204, 196, 0.4);
+  font: 700 11px var(--sans); letter-spacing: 0.16em;
+}
+#menu, #end {
+  position: fixed; z-index: 8; left: 0; right: 0; bottom: 0;
+  padding: 18px calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+  background: linear-gradient(to top, rgba(10, 16, 26, 0.94) 0%, rgba(10, 16, 26, 0.88) 70%, rgba(10, 16, 26, 0) 100%);
+  pointer-events: none;
+}
+#menu .panel, #end .panel { pointer-events: auto; max-width: 460px; }
+#end { display: none; z-index: 9; }
+body[data-mode="end"] #end { display: block; }
+body[data-mode="run"] #menu, body[data-mode="end"] #menu { display: none; }
+body[data-mode="end"] #call,
+body[data-mode="end"] #rate,
+body[data-mode="end"] #chain,
+body[data-mode="end"] #goalrun,
+body[data-mode="end"] #lock { display: none; }
+.kicker { color: var(--quiet); letter-spacing: 0.28em; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+h1 {
+  font-family: var(--serif); font-weight: 560; font-size: 48px;
+  letter-spacing: 0.2em; margin: 0 0 8px;
+}
+#goal {
+  margin: 0 0 10px;
+  font: 680 18px/1.35 var(--serif);
+  color: #f3e6d2;
+}
+.lead { margin: 0 0 8px; color: var(--dim); font: 500 14.5px/1.45 var(--serif); }
+.ctrl { margin: 0 0 12px; color: var(--quiet); font: 600 13px/1.4 var(--sans); }
+button.pri, button.sec {
+  pointer-events: auto; touch-action: manipulation;
+  display: block; width: 100%; max-width: 280px;
+  height: 54px; margin-top: 8px;
+  border-radius: 8px;
+  font: 800 16px var(--sans); letter-spacing: 0.18em;
+}
+button.pri {
+  color: #1a140c;
+  background: #e2b56a;
+  border: 1px solid #e2b56a;
+}
+button.sec {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgba(180, 204, 196, 0.45);
+}
+.bestline { min-height: 18px; color: var(--teal); font: 650 12px/1.4 var(--sans); letter-spacing: 0.06em; margin-bottom: 8px; }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; max-width: 420px; }
+.scores div { background: rgba(255,255,255,0.04); padding: 10px 10px 12px; border: 1px solid rgba(180, 204, 196, 0.18); }
+.scores span { display: block; color: var(--quiet); font-size: 10px; letter-spacing: 0.14em; font-weight: 700; }
+.scores b { display: block; margin-top: 4px; font: 750 28px/1 var(--sans); font-variant-numeric: tabular-nums; }
+#end-note { color: var(--amber); font: 700 13px/1.4 var(--sans); letter-spacing: 0.12em; min-height: 18px; }
+.substats { color: var(--dim); font: 600 13px/1.5 var(--sans); margin: 4px 0 10px; }
+</style>
+</head>
+<body data-mode="menu">
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="hurt"></div>
+<div id="hud">
+  <div id="score-k">SCORE</div>
+  <b id="score">0</b>
+  <div id="meters"><span id="tailcount">TAIL 0</span><span id="mult">×1.0</span></div>
+  <div id="mass"></div>
+  <div id="clock">0:00</div>
+  <div id="phase"></div>
+  <div id="hull" aria-label="hull"><i></i><i></i><i></i></div>
+</div>
+<div id="goalrun">Dodge missiles to catch them. Release your tail to destroy.</div>
+<div id="rate" aria-live="polite"><b id="rate-word"></b><em id="rate-pts"></em><small id="rate-note"></small></div>
+<div id="chain" aria-live="polite"><b id="chain-n"></b><em id="chain-pts"></em></div>
+<div id="call" aria-live="polite"></div>
+<div id="lock"><span>MISSILE</span></div>
+<div id="guide">
+  <div class="gk" id="guide-k">STEER</div>
+  <p id="guide-p">Drag to steer. The jet follows your finger.</p>
+  <button id="guide-skip" type="button">SKIP</button>
+</div>
+<button id="release" type="button">RELEASE<small id="release-n">NO TAIL</small></button>
+<div id="menu">
+  <div class="panel">
+    <div class="kicker">COMET 3</div>
+    <h1>COMET</h1>
+    <p id="goal">Dodge missiles to catch them. Release your tail to destroy.</p>
+    <p class="lead">Missiles chase your jet. Outmaneuver one and it latches on behind you, a glowing tail. A longer tail raises the score multiplier and makes the jet heavier. RELEASE throws that tail forward as a chain explosion. Bigger tail, bigger chain. Hold it, or spend it.</p>
+    <p class="ctrl">Drag anywhere to steer, one to one. The jet moves with your finger. RELEASE is the button at the lower right.</p>
+    <p class="ctrl">A run is two to four minutes. Your best score stays on this phone.</p>
+    <div class="bestline" id="menu-best"></div>
+    <button class="pri" id="fly" type="button">FLY</button>
+  </div>
+</div>
+<div id="end">
+  <div class="panel">
+    <div class="kicker" id="end-kicker">JET DOWN</div>
+    <h1>COMET</h1>
+    <div id="end-note"></div>
+    <div class="scores">
+      <div><span>SCORE</span><b id="end-score">0</b></div>
+      <div><span>BEST TAIL</span><b id="end-tail">0</b></div>
+    </div>
+    <div class="substats" id="end-sub"></div>
+    <button class="pri" id="again" type="button">FLY AGAIN</button>
+    <button class="sec" id="tomenu" type="button">MENU</button>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
