@@ -1,0 +1,47 @@
+CORE 2 — licenses
+
+Original work
+  Game code, shaders, procedural textures, terrain mesh, particles, HUD,
+  and procedural WebAudio in this folder were made for these CORE samples.
+  No music. No Freesound, Mixamo, or other third-party sound files.
+
+Terrain and explosions
+  The valley uses value noise and a ridged floor in the manner of DEEP STRIKE
+  (this repository, gh-pages /strike-17/) and COMET 4. Explosions use a
+  short-lived sprite burst plus tumbling dodecahedra. Colors stay warm and
+  soft: normal blending, no white flash. COMET and GRAZE were not modified.
+
+Jet model
+  shared/models/f35.glb is the unmodified F-35 from DEEP STRIKE, copied from
+  the COMET 4 folder where that same file is already vendored.
+  Jet: "F-35 Lightning II - Fighter Jet - Free" by bohmerang (https://sketchfab.com/bohmerang)
+  https://sketchfab.com/3d-models/f-35-lightning-ii-fighter-jet-free-b1ab1c0090e34b0fbfe667e706023e6d
+  Free download, personal/non-commercial use only (author note). Unmodified GLB.
+
+three.js r170
+  Copyright (c) 2010-2024 three.js Authors
+  https://github.com/mrdoob/three.js
+  SPDX-License-Identifier: MIT
+
+  Vendored from this repository's COMET 4 copy
+  (three.module.min.js, GLTFLoader.js, and BufferGeometryUtils.js), which
+  itself came from GRAZE and DEEP STRIKE. The minified build carries the
+  same copyright.
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
