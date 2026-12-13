@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const folder = process.argv[2];
-if (!folder || !/^comet-[23]$/.test(folder)) {
-  console.error('usage: node scripts/comet-preview-test.mjs comet-2|comet-3 [--quick]');
+if (!folder || !/^comet-[234]$/.test(folder)) {
+  console.error('usage: node scripts/comet-preview-test.mjs comet-2|comet-3|comet-4 [--quick]');
   process.exit(1);
 }
 const QUICK = process.argv.includes('--quick');
-const ver = folder === 'comet-2' ? 2 : 3;
+const ver = Number(folder.slice(-1));
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SHOTS = `/tmp/${folder}-shots`;
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -199,6 +199,18 @@ try {
   }, null, { timeout: 8000 });
   const wpp = await page.evaluate(() => ({ wpp: window.__COMET.wpp, wppY: window.__COMET.wppY, mult: window.__COMET.mult, tail: window.__COMET.tail }));
   if (wpp.wpp !== 0.15 || wpp.wppY !== 0.1) throw new Error('steering scale changed ' + JSON.stringify(wpp));
+  if (ver === 4) {
+    const hud = await page.evaluate(() => {
+      const box = (id) => {
+        const r = document.getElementById(id).getBoundingClientRect();
+        return { x: r.x, y: r.y, right: r.right, bottom: r.bottom };
+      };
+      return { score: box('score'), mult: box('mult'), rate: box('rate'), stage: box('stage') };
+    });
+    if (hud.score.right > 150 || hud.score.bottom > 120) throw new Error('score blocks center ' + JSON.stringify(hud.score));
+    if (hud.mult.x < 300) throw new Error('multiplier not in the corner ' + JSON.stringify(hud.mult));
+    if (hud.rate.right > 170) throw new Error('rating covers the center ' + JSON.stringify(hud.rate));
+  }
   if (!(wpp.mult > 1)) throw new Error('multiplier ' + wpp.mult);
   await page.screenshot({ path: path.join(SHOTS, 'latch.png') });
 
@@ -207,6 +219,26 @@ try {
   if (wpp.tail > 0) await page.locator('#release').click();
   await page.screenshot({ path: path.join(SHOTS, 'wide.png') });
 
+  if (ver === 4) {
+    await page.waitForFunction(() => (window.__COMET.flyers || []).some((f) => !f.guide), null, { timeout: 10000 });
+    let independent = false;
+    for (let attempt = 0; attempt < 4 && !independent; attempt++) {
+      const sample = await page.evaluate(() => {
+        const f = (window.__COMET.flyers || []).find((f) => !f.guide);
+        return f ? { id: f.id, x: f.x, px: window.__COMET.x } : null;
+      });
+      if (!sample) break;
+      await page.waitForTimeout(500);
+      const next = await page.evaluate((id) => {
+        const f = (window.__COMET.flyers || []).find((f) => f.id === id);
+        return { x: f ? f.x : null, px: window.__COMET.x, alive: !!f };
+      }, sample.id);
+      if (next.alive && Math.abs((next.x - sample.x) - (next.px - sample.px)) > 0.8) independent = true;
+    }
+    if (!independent) throw new Error('enemies did not move independently of the jet');
+    const stage = await page.evaluate(() => document.getElementById('stage').textContent);
+    if (!stage || !/STAGE/.test(stage)) throw new Error('stage goal missing ' + stage);
+  }
   await installPilot();
   if (!QUICK) {
     let shot = false;
@@ -217,6 +249,7 @@ try {
         why: window.__COMET.endWhy,
         runT: window.__COMET.runT,
         mood: window.__COMET.mood,
+        booms: window.__COMET.booms || 0,
       }));
       if (!shot && st.mode === 'run' && st.runT > 32 && (st.mood == null || st.mood > 0.65)) {
         shot = true;
@@ -224,7 +257,10 @@ try {
       }
       if (st.mode === 'end' && st.why === 'time' && st.runT >= 185) break;
       if (st.mode === 'end') throw new Error('run ended early ' + JSON.stringify(st));
-      if (Math.floor(st.runT) % 20 === 0) console.log(folder, 'runT', st.runT.toFixed(1), 'mood', st.mood);
+      if (ver === 4 && st.mode === 'run' && st.runT > 25 && st.booms < 3) {
+        throw new Error('too few explosions ' + st.booms);
+      }
+      if (Math.floor(st.runT) % 20 === 0) console.log(folder, 'runT', st.runT.toFixed(1), 'mood', st.mood, 'booms', st.booms);
       await page.waitForTimeout(1000);
     }
     const done = await page.evaluate(() => window.__COMET.mode === 'end' && window.__COMET.endWhy === 'time');
