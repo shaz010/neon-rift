@@ -1,0 +1,5 @@
+SURPRISE 2 — licenses
+
+Original work
+  Game code, drawing, and procedural WebAudio in this folder were made for
+  these samples. No music. No third-party sound files, images, or libraries.
