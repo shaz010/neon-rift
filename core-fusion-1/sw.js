@@ -1,0 +1,5 @@
+const CACHE = 'core-fusion-1-v1';
+const FILES = ['./', './index.html', './a/', './a/index.html', './a/main.js', './b/', './b/index.html', './b/main.js', './c/', './c/index.html', './c/main.js', './shared/world.js', './shared/fusion.js', './shared/ui.css', './shared/vendor/three.module.min.js', './shared/vendor/jsm/loaders/GLTFLoader.js', './shared/vendor/jsm/utils/BufferGeometryUtils.js', './shared/models/f35.glb', './icon-180.png', './icon-192.png'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('core-fusion-1-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => { if (new URL(e.request.url).origin !== self.location.origin) return; e.respondWith((async () => (await caches.match(e.request)) || fetch(e.request))()); });

@@ -1,0 +1,6 @@
+FUSION 1 — licenses
+
+Original work
+  Game code, drawing, and procedural WebAudio in these samples.
+  The flight world and its model were copied from the existing core samples.
+  No music. No third-party sound files.
