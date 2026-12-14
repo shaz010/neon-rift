@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141c28">
+<title>TIME BEND</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="stylesheet" href="../shared/ui.css">
+<script type="importmap">
+{ "imports": { "three": "../shared/vendor/three.module.min.js" } }
+</script>
+</head>
+<body data-mode="run" data-sample="b">
+<p id="gid">CORE1-B</p>
+<style>
+#gid{position:fixed;z-index:12;pointer-events:none;left:calc(12px + env(safe-area-inset-left));top:calc(82px + env(safe-area-inset-top));margin:0;padding:7px 10px;border-radius:8px;background:rgba(14,22,34,.82);font:760 22px/1 -apple-system,Helvetica,Arial,sans-serif;letter-spacing:.08em;color:#e2b56a;text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+@media (orientation:landscape){#gid{font-size:16px;top:calc(60px + env(safe-area-inset-top));padding:5px 8px}}
+</style>
+
+<canvas id="c"></canvas>
+<canvas id="paint"></canvas>
+<div id="vignette"></div>
+<div id="hurt"></div>
+<div id="hud">
+  <button id="back" data-press="back" type="button">BACK</button>
+  <div id="scorebox"><span>SCORE</span><b id="score">0</b></div>
+  <button id="restart" data-press="restart" type="button">RESTART</button>
+  <div id="meta"><span id="clock">0:48</span><span id="hull"></span></div>
+  <div id="tempo"></div>
+  <div id="call"></div>
+</div>
+<div id="locks"></div>
+<p id="line" class="show"></p>
+<div id="meter"><i></i></div>
+<div id="end">
+  <div class="kicker">CORE1-B</div>
+  <b id="end-score">0</b>
+  <p id="end-note"></p>
+  <button data-press="restart" type="button">RESTART</button>
+  <button data-press="back" type="button">BACK</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
