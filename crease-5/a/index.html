@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a1838">
+<title>CR5-A</title>
+<style>
+:root { --ink: #f3e2d4; --fire: #e7a15a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; background: #2a1020; color: var(--ink);
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: pan-y; overscroll-behavior: none;
+  font-family: Georgia, "Iowan Old Style", Palatino, serif;
+  -webkit-user-select: none; user-select: none;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+#top {
+  position: fixed; z-index: 4; left: 0; right: 0; top: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 0;
+  pointer-events: none;
+}
+#top button {
+  pointer-events: auto; min-width: 96px; min-height: 64px;
+  border: none; background: transparent; color: var(--fire);
+  font: italic 18px/1 Georgia, serif; letter-spacing: 0.08em;
+}
+#gid {
+  font: 700 34px/1 Georgia, serif; letter-spacing: 0.18em; color: var(--fire);
+  text-shadow: 0 0 18px rgba(231,161,90,0.45);
+}
+#wick {
+  position: fixed; z-index: 3; left: 14px; top: 22%;
+  width: 18px; height: 46%;
+  border-radius: 9px; background: rgba(80, 30, 40, 0.55);
+  border: 1px solid rgba(231,161,90,0.45);
+  display: flex; align-items: flex-end; overflow: visible;
+}
+#wickfill { display: block; width: 100%; height: 6%; background: linear-gradient(#f0c9a0, #e07a4a); }
+#wicklabel {
+  position: absolute; left: 26px; bottom: 0;
+  font: 700 11px/1 Georgia, serif; letter-spacing: 0.22em; color: var(--fire);
+}
+#obj {
+  position: fixed; z-index: 4; left: 18px; bottom: calc(108px + env(safe-area-inset-bottom));
+  font: italic 22px/1.15 Georgia, serif; color: #f6d7c2; max-width: 70%;
+  text-shadow: 0 2px 8px rgba(40,10,20,0.6);
+}
+#actname {
+  position: fixed; z-index: 4; left: 44px; top: 22%;
+  font: 700 13px/1 Georgia, serif; letter-spacing: 0.16em; color: #f0c9a0;
+}
+#scoreblock {
+  position: fixed; z-index: 4; right: 14px; top: calc(84px + env(safe-area-inset-top));
+  text-align: right;
+}
+#score { display: block; font: 700 40px/0.9 Georgia, serif; }
+#best { display: block; color: #e7b08a; font: 600 12px/1.4 Georgia, serif; letter-spacing: 0.08em; }
+#flames { position: fixed; z-index: 4; right: 16px; bottom: calc(28px + env(safe-area-inset-bottom)); display: flex; gap: 6px; }
+#flames i { width: 14px; height: 22px; border-radius: 8px 8px 4px 4px; background: rgba(243,226,212,0.18); }
+#flames i.on { background: #e7a15a; box-shadow: 0 0 10px rgba(231,161,90,0.7); }
+#call {
+  position: fixed; z-index: 5; left: 18px; top: 38%;
+  font: italic 28px/1 Georgia, serif; color: #f0c9a0; opacity: 0; pointer-events: none;
+}
+#call.on { opacity: 0.95; }
+#end {
+  position: fixed; z-index: 8; left: 0; right: 0; bottom: 0;
+  padding: 28px 20px calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(60,18,28,0.96), rgba(60,18,28,0.88) 70%, rgba(60,18,28,0));
+  font-family: Georgia, serif;
+}
+#end[hidden] { display: none; }
+#endscore { display: block; font: italic 64px/0.9 Georgia, serif; color: #f3e2d4; }
+#endwhy, #endact, #endbest { margin: 6px 0; letter-spacing: 0.08em; color: #e7a15a; }
+#stars { display: flex; gap: 8px; margin: 8px 0 12px; }
+#stars i { width: 42px; height: 8px; border-radius: 4px; background: rgba(243,226,212,0.2); }
+#stars i.on { background: #e7a15a; }
+#end button {
+  display: block; width: 100%; max-width: 420px; min-height: 64px; margin-top: 8px;
+  border-radius: 999px; border: 1px solid #e7a15a; background: #e7a15a; color: #2a1020;
+  font: italic 18px/1 Georgia, serif;
+}
+#end button.ghost { background: transparent; color: #f3e2d4; }
+#mod.on { background: #f0c9a0; }
+@media (orientation: landscape) {
+  #gid { font-size: 22px; }
+  #obj { font-size: 16px; bottom: 72px; }
+  #score { font-size: 28px; }
+  #top button { min-height: 48px; }
+}
+</style>
+</head>
+<body data-mode="run">
+<canvas id="c"></canvas>
+<div id="top">
+  <button id="back" data-press="back" type="button">return</button>
+  <div id="gid">CR5-A</div>
+  <button id="restart" data-press="restart" type="button">rekindle</button>
+</div>
+<div id="wick"><i id="wickfill"></i><span id="wicklabel">DAWN</span></div>
+<div id="actname">KINDLING</div>
+<div id="scoreblock"><b id="score">0</b><span id="best"></span></div>
+<div id="obj">KEEP THE HEARTH</div>
+<div id="flames"></div>
+<div id="call"></div>
+<div id="end" hidden>
+  <div id="endwhy"></div>
+  <b id="endscore">0</b>
+  <div id="stars"></div>
+  <div id="endact"></div>
+  <div id="endbest"></div>
+  <button id="mod" data-press="mod" type="button" hidden>LONGER SPARK</button>
+  <button data-press="restart" type="button">FEED THE FIRE</button>
+  <button class="ghost" data-press="back" type="button">leave</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

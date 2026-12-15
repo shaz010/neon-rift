@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#042833">
+<title>CR5-B</title>
+<style>
+:root { --ink: #d7f6ee; --mint: #b7ead4; --teal: #7dcec4; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; background: #042833; color: var(--ink);
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: pan-y; overscroll-behavior: none;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  -webkit-user-select: none; user-select: none;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+#gid {
+  position: fixed; z-index: 5; right: 8px; top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: center;
+  font: 800 28px/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.28em; color: var(--mint);
+  pointer-events: none;
+}
+#depth {
+  position: fixed; z-index: 4; left: 10px; top: 16%;
+  width: 10px; height: 58%;
+  background: rgba(4, 20, 30, 0.45);
+  border-left: 2px solid rgba(183,234,212,0.7);
+  display: flex; align-items: flex-end;
+}
+#depthfill { width: 100%; height: 4%; background: var(--teal); box-shadow: 0 0 12px rgba(125,206,196,0.8); }
+#readout {
+  position: fixed; z-index: 4; left: 28px; top: calc(10px + env(safe-area-inset-top));
+  display: flex; flex-direction: column; gap: 2px;
+}
+#obj { font: 700 15px/1.2 ui-monospace, Menlo, monospace; letter-spacing: 0.14em; color: var(--mint); }
+#actname { font: 600 12px/1 ui-monospace, Menlo, monospace; color: #8e9ed4; letter-spacing: 0.18em; }
+#score { font: 700 22px/1 ui-monospace, Menlo, monospace; }
+#best, #lamps { font: 600 12px/1.3 ui-monospace, Menlo, monospace; color: var(--teal); letter-spacing: 0.12em; }
+#tide {
+  position: fixed; z-index: 6; left: 0; right: 42px; bottom: 0;
+  display: flex; gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+}
+#tide button {
+  flex: 1; min-height: 64px;
+  background: rgba(4, 30, 40, 0.72);
+  color: var(--mint);
+  border: 1px solid rgba(125,206,196,0.55);
+  font: 700 13px/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.16em;
+}
+#call {
+  position: fixed; z-index: 5; left: 28px; bottom: 96px;
+  font: 800 20px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.2em;
+  color: var(--mint); opacity: 0; pointer-events: none;
+}
+#call.on { opacity: 1; }
+#end {
+  position: fixed; z-index: 8; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(2,18,28,0.94), rgba(2,18,28,0.2));
+}
+#end[hidden] { display: none; }
+#endscore { font: 700 56px/0.9 ui-monospace, Menlo, monospace; }
+#endwhy, #endact, #endbest { margin: 4px 0; color: var(--teal); letter-spacing: 0.12em; font-size: 13px; }
+#stars { display: flex; gap: 6px; margin: 8px 0; }
+#stars i { width: 28px; height: 4px; background: rgba(215,246,238,0.25); }
+#stars i.on { background: var(--mint); }
+#end button {
+  min-height: 60px; margin-top: 8px; width: 100%; max-width: 480px;
+  background: var(--teal); color: #042833; border: none;
+  font: 800 14px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.14em;
+}
+#end button.ghost { background: transparent; color: var(--mint); border: 1px solid var(--teal); }
+@media (orientation: landscape) {
+  #gid { font-size: 18px; }
+  #tide button { min-height: 48px; }
+  #depth { height: 50%; }
+}
+</style>
+</head>
+<body data-mode="run">
+<canvas id="c"></canvas>
+<div id="gid">CR5-B</div>
+<div id="depth"><i id="depthfill"></i></div>
+<div id="readout">
+  <div id="obj">REACH THE GATE</div>
+  <div id="actname">STILLWATER</div>
+  <b id="score">0</b>
+  <div id="best"></div>
+  <div id="lamps">||||</div>
+</div>
+<div id="call"></div>
+<nav id="tide">
+  <button id="back" data-press="back" type="button">SURFACE</button>
+  <button id="restart" data-press="restart" type="button">REDESCEND</button>
+</nav>
+<div id="end" hidden>
+  <div id="endwhy"></div>
+  <b id="endscore">0</b>
+  <div id="stars"></div>
+  <div id="endact"></div>
+  <div id="endbest"></div>
+  <button id="mod" data-press="mod" type="button" hidden>DEEPER LUNGS</button>
+  <button data-press="restart" type="button">DIVE AGAIN</button>
+  <button class="ghost" data-press="back" type="button">SURFACE</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
