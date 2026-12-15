@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141c28">
+<title>CREASE 4</title>
+<style>
+:root {
+  --serif: "Iowan Old Style", Palatino, Georgia, serif;
+  --sans: -apple-system, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+  --ink: #e7eef4; --dim: #b7c4ce; --quiet: #8ea0ad; --amber: #e2b56a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; background: #141c28; color: var(--ink);
+  overflow: hidden; position: fixed; inset: 0; touch-action: pan-y;
+  font-family: var(--sans); -webkit-user-select: none; user-select: none;
+}
+body {
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(110,142,163,0.4), transparent 55%),
+    radial-gradient(ellipse at 84% 100%, rgba(196,122,74,0.18), transparent 50%),
+    #141c28;
+}
+main {
+  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  touch-action: pan-y; overscroll-behavior: contain;
+  padding: calc(22px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+}
+.kicker { color: var(--quiet); letter-spacing: 0.28em; font-size: 12px; font-weight: 700; }
+h1 { margin: 6px 0 8px; font: 560 36px/1 var(--serif); letter-spacing: 0.1em; }
+.lead { margin: 0 0 16px; color: var(--dim); font: 560 17px/1.4 var(--serif); }
+a.choice {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px;
+  margin: 0 0 12px; padding: 14px; text-decoration: none; color: var(--ink);
+  background: rgba(14,22,34,0.78); border: 1px solid rgba(180,204,196,0.38); border-radius: 12px;
+}
+.letter {
+  flex: 0 0 auto; min-width: 92px; height: 56px; display: flex; align-items: center; justify-content: center;
+  font: 760 20px/1 var(--sans); letter-spacing: 0.04em; color: #1a140c; background: var(--amber); border-radius: 8px;
+}
+.name { display: block; font: 750 16px/1.2 var(--sans); letter-spacing: 0.12em; }
+.desc { display: block; margin-top: 4px; color: var(--dim); font: 550 15px/1.35 var(--serif); }
+@media (orientation: landscape) {
+  h1 { font-size: 26px; }
+  .lead { margin-bottom: 8px; }
+  a.choice { min-height: 72px; padding: 8px 12px; margin-bottom: 8px; }
+  .letter { height: 44px; min-width: 84px; font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">A LONGER NIGHT</div>
+  <h1>CREASE 4</h1>
+  <p class="lead">Fold a line. What matches across it claps. Each run is a different road.</p>
+  <a class="choice" href="a/"><span class="letter">CR4-A</span><span><span class="name">HEARTH</span><span class="desc">Keep the hearth lit through the night. Ash is a trap.</span></span></a>
+  <a class="choice" href="b/"><span class="letter">CR4-B</span><span><span class="name">DESCENT</span><span class="desc">Carry the lantern down. The current turns. Reach the gate.</span></span></a>
+  <a class="choice" href="c/"><span class="letter">CR4-C</span><span><span class="name">PHRASE</span><span class="desc">Fill the ring on the pulse. The ring turns. Land the cadence.</span></span></a>
+</main>
+<script>
+(function () {
+  var gestures = new Map();
+  var touchLive = new Set();
+  var lastTouch = -1e9;
+  function hit(x, y) {
+    if (x == null || y == null) return null;
+    var stack = document.elementsFromPoint(x, y);
+    for (var i = 0; i < stack.length; i++) {
+      var a = stack[i].closest && stack[i].closest('a[href]');
+      if (a) return a;
+    }
+    var links = document.querySelectorAll('a[href]');
+    for (var j = 0; j < links.length; j++) {
+      var r = links[j].getBoundingClientRect();
+      if (x >= r.left - 24 && x <= r.right + 24 && y >= r.top - 24 && y <= r.bottom + 24) return links[j];
+    }
+    return null;
+  }
+  function go(a) { if (a && a.href) location.href = a.href; }
+  function begin(id, x, y, pointerType) {
+    gestures.set(id, { x: x, y: y, link: hit(x, y), moved: 0, pointerType: pointerType, t0: performance.now() });
+  }
+  function finish(id, x, y) {
+    var g = gestures.get(id);
+    if (!g) return;
+    gestures.delete(id);
+    var link = g.link || (g.moved < 28 ? hit(x == null ? g.x : x, y == null ? g.y : y) : null);
+    if (link) go(link);
+  }
+  function note(e) {
+    lastTouch = performance.now();
+    touchLive.clear();
+    for (var i = 0; i < e.touches.length; i++) touchLive.add(e.touches[i].identifier);
+  }
+  document.addEventListener('touchstart', function (e) {
+    note(e);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      begin('t' + t.identifier, t.clientX, t.clientY, 'touch');
+    }
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', function (e) {
+    note(e);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      var g = gestures.get('t' + t.identifier);
+      if (!g) begin('t' + t.identifier, t.clientX, t.clientY, 'touch');
+      g = gestures.get('t' + t.identifier);
+      g.moved += Math.hypot(t.clientX - g.x, t.clientY - g.y);
+      g.x = t.clientX; g.y = t.clientY;
+    }
+  }, { capture: true, passive: true });
+  function endTouch(e) {
+    note(e);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      finish('t' + t.identifier, t.clientX, t.clientY);
+    }
+    if (e.touches.length === 0) Array.from(gestures.keys()).forEach(function (id) { finish(id, null, null); });
+  }
+  document.addEventListener('touchend', endTouch, { capture: true, passive: true });
+  document.addEventListener('touchcancel', endTouch, { capture: true, passive: true });
+  function dup(e) { return e.pointerType === 'touch' && (touchLive.size > 0 || performance.now() - lastTouch < 70); }
+  window.addEventListener('pointerdown', function (e) {
+    if (dup(e)) { gestures.delete('p' + e.pointerId); return; }
+    begin('p' + e.pointerId, e.clientX, e.clientY, e.pointerType || 'mouse');
+  }, true);
+  window.addEventListener('pointermove', function (e) {
+    var g = gestures.get('p' + e.pointerId);
+    if (!g) return;
+    g.moved += Math.hypot(e.clientX - g.x, e.clientY - g.y);
+    g.x = e.clientX; g.y = e.clientY;
+  }, true);
+  function endPointer(e) {
+    if (!gestures.has('p' + e.pointerId)) return;
+    if (dup(e)) { gestures.delete('p' + e.pointerId); return; }
+    finish('p' + e.pointerId, e.clientX, e.clientY);
+  }
+  window.addEventListener('pointerup', endPointer, true);
+  window.addEventListener('pointercancel', endPointer, true);
+})();
+</script>
+</body>
+</html>
