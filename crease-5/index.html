@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1020">
+<title>CREASE 5</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; background: #140e18; color: #f4efe8;
+  overflow: hidden; position: fixed; inset: 0; touch-action: pan-y;
+  font-family: Georgia, serif;
+}
+main {
+  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  touch-action: pan-y; padding: calc(18px + env(safe-area-inset-top)) 14px 24px;
+}
+h1 { font-weight: 500; letter-spacing: 0.22em; font-size: 28px; margin: 8px 0; }
+.lead { color: #cbb; margin: 0 0 14px; }
+a.card {
+  display: block; margin: 0 0 12px; padding: 16px; min-height: 108px;
+  text-decoration: none; color: inherit; border-radius: 18px;
+}
+a.card b { display: block; font-size: 28px; letter-spacing: 0.08em; }
+a.card span { display: block; margin-top: 6px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 15px; line-height: 1.35; }
+#a { background: linear-gradient(135deg, #5a2438, #3a1830); color: #f6d7c2; }
+#b { background: linear-gradient(160deg, #0c4a52, #073044); color: #d7f6ee; font-family: ui-monospace, Menlo, monospace; }
+#c { background: radial-gradient(circle at 20% 20%, #4a2a68, #24143c); color: #f4e9f8; font-family: "Century Gothic", "Trebuchet MS", sans-serif; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CREASE 5</h1>
+  <p class="lead">Fold a line. What mirrors across it claps — in three different worlds.</p>
+  <a class="card" id="a" href="a/"><b>CR5-A</b><span>Hearth. Keep the fire through a fast night of embers, ash, and the gale.</span></a>
+  <a class="card" id="b" href="b/"><b>CR5-B</b><span>Descent. Swim the trench. The current turns. Reach the gate.</span></a>
+  <a class="card" id="c" href="c/"><b>CR5-C</b><span>Phrase. Fill the mandala on the pulse, then land the cadence.</span></a>
+</main>
+<script>
+(function () {
+  var gestures = new Map();
+  var touchLive = new Set();
+  var lastTouch = -1e9;
+  function hit(x, y) {
+    if (x == null) return null;
+    var stack = document.elementsFromPoint(x, y);
+    for (var i = 0; i < stack.length; i++) {
+      var a = stack[i].closest && stack[i].closest('a[href]');
+      if (a) return a;
+    }
+    return null;
+  }
+  function begin(id, x, y) { gestures.set(id, { x: x, y: y, link: hit(x, y), moved: 0, t0: performance.now() }); }
+  function finish(id, x, y) {
+    var g = gestures.get(id);
+    if (!g) return;
+    gestures.delete(id);
+    var link = g.link || (g.moved < 28 ? hit(x == null ? g.x : x, y == null ? g.y : y) : null);
+    if (link) location.href = link.href;
+  }
+  function note(e) {
+    lastTouch = performance.now();
+    touchLive.clear();
+    for (var i = 0; i < e.touches.length; i++) touchLive.add(e.touches[i].identifier);
+  }
+  document.addEventListener('touchstart', function (e) {
+    note(e);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      begin('t' + t.identifier, t.clientX, t.clientY);
+    }
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', function (e) {
+    note(e);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      var g = gestures.get('t' + t.identifier);
+      if (!g) begin('t' + t.identifier, t.clientX, t.clientY);
+      g = gestures.get('t' + t.identifier);
+      g.moved += Math.hypot(t.clientX - g.x, t.clientY - g.y);
+      g.x = t.clientX; g.y = t.clientY;
+    }
+  }, { capture: true, passive: true });
+  function endTouch(e) {
+    note(e);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      finish('t' + t.identifier, t.clientX, t.clientY);
+    }
+  }
+  document.addEventListener('touchend', endTouch, { capture: true, passive: true });
+  document.addEventListener('touchcancel', endTouch, { capture: true, passive: true });
+  function dup(e) { return e.pointerType === 'touch' && (touchLive.size > 0 || performance.now() - lastTouch < 70); }
+  window.addEventListener('pointerdown', function (e) {
+    if (dup(e)) return;
+    begin('p' + e.pointerId, e.clientX, e.clientY);
+  }, true);
+  window.addEventListener('pointerup', function (e) {
+    if (!gestures.has('p' + e.pointerId)) return;
+    if (dup(e)) { gestures.delete('p' + e.pointerId); return; }
+    finish('p' + e.pointerId, e.clientX, e.clientY);
+  }, true);
+})();
+</script>
+</body>
+</html>

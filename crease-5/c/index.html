@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#24143c">
+<title>CR5-C</title>
+<style>
+:root { --ink: #f4e9f8; --peach: #f0c2ae; --lilac: #d5b4ea; --mint: #b7e0cf; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; width: 100%; height: 100%; background: #24143c; color: var(--ink);
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: pan-y; overscroll-behavior: none;
+  font-family: "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+#core {
+  position: fixed; z-index: 5; left: 50%; top: calc(12px + env(safe-area-inset-top));
+  transform: translateX(-50%); text-align: center; pointer-events: none;
+}
+#gid {
+  font: 800 30px/1 "Century Gothic", "Trebuchet MS", sans-serif;
+  letter-spacing: 0.42em; color: var(--peach);
+}
+#phrase { margin-top: 4px; font: 600 14px/1 "Century Gothic", sans-serif; letter-spacing: 0.28em; color: var(--lilac); }
+#actname { font: 600 11px/1.4 "Century Gothic", sans-serif; letter-spacing: 0.32em; color: var(--mint); }
+#meterwrap {
+  position: fixed; z-index: 4; left: 12%; right: 12%; bottom: calc(78px + env(safe-area-inset-bottom));
+  height: 4px; background: rgba(244,233,248,0.15); border-radius: 2px;
+}
+#meter { display: block; height: 100%; width: 2%; background: linear-gradient(90deg, var(--peach), var(--lilac)); border-radius: 2px; }
+#foot {
+  position: fixed; z-index: 6; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: 1fr 1.4fr 1fr; align-items: end;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 6px;
+}
+#foot button {
+  min-height: 64px; border-radius: 18px;
+  background: rgba(36, 20, 60, 0.55);
+  color: var(--peach); border: 1px solid rgba(240,194,174,0.45);
+  font: 700 12px/1 "Century Gothic", sans-serif; letter-spacing: 0.18em;
+}
+#obj {
+  text-align: center; font: 600 13px/1.2 "Century Gothic", sans-serif;
+  letter-spacing: 0.16em; color: var(--ink); padding-bottom: 16px;
+}
+#side {
+  position: fixed; z-index: 4; left: 12px; top: 46%;
+  font: 700 20px/1 "Century Gothic", sans-serif; color: var(--lilac);
+}
+#best { display: block; margin-top: 4px; font-size: 11px; letter-spacing: 0.12em; color: var(--mint); }
+#lives { position: fixed; z-index: 4; right: 12px; top: 46%; display: flex; flex-direction: column; gap: 5px; }
+#lives i { width: 8px; height: 8px; border-radius: 50%; background: rgba(244,233,248,0.2); }
+#lives i.on { background: var(--peach); }
+#call {
+  position: fixed; z-index: 5; left: 0; right: 0; top: 18%;
+  text-align: center; letter-spacing: 0.34em;
+  font: 700 16px/1 "Century Gothic", sans-serif; color: var(--peach);
+  opacity: 0; pointer-events: none;
+}
+#call.on { opacity: 0.95; }
+#end {
+  position: fixed; z-index: 8; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(420px, calc(100% - 28px));
+  padding: 22px 18px; border-radius: 28px;
+  background: rgba(28, 16, 48, 0.92);
+  border: 1px solid rgba(213,180,234,0.4);
+  text-align: center;
+}
+#end[hidden] { display: none; }
+#endscore { display: block; font: 700 52px/1 "Century Gothic", sans-serif; letter-spacing: 0.06em; }
+#endwhy, #endact, #endbest { margin: 6px 0; letter-spacing: 0.16em; font-size: 12px; color: var(--lilac); }
+#stars { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+#stars i { width: 36px; height: 6px; border-radius: 3px; background: rgba(244,233,248,0.18); }
+#stars i.on { background: var(--peach); }
+#end button {
+  width: 100%; min-height: 58px; margin-top: 8px; border-radius: 16px;
+  border: none; background: var(--peach); color: #2a1844;
+  font: 700 14px/1 "Century Gothic", sans-serif; letter-spacing: 0.16em;
+}
+#end button.ghost { background: transparent; color: var(--lilac); border: 1px solid var(--lilac); }
+@media (orientation: landscape) {
+  #gid { font-size: 20px; letter-spacing: 0.28em; }
+  #foot button { min-height: 48px; }
+  #end { top: auto; bottom: 8px; transform: translate(-50%, 0); }
+}
+</style>
+</head>
+<body data-mode="run">
+<canvas id="c"></canvas>
+<div id="core">
+  <div id="gid">CR5-C</div>
+  <div id="phrase">0 / 8</div>
+  <div id="actname">PULSE</div>
+</div>
+<div id="side"><b id="score">0</b><span id="best"></span></div>
+<div id="lives"></div>
+<div id="meterwrap"><i id="meter"></i></div>
+<div id="call"></div>
+<footer id="foot">
+  <button id="back" data-press="back" type="button">LEAVE</button>
+  <div id="obj">FILL THE RING</div>
+  <button id="restart" data-press="restart" type="button">AGAIN</button>
+</footer>
+<div id="end" hidden>
+  <div id="endwhy"></div>
+  <b id="endscore">0</b>
+  <div id="stars"></div>
+  <div id="endact"></div>
+  <div id="endbest"></div>
+  <button id="mod" data-press="mod" type="button" hidden>WIDER PULSE</button>
+  <button data-press="restart" type="button">ANOTHER PHRASE</button>
+  <button class="ghost" data-press="back" type="button">LEAVE</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
