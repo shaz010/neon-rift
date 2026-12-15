@@ -1,0 +1,5 @@
+CREASE 2 — licenses
+
+Original work
+  Game code, drawing, and procedural WebAudio in this folder.
+  No music. No third-party sound files, images, or libraries.
