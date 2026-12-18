@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#163044">
+<title>GT-A</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; background: #163044; color: #f4e6c8;
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: none; overscroll-behavior: none;
+  font-family: Palatino, "Iowan Old Style", Georgia, serif;
+  -webkit-user-select: none; user-select: none;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#gid {
+  position: fixed; z-index: 6; left: 14px; top: calc(10px + env(safe-area-inset-top));
+  font: 700 28px/1 Palatino, Georgia, serif; letter-spacing: 0.14em; color: #f0d7a2;
+  pointer-events: none; text-shadow: 0 2px 10px rgba(8, 16, 28, 0.55);
+}
+#hud { position: fixed; z-index: 5; left: 14px; right: 14px; top: calc(46px + env(safe-area-inset-top)); pointer-events: none; }
+#hp { height: 10px; border-radius: 5px; background: rgba(12, 24, 36, 0.45); overflow: hidden; border: 1px solid rgba(232, 206, 150, 0.5); }
+#hp i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #3aa7a0, #e7c98a); }
+#meta { display: flex; justify-content: space-between; margin-top: 6px; font: 700 13px/1 Palatino, Georgia, serif; letter-spacing: 0.12em; color: #f0d7a2; }
+#banner {
+  position: fixed; z-index: 6; left: 0; right: 0; top: 26%;
+  text-align: center; pointer-events: none; opacity: 0;
+  font: italic 700 26px/1.1 Palatino, Georgia, serif; letter-spacing: 0.16em; color: #f6e7c4;
+  text-shadow: 0 2px 14px rgba(8, 16, 28, 0.7);
+}
+#banner.on { opacity: 0.95; }
+#bossbar {
+  display: none; position: fixed; z-index: 5; left: 18px; right: 18px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  height: 12px; border-radius: 6px; background: rgba(16, 22, 32, 0.5);
+  border: 1px solid rgba(214, 168, 96, 0.65); overflow: hidden;
+}
+#bossbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #8a6230, #e0b56a); }
+body.boss #bossbar { display: block; }
+#restart, #again {
+  position: fixed; z-index: 7; right: 10px; top: calc(6px + env(safe-area-inset-top));
+  min-width: 64px; min-height: 64px; border: none; background: transparent;
+  color: #f0d7a2; font: 700 28px/1 Palatino, Georgia, serif;
+}
+#end {
+  display: none; position: fixed; z-index: 8; inset: 0;
+  background: rgba(10, 18, 28, 0.55);
+  align-items: flex-end; justify-content: center;
+  padding: 0 18px calc(28px + env(safe-area-inset-bottom));
+}
+body.over #end, body.won #end { display: flex; }
+#end .card { width: min(420px, 100%); text-align: center; }
+#endscore { font: italic 64px/0.9 Palatino, Georgia, serif; }
+#endbest { letter-spacing: 0.16em; color: #f0d7a2; }
+#again { position: static; margin-top: 10px; }
+#start {
+  position: fixed; z-index: 9; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 18vh;
+  background: linear-gradient(to bottom, rgba(12, 22, 36, 0.05), rgba(12, 22, 36, 0.28));
+}
+body.play #start { display: none; }
+#start b { font: 700 54px/1 Palatino, Georgia, serif; letter-spacing: 0.16em; color: #f3ddb0; text-shadow: 0 2px 16px rgba(8, 16, 28, 0.65); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="start"><b>GT-A</b></div>
+<div id="gid">GT-A</div>
+<div id="hud">
+  <div id="hp"><i></i></div>
+  <div id="meta"><span id="combo">0</span><span id="act">I</span><span id="best"></span></div>
+</div>
+<div id="banner"></div>
+<div id="bossbar"><i></i></div>
+<button id="restart" data-press="restart" type="button">↺</button>
+<div id="end">
+  <div class="card">
+    <div id="endbest"></div>
+    <div id="endscore">0</div>
+    <button id="again" data-press="restart" type="button">↺</button>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
