@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3c2a4a">
+<title>RY-A</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; background: #3c2a4a; color: #f0d7b8;
+  overflow: hidden; position: fixed; inset: 0; touch-action: pan-y;
+  font-family: Palatino, Georgia, serif;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+#gid {
+  position: fixed; z-index: 5; left: 16px; top: calc(10px + env(safe-area-inset-top));
+  font: italic 700 34px/1 Palatino, Georgia, serif; letter-spacing: 0.12em; color: #e7c49a;
+  pointer-events: none; text-shadow: 0 2px 8px rgba(40,20,20,0.45);
+}
+#bar { position: fixed; z-index: 6; top: calc(8px + env(safe-area-inset-top)); right: 10px; display: flex; gap: 8px; }
+#bar button {
+  min-width: 64px; min-height: 64px; border: none; background: transparent; color: #e7c49a;
+  font: 700 28px/1 Palatino, Georgia, serif;
+}
+#end {
+  position: fixed; z-index: 8; left: 0; right: 0; bottom: 0;
+  padding: 24px 18px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(48,28,32,0.94), rgba(48,28,32,0));
+  text-align: left;
+}
+#end[hidden] { display: none; }
+#endscore { font: italic 64px/0.9 Palatino, Georgia, serif; }
+#endbest { color: #e2b56a; letter-spacing: 0.14em; }
+#end button { min-height: 64px; min-width: 64px; margin-top: 8px; border: none; background: transparent; color: #e7c49a; font: 700 32px/1 Palatino, Georgia, serif; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="gid">RY-A</div>
+<div id="bar">
+  <button data-press="back" type="button">‹</button>
+  <button data-press="restart" type="button">↺</button>
+</div>
+<div id="end" hidden>
+  <div id="endbest"></div>
+  <div id="endscore">0</div>
+  <button data-press="restart" type="button">↺</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
