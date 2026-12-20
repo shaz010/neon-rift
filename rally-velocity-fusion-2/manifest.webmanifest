@@ -1,0 +1,10 @@
+{
+  "name": "RV2 Rally Velocity Fusion",
+  "short_name": "RV2",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#12081c",
+  "theme_color": "#12081c",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
