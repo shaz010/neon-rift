@@ -1,0 +1,12 @@
+{
+  "name": "RD4 Rally Duel",
+  "short_name": "RD4",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#1a0c08",
+  "theme_color": "#1a0c08",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
