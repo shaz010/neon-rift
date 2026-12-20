@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3D Arcade">
+<meta name="theme-color" content="#07141c">
+<title>3D Arcade</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; min-height: 100%; min-height: 100dvh; background: #071016; color: #f3e2c4;
+  font-family: Palatino, "Iowan Old Style", Georgia, serif;
+}
+body {
+  padding: calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at top, rgba(196, 150, 72, 0.16), transparent 42%),
+    linear-gradient(180deg, #0b1820, #071016 55%, #050b10);
+}
+#pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid #c4a06a; border-radius: 999px;
+  padding: 8px 14px; color: #f6e2b8; background: rgba(12, 20, 26, 0.72);
+  font: 700 13px/1 Palatino, Georgia, serif; letter-spacing: 0.08em;
+}
+#pill.ready { color: #d7f3c8; border-color: #8fbf78; }
+h1 { margin: 22px 0 6px; font: 700 42px/0.95 Palatino, Georgia, serif; color: #f6e7c4; }
+#lead { margin: 0 0 22px; color: #d8c39a; font: italic 16px Palatino, Georgia, serif; }
+.card {
+  display: block; text-decoration: none; color: inherit;
+  border: 1px solid rgba(196, 160, 106, 0.7); border-radius: 16px;
+  padding: 18px 16px; margin: 0 0 12px;
+  background: linear-gradient(180deg, rgba(24, 36, 44, 0.92), rgba(12, 20, 26, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 226, 170, 0.08);
+}
+.card b { display: block; font: 700 22px/1.15 Palatino, Georgia, serif; color: #f6e2b8; }
+.card span { display: block; margin-top: 6px; color: #cbb58a; font: italic 14px Palatino, Georgia, serif; }
+</style>
+</head>
+<body>
+<div id="pill">Caching for offline...</div>
+<h1>3D Arcade</h1>
+<p id="lead">Four rally games, ready offline.</p>
+<a class="card" href="./rd1/"><b>RD1 · Bank-Shot Rally Duel</b><span>Bank the orb past the rival shield.</span></a>
+<a class="card" href="./vb1/"><b>VB1 · Velocity Billiards</b><span>Carve the craft and chain cue spheres.</span></a>
+<a class="card" href="./rv1/"><b>RV1 · Velocity Rally Fusion</b><span>Chase, bank, and smash down the canyon.</span></a>
+<a class="card" href="./rd2/"><b>RD2 · Explosive Rally Duel</b><span>Overcharge, frenzy, and prism shockwaves.</span></a>
+<script>
+const pill = document.getElementById('pill');
+function setReady(ready) {
+  pill.textContent = ready ? 'OFFLINE READY ✓' : 'Caching for offline...';
+  pill.classList.toggle('ready', ready);
+}
+async function watch() {
+  if (!('serviceWorker' in navigator)) { pill.textContent = 'Offline cache unavailable'; return; }
+  const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+  const sw = reg.installing || reg.waiting || reg.active;
+  if (navigator.serviceWorker.controller && reg.active) setReady(true);
+  if (sw) {
+    sw.addEventListener('statechange', () => {
+      if (sw.state === 'activated' || navigator.serviceWorker.controller) setReady(true);
+    });
+  }
+  navigator.serviceWorker.addEventListener('controllerchange', () => setReady(true));
+  await navigator.serviceWorker.ready;
+  if (navigator.serviceWorker.controller) setReady(true);
+}
+watch().catch(() => { pill.textContent = 'Caching for offline...'; });
+</script>
+</body>
+</html>
