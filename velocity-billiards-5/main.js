@@ -1559,10 +1559,10 @@ function desiredCamera() {
   if ((state.camMode === 'CUE' || cpuCam) && cue && !watching) {
     const dirx = Math.sin(state.aim);
     const dirz = -Math.cos(state.aim);
-    const dist = portrait ? 2.15 : 2.45;
+    const dist = portrait ? 2.62 : 2.78;
     return {
       x: cue.x - dirx * dist,
-      y: 0.58,
+      y: 0.62,
       z: cue.z - dirz * dist,
       lx: cue.x + dirx * 3.1,
       ly: 0.08,
