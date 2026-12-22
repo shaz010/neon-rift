@@ -528,24 +528,25 @@ ghost.visible = false;
 scene.add(ghost);
 
 const cueGroup = new THREE.Group();
-const cueButt = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.038, 0.72, 16), new THREE.MeshPhysicalMaterial({ color: 0x1a120e, roughness: 0.32, metalness: 0.08, clearcoat: 0.6 }));
-const cueSplice = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.08, 16), new THREE.MeshPhysicalMaterial({ color: 0xc4a46a, roughness: 0.3, metalness: 0.35, clearcoat: 0.4 }));
-const cueShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.024, 1.18, 16), new THREE.MeshPhysicalMaterial({ color: 0xe8d2a8, roughness: 0.38, metalness: 0.04, clearcoat: 0.28 }));
+// Local -Z points at the cue ball; local +Z runs back toward the player/camera.
+const cueTip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.011, 0.016, 12), new THREE.MeshStandardMaterial({ color: 0x3a78c4, roughness: 0.62 }));
 const cueFerrule = new THREE.Mesh(
   new THREE.CylinderGeometry(0.012, 0.012, 0.028, 12),
   brassMat.clone()
 );
-const cueTip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.016, 12), new THREE.MeshStandardMaterial({ color: 0x3a78c4, roughness: 0.62 }));
+const cueShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.012, 1.18, 16), new THREE.MeshPhysicalMaterial({ color: 0xe8d2a8, roughness: 0.38, metalness: 0.04, clearcoat: 0.28 }));
+const cueSplice = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.026, 0.08, 16), new THREE.MeshPhysicalMaterial({ color: 0xc4a46a, roughness: 0.3, metalness: 0.35, clearcoat: 0.4 }));
+const cueButt = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.028, 0.72, 16), new THREE.MeshPhysicalMaterial({ color: 0x1a120e, roughness: 0.32, metalness: 0.08, clearcoat: 0.6 }));
 cueButt.rotation.x = Math.PI / 2;
 cueSplice.rotation.x = Math.PI / 2;
 cueShaft.rotation.x = Math.PI / 2;
 cueFerrule.rotation.x = Math.PI / 2;
 cueTip.rotation.x = Math.PI / 2;
-cueButt.position.z = 1.18;
-cueSplice.position.z = 0.78;
-cueShaft.position.z = 0.16;
-cueFerrule.position.z = -0.45;
-cueTip.position.z = -0.472;
+cueTip.position.z = -0.008;
+cueFerrule.position.z = 0.014;
+cueShaft.position.z = 0.618;
+cueSplice.position.z = 1.248;
+cueButt.position.z = 1.648;
 cueGroup.add(cueButt, cueSplice, cueShaft, cueFerrule, cueTip);
 cueGroup.visible = false;
 scene.add(cueGroup);
@@ -1466,7 +1467,7 @@ function updateCueMesh(dt) {
     const u = Math.min(1, state.strikeT / STRIKE_MS);
     const ease = u * u;
     const pull = (state._strike ? state._strike.power : 0.5) * 0.42;
-    const back = R + 0.08 + pull * (1 - ease);
+    const back = R + 0.03 + pull * (1 - ease);
     placeCueMesh(cue, state._strike ? state._strike.angle : state.aim, back, 1);
     if (state.strikeT >= STRIKE_MS) {
       const s = state._strike;
@@ -1478,7 +1479,7 @@ function updateCueMesh(dt) {
   }
   if (state.cueFade > 0) {
     state.cueFade -= dt;
-    if (cue) placeCueMesh(cue, state.aim, R + 0.06, Math.max(0, state.cueFade / 0.28));
+    if (cue) placeCueMesh(cue, state.aim, R + 0.01, Math.max(0, state.cueFade / 0.28));
     if (state.cueFade <= 0) cueGroup.visible = false;
     return;
   }
@@ -1492,7 +1493,7 @@ function updateCueMesh(dt) {
     const showPlayer = !modeFlags().duel || state.turn === 'PLAYER';
     if ((showPlayer || showCpu) && !moving()) {
       const pull = pulling ? state.power * 0.42 : 0;
-      placeCueMesh(cue, state.aim, R + 0.10 + pull, 1);
+      placeCueMesh(cue, state.aim, R + 0.03 + pull, 1);
       return;
     }
   }
@@ -1504,7 +1505,7 @@ function placeCueMesh(cue, angle, back, opacity) {
   const dirx = Math.sin(angle);
   const dirz = -Math.cos(angle);
   cueGroup.position.set(cue.x - dirx * back, R + 0.03, cue.z - dirz * back);
-  cueGroup.rotation.set(0.08, Math.atan2(dirx, dirz), 0);
+  cueGroup.rotation.set(0.08, Math.atan2(-dirx, -dirz), 0);
   cueGroup.traverse((obj) => {
     if (obj.material) {
       obj.material.transparent = opacity < 0.99;
@@ -1559,15 +1560,15 @@ function desiredCamera() {
   if ((state.camMode === 'CUE' || cpuCam) && cue && !watching) {
     const dirx = Math.sin(state.aim);
     const dirz = -Math.cos(state.aim);
-    const dist = portrait ? 2.62 : 2.78;
+    const dist = portrait ? 2.48 : 2.64;
     return {
       x: cue.x - dirx * dist,
-      y: 0.62,
+      y: 1.18,
       z: cue.z - dirz * dist,
-      lx: cue.x + dirx * 3.1,
-      ly: 0.08,
-      lz: cue.z + dirz * 3.1,
-      fov: portrait ? 50 : 44,
+      lx: cue.x + dirx * 2.6,
+      ly: 0.06,
+      lz: cue.z + dirz * 2.6,
+      fov: portrait ? 48 : 42,
     };
   }
   if (watching || state.camMode === '3D' || cpuCam) {
