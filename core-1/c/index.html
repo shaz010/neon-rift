@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141c28">
+<title>BOOST RAM</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="stylesheet" href="../shared/ui.css">
+<script type="importmap">
+{ "imports": { "three": "../shared/vendor/three.module.min.js" } }
+</script>
+</head>
+<body data-mode="run" data-sample="c">
+<canvas id="c"></canvas>
+<canvas id="paint"></canvas>
+<div id="vignette"></div>
+<div id="hurt"></div>
+<div id="hud">
+  <button id="back" data-press="back" type="button">BACK</button>
+  <div id="scorebox"><span>SCORE</span><b id="score">0</b></div>
+  <button id="restart" data-press="restart" type="button">RESTART</button>
+  <div id="meta"><span id="clock">0:48</span><span id="hull"></span></div>
+  <div id="tempo"></div>
+  <div id="call"></div>
+</div>
+<div id="locks"></div>
+<p id="line" class="show"></p>
+<div id="meter"><i></i></div>
+<div id="end">
+  <div class="kicker">SCORE</div>
+  <b id="end-score">0</b>
+  <p id="end-note"></p>
+  <button data-press="restart" type="button">RESTART</button>
+  <button data-press="back" type="button">BACK</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

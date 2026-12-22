@@ -1,0 +1,14 @@
+{
+  "name": "VB4 Velocity Billiards",
+  "short_name": "VB4",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#1a0c09",
+  "theme_color": "#1a0c09",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
