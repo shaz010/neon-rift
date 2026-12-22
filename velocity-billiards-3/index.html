@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VB3">
+<meta name="theme-color" content="#07140f">
+<title>VB3 · Velocity Billiards</title>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; height: 100dvh; background: #07140f; color: #f3e2c4;
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: none; overscroll-behavior: none;
+  font-family: Palatino, "Iowan Old Style", Georgia, serif;
+  -webkit-user-select: none; user-select: none;
+}
+canvas { position: fixed; z-index: 0; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#hud { position: fixed; z-index: 5; inset: 0; pointer-events: none; }
+#badge {
+  position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top));
+  font: 700 26px/1 Palatino, Georgia, serif; letter-spacing: 0.04em; color: #f6e2b8;
+}
+#meta {
+  position: absolute; right: 14px; top: calc(12px + env(safe-area-inset-top));
+  text-align: right; color: #f0d7a2; font: 700 14px/1.35 Palatino, Georgia, serif;
+}
+#rivalscore { margin-top: 2px; }
+#modes {
+  pointer-events: auto; position: absolute; left: 14px; top: calc(68px + env(safe-area-inset-top));
+  min-height: 28px; padding: 0 10px; border: 1px solid #c4a06a; border-radius: 999px;
+  background: rgba(10, 22, 18, 0.72); color: #f6e2b8; font: 700 11px/1 Palatino, Georgia, serif; letter-spacing: 0.08em;
+}
+#rack {
+  position: absolute; left: 92px; top: calc(74px + env(safe-area-inset-top));
+  color: #e7d3a4; font: 700 12px/1 Palatino, Georgia, serif; letter-spacing: 0.08em;
+}
+#momentum {
+  display: none; position: absolute; left: 14px; right: 14px; bottom: calc(78px + env(safe-area-inset-bottom));
+  height: 6px; border: 1px solid rgba(224, 181, 106, 0.55); background: rgba(8, 16, 14, 0.45);
+}
+#momfill { display: block; height: 100%; width: 40%; background: #e0b56a; }
+#power {
+  position: absolute; left: 18px; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
+  height: 10px; border: 1px solid #c4a06a; border-radius: 999px; background: rgba(8, 16, 14, 0.5);
+}
+#powerfill { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #c4a06a, #f0d7a2); }
+#banner {
+  position: absolute; left: 0; right: 0; top: 22%;
+  text-align: center; font: italic 700 20px Palatino, Georgia, serif; color: #f6e7c4;
+  opacity: 0;
+}
+#banner.show { opacity: 1; }
+#start {
+  position: fixed; z-index: 6; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+  padding: 0 16px calc(26px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(7, 16, 12, 0.05), rgba(7, 16, 12, 0.5));
+}
+body.playing #start { display: none; }
+#start h1 { margin: 0 0 8px; font: 700 68px/0.9 Palatino, Georgia, serif; color: #f6e7c4; }
+#modeset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 100%); margin-bottom: 10px; }
+#modeset button, #playbtn {
+  pointer-events: auto; min-height: 42px; border: 1px solid #c4a06a; border-radius: 999px;
+  background: rgba(12, 24, 18, 0.78); color: #f6e2b8; font: 700 13px/1 Palatino, Georgia, serif;
+}
+#modeset button.on { background: rgba(196, 150, 78, 0.34); }
+#playbtn { min-width: 120px; font-size: 16px; letter-spacing: 0.08em; }
+#offline { margin: 10px 0 0; color: #d7f0c8; font: 700 12px/1 Palatino, Georgia, serif; letter-spacing: 0.08em; opacity: 0; }
+#offline.show { opacity: 0.95; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="badge">VB3 · A</div>
+  <div id="rack"></div>
+  <div id="meta"><div id="score">0</div><div id="mult">1×</div><div id="rivalscore">RIVAL 0</div></div>
+  <button id="modes" type="button">MODES</button>
+  <div id="banner"></div>
+  <div id="momentum"><b id="momfill"></b></div>
+  <div id="power"><b id="powerfill"></b></div>
+</div>
+<div id="start">
+  <h1>VB3</h1>
+  <div id="modeset">
+    <button type="button" data-mode="A" class="on">A · Bank</button>
+    <button type="button" data-mode="B">B · Flow</button>
+    <button type="button" data-mode="C">C · Duel</button>
+    <button type="button" data-mode="D">D · Crown Mix</button>
+  </div>
+  <button id="playbtn" type="button">PLAY</button>
+  <p id="offline">OFFLINE READY ✓</p>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./main.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then(() => navigator.serviceWorker.ready).then(() => {
+    document.getElementById('offline').classList.add('show');
+    window.__OFFLINE_READY = true;
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

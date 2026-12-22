@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VB4">
+<meta name="theme-color" content="#1a0c09">
+<title>VB4 · Velocity Billiards</title>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; height: 100dvh; background: #1a0c09; color: #f6ead4;
+  overflow: hidden; position: fixed; inset: 0;
+  touch-action: none; overscroll-behavior: none;
+  font-family: Palatino, "Iowan Old Style", Georgia, serif;
+  -webkit-user-select: none; user-select: none;
+}
+canvas { position: fixed; z-index: 0; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#hud { position: fixed; z-index: 5; inset: 0; pointer-events: none; }
+#badge {
+  position: absolute; left: 14px; top: calc(10px + env(safe-area-inset-top));
+  font: 700 24px/1 Palatino, Georgia, serif; letter-spacing: 0.04em; color: #f6e7c8;
+  text-shadow: 0 1px 0 rgba(42, 18, 10, 0.45);
+}
+#meta {
+  position: absolute; right: 14px; top: calc(10px + env(safe-area-inset-top));
+  text-align: right; color: #f0d7a8; font: 700 12px/1.35 Palatino, Georgia, serif; letter-spacing: 0.08em;
+}
+#meta b { font-size: 16px; letter-spacing: 0.02em; color: #f8edd8; }
+#rivalscore { margin-top: 2px; color: #e7b2a2; letter-spacing: 0.06em; }
+#toprow {
+  position: absolute; left: 14px; top: calc(42px + env(safe-area-inset-top));
+  display: flex; gap: 6px; align-items: center;
+}
+#modes, #ontarget, #spin button, #modeset button, #playbtn, #modecard button {
+  border: 1px solid #c6a15e; border-radius: 999px;
+  background: rgba(28, 14, 10, 0.78); color: #f6e7c8;
+  font: 700 11px/1 Palatino, Georgia, serif; letter-spacing: 0.08em;
+}
+#modes {
+  pointer-events: auto; min-height: 28px; padding: 0 12px;
+}
+body:not(.playing) #modes,
+body:not(.playing) #ontarget,
+body:not(.playing) #spin,
+body:not(.playing) #cue,
+body:not(.playing) #momentum,
+body:not(.playing) #rivalscore { display: none; }
+#ontarget {
+  min-height: 28px; padding: 7px 10px;
+  background: rgba(48, 28, 16, 0.72); color: #f3e2c0;
+}
+#rack {
+  position: absolute; left: 14px; top: calc(78px + env(safe-area-inset-top));
+  color: #e7d3a4; font: 700 11px/1 Palatino, Georgia, serif; letter-spacing: 0.1em;
+}
+#momentum {
+  display: none; position: absolute; left: 14px; right: 72px;
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  height: 6px; border: 1px solid rgba(198, 161, 94, 0.55); background: rgba(20, 10, 8, 0.45);
+}
+#momfill { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, #0e6a4c, #e0b56a); }
+#banner {
+  position: absolute; left: 0; right: 0; top: 18%;
+  text-align: center; font: italic 700 18px Palatino, Georgia, serif; color: #f6ead4;
+  opacity: 0; text-shadow: 0 1px 0 rgba(20, 8, 6, 0.4);
+}
+#banner.show { opacity: 1; }
+#spin {
+  pointer-events: auto; position: absolute; left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex; gap: 4px; z-index: 6;
+}
+#spin button { pointer-events: auto; min-height: 32px; padding: 0 9px; }
+#spin button.on { background: rgba(198, 154, 78, 0.42); color: #fff6e4; }
+#cue {
+  pointer-events: auto; position: absolute; right: 10px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 46px; height: min(46vh, 392px);
+  touch-action: none; z-index: 6;
+}
+#cuetrack {
+  position: absolute; left: 7px; right: 7px; top: 0; bottom: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(62, 36, 22, 0.35), rgba(18, 10, 8, 0.72));
+  border: 1px solid rgba(214, 176, 106, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(90, 52, 28, 0.45), 0 8px 18px rgba(12, 6, 4, 0.28);
+  overflow: hidden;
+}
+#cuecancel {
+  position: absolute; left: 3px; right: 3px; top: 8%; height: 1px;
+  background: rgba(240, 214, 170, 0.35); pointer-events: none;
+}
+#cuebutt {
+  position: absolute; left: 2px; right: 2px; top: 3px; height: 58%;
+  pointer-events: none;
+}
+#cueshaft {
+  position: absolute; left: 50%; top: 0; bottom: 36%; width: 5px; margin-left: -2.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f0d7b0 0%, #c4956a 18%, #8a5a34 70%, #5c3a22 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 210, 0.25);
+}
+#cuegrip {
+  position: absolute; left: 1px; right: 1px; bottom: 0; height: 42%; border-radius: 10px;
+  background:
+    linear-gradient(90deg, #3a2216 0%, #a87848 16%, #6b4228 34%, #f0dcc0 50%, #6a4328 66%, #d7b56a 84%, #3a2216 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 210, 0.4), 0 6px 8px rgba(0, 0, 0, 0.28);
+}
+#cuepct {
+  position: absolute; left: 0; right: 0; bottom: 2px; text-align: center;
+  font: 700 10px/1 Palatino, Georgia, serif; color: #f0d7a8; letter-spacing: 0.04em;
+}
+#start {
+  position: fixed; z-index: 7; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+  padding: 0 16px calc(22px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(26, 12, 9, 0.02) 40%, rgba(26, 12, 9, 0.55));
+}
+body.playing #start { display: none; }
+#start h1 { margin: 0; font: 700 64px/0.9 Palatino, Georgia, serif; color: #f6ead4; }
+#start .edition {
+  margin: 4px 0 12px; color: #e7c98a; font: 700 11px/1 Palatino, Georgia, serif; letter-spacing: 0.22em;
+}
+#modeset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 100%); margin-bottom: 10px; }
+#modeset button, #playbtn { pointer-events: auto; min-height: 42px; font-size: 13px; }
+#modeset button.on { background: rgba(198, 150, 78, 0.38); }
+#playbtn { min-width: 132px; font-size: 16px; letter-spacing: 0.12em; }
+#offline { margin: 10px 0 0; color: #d5ebc4; font: 700 12px/1 Palatino, Georgia, serif; letter-spacing: 0.08em; opacity: 0; }
+#offline.show { opacity: 0.95; }
+#modepop {
+  display: none; position: fixed; z-index: 9; inset: 0;
+  background: rgba(22, 10, 8, 0.46);
+  align-items: center; justify-content: center;
+  padding: 24px;
+}
+#modepop.show { display: flex; }
+#modecard {
+  width: min(300px, 100%);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding: 14px; border-radius: 18px;
+  background: rgba(32, 16, 12, 0.94);
+  border: 1px solid rgba(214, 176, 106, 0.7);
+  box-shadow: 0 16px 40px rgba(10, 4, 2, 0.4);
+}
+#modecard button { min-height: 46px; font-size: 13px; }
+#modecard button.on { background: rgba(198, 150, 78, 0.46); color: #fff8ea; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="badge">VB4 · A</div>
+  <div id="meta">
+    <div>SCORE <b id="score">0</b></div>
+    <div>BREAK <b id="breakscore">0</b></div>
+    <div id="rivalscore">RIVAL 0</div>
+  </div>
+  <div id="toprow">
+    <button id="modes" type="button">MODES</button>
+    <div id="ontarget">ON: RED</div>
+  </div>
+  <div id="rack"></div>
+  <div id="banner"></div>
+  <div id="momentum"><b id="momfill"></b></div>
+  <div id="spin">
+    <button type="button" data-spin="FOLLOW">FOLLOW</button>
+    <button type="button" data-spin="STUN" class="on">STUN</button>
+    <button type="button" data-spin="SCREW">SCREW</button>
+  </div>
+  <div id="cue" aria-label="Cue power">
+    <div id="cuetrack">
+      <div id="cuecancel"></div>
+      <div id="cuebutt">
+        <i id="cueshaft"></i>
+        <i id="cuegrip"></i>
+      </div>
+    </div>
+    <div id="cuepct">0</div>
+  </div>
+</div>
+<div id="modepop">
+  <div id="modecard" role="dialog" aria-label="Modes">
+    <button type="button" data-jump="A">A · Bank</button>
+    <button type="button" data-jump="B">B · Flow</button>
+    <button type="button" data-jump="C">C · Duel</button>
+    <button type="button" data-jump="D">D · Crown Mix</button>
+  </div>
+</div>
+<div id="start">
+  <h1>VB4</h1>
+  <p class="edition">SPEED-SNOOKER</p>
+  <div id="modeset">
+    <button type="button" data-mode="A" class="on">A · Bank</button>
+    <button type="button" data-mode="B">B · Flow</button>
+    <button type="button" data-mode="C">C · Duel</button>
+    <button type="button" data-mode="D">D · Crown Mix</button>
+  </div>
+  <button id="playbtn" type="button">PLAY</button>
+  <p id="offline">OFFLINE READY ✓</p>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./main.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then(() => navigator.serviceWorker.ready).then(() => {
+    document.getElementById('offline').classList.add('show');
+    window.__OFFLINE_READY = true;
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
