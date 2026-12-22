@@ -1975,8 +1975,8 @@ function parkExcept(keepIds) {
     showBall(b);
     b.vx = 0; b.vz = 0; b.wx = 0; b.wy = 0; b.wz = 0;
     b.pending = false;
-    b.x = -1.85 + (i % 6) * 0.68;
-    b.z = 4.42;
+    b.x = 8.4 + (i % 4) * 0.4;
+    b.z = 8.4 + Math.floor(i / 4) * 0.4;
     i++;
   }
 }
