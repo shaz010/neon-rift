@@ -602,21 +602,19 @@ function addJaw(x, z, yaw) {
 
 pockets.forEach((p) => {
   const plate = new THREE.Mesh(
-    new THREE.TorusGeometry(p.corner ? 0.20 : 0.16, 0.028, 10, 28),
+    new THREE.RingGeometry(p.wellR + 0.004, p.wellR + (p.corner ? 0.078 : 0.066), 36),
     pocketBrass
   );
-  const px = p.x + Math.sign(p.x) * (p.corner ? 0.18 : 0.22);
-  const pz = p.corner ? p.z + Math.sign(p.z) * 0.18 : p.z;
-  plate.rotation.x = Math.PI / 2;
-  plate.position.set(px, 0.205, pz);
+  plate.rotation.x = -Math.PI / 2;
+  plate.position.set(p.x, 0.026, p.z);
   plate.castShadow = true;
+  plate.receiveShadow = true;
   scene.add(plate);
   const plateLip = new THREE.Mesh(
-    new THREE.TorusGeometry(p.wellR + 0.022, 0.011, 8, 28),
+    new THREE.CylinderGeometry(p.wellR + (p.corner ? 0.078 : 0.066), p.wellR + (p.corner ? 0.078 : 0.066), 0.012, 36, 1, true),
     pocketBrass
   );
-  plateLip.rotation.x = Math.PI / 2;
-  plateLip.position.set(p.x, 0.028, p.z);
+  plateLip.position.set(p.x, 0.02, p.z);
   scene.add(plateLip);
 
   const well = new THREE.Mesh(
@@ -625,29 +623,36 @@ pockets.forEach((p) => {
   );
   well.position.set(p.x, -0.24, p.z);
   scene.add(well);
-  const mouth = new THREE.Mesh(new THREE.CircleGeometry(p.wellR + 0.01, 28), wellMat);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(p.wellR + 0.004, 28), wellMat);
   mouth.rotation.x = -Math.PI / 2;
   mouth.position.set(p.x, 0.012, p.z);
   scene.add(mouth);
   const cavity = new THREE.Mesh(
-    new THREE.CylinderGeometry(p.wellR + 0.035, p.wellR + 0.02, 0.22, 24, 1, true),
+    new THREE.CylinderGeometry(p.wellR + 0.02, p.wellR + 0.01, 0.22, 24, 1, true),
     wellMat
   );
   cavity.position.set(p.x, -0.04, p.z);
   scene.add(cavity);
 
   const liner = new THREE.Mesh(
-    new THREE.CylinderGeometry(p.wellR + 0.028, p.wellR + 0.012, 0.18, 28, 1, true),
+    new THREE.CylinderGeometry(p.wellR + 0.018, p.wellR + 0.01, 0.16, 28, 1, true),
     leatherMat
   );
-  liner.position.set(p.x, -0.05, p.z);
+  liner.position.set(p.x, -0.04, p.z);
   scene.add(liner);
+  const leatherRing = new THREE.Mesh(
+    new THREE.RingGeometry(p.wellR + 0.002, p.wellR + 0.02, 32),
+    leatherMat
+  );
+  leatherRing.rotation.x = -Math.PI / 2;
+  leatherRing.position.set(p.x, 0.02, p.z);
+  scene.add(leatherRing);
   const stitch = new THREE.Mesh(
-    new THREE.TorusGeometry(p.wellR + 0.018, 0.007, 6, 28),
+    new THREE.RingGeometry(p.wellR + 0.018, p.wellR + 0.026, 32),
     stitchMat
   );
-  stitch.rotation.x = Math.PI / 2;
-  stitch.position.set(p.x, 0.018, p.z);
+  stitch.rotation.x = -Math.PI / 2;
+  stitch.position.set(p.x, 0.022, p.z);
   scene.add(stitch);
 
   if (p.corner) {
@@ -1363,36 +1368,76 @@ function hitKnuckles(b) {
   }
 }
 
-function pocketGapX(b) {
-  return pockets.some((p) => p.corner
-    ? Math.abs(b.z - p.z) < 0.46 && Math.sign(b.x) === Math.sign(p.x)
-    : Math.abs(b.z - p.z) < 0.30 && Math.sign(b.x) === Math.sign(p.x));
+function pocketMouth(b) {
+  for (const p of pockets) {
+    if (p.corner) {
+      const open = CORNER_GAP - R * 0.35;
+      if (Math.abs(b.x - p.x) < open && Math.abs(b.z - p.z) < open) return p;
+    } else if (Math.sign(b.x || p.x) === Math.sign(p.x)
+      && Math.abs(b.x) > HALF_W - 0.30
+      && Math.abs(b.z - p.z) < MIDDLE_GAP - R * 0.2) {
+      return p;
+    }
+  }
+  return null;
 }
-function pocketGapZ(b) {
-  return pockets.some((p) => p.corner && Math.abs(b.x - p.x) < 0.46 && Math.sign(b.z) === Math.sign(p.z));
+function bounceRail(b, axis, sign, limit) {
+  if (axis === 'x') {
+    b.x = sign * limit;
+    b.vx = -Math.abs(b.vx) * E_RAIL * sign;
+    b.vz += b.wy * R * 0.18 * sign;
+  } else {
+    b.z = sign * limit;
+    b.vz = -Math.abs(b.vz) * E_RAIL * sign;
+    b.vx -= b.wy * R * 0.18 * sign;
+  }
+  b.wy *= 0.72;
 }
 function hitRails(b) {
-  const mouth = inMouth(b);
-  if (mouth || pocketGapX(b) || pocketGapZ(b)) {
-    const n = nearestPocket(b);
-    if (n.d >= n.p.drop) {
-      const lx = HALF_W + 0.03;
-      const lz = HALF_L + 0.03;
-      if (b.x > lx) { b.x = lx; b.vx = -Math.abs(b.vx) * E_RAIL; }
-      if (b.x < -lx) { b.x = -lx; b.vx = Math.abs(b.vx) * E_RAIL; }
-      if (b.z > lz) { b.z = lz; b.vz = -Math.abs(b.vz) * E_RAIL; }
-      if (b.z < -lz) { b.z = -lz; b.vz = Math.abs(b.vz) * E_RAIL; }
-    }
-    return;
-  }
+  const mouth = pocketMouth(b);
   const lx = limX();
   const lz = limZ();
   let hit = false;
   let impact = 0;
-  if (b.x > lx) { impact = Math.max(impact, Math.abs(b.vx)); b.x = lx; b.vx = -Math.abs(b.vx) * E_RAIL; b.vz += b.wy * R * 0.18; b.wy *= 0.72; hit = true; }
-  if (b.x < -lx) { impact = Math.max(impact, Math.abs(b.vx)); b.x = -lx; b.vx = Math.abs(b.vx) * E_RAIL; b.vz -= b.wy * R * 0.18; b.wy *= 0.72; hit = true; }
-  if (b.z < -lz) { impact = Math.max(impact, Math.abs(b.vz)); b.z = -lz; b.vz = Math.abs(b.vz) * E_RAIL; b.vx += b.wy * R * 0.18; b.wy *= 0.72; hit = true; }
-  if (b.z > lz) { impact = Math.max(impact, Math.abs(b.vz)); b.z = lz; b.vz = -Math.abs(b.vz) * E_RAIL; b.vx -= b.wy * R * 0.18; b.wy *= 0.72; hit = true; }
+  if (!mouth) {
+    if (b.x > lx) { impact = Math.max(impact, Math.abs(b.vx)); bounceRail(b, 'x', 1, lx); hit = true; }
+    if (b.x < -lx) { impact = Math.max(impact, Math.abs(b.vx)); bounceRail(b, 'x', -1, lx); hit = true; }
+    if (b.z < -lz) { impact = Math.max(impact, Math.abs(b.vz)); bounceRail(b, 'z', -1, lz); hit = true; }
+    if (b.z > lz) { impact = Math.max(impact, Math.abs(b.vz)); bounceRail(b, 'z', 1, lz); hit = true; }
+  } else {
+    const n = nearestPocket(b);
+    if (n.d >= n.p.drop) {
+      const outerX = HALF_W - R * 0.15;
+      const outerZ = HALF_L - R * 0.15;
+      if (mouth.corner) {
+        if (Math.sign(b.x) === Math.sign(mouth.x) && Math.abs(b.x) > outerX && Math.abs(b.z - mouth.z) >= CORNER_GAP - R * 0.35) {
+          impact = Math.max(impact, Math.abs(b.vx));
+          bounceRail(b, 'x', Math.sign(mouth.x), lx);
+          hit = true;
+        }
+        if (Math.sign(b.z) === Math.sign(mouth.z) && Math.abs(b.z) > outerZ && Math.abs(b.x - mouth.x) >= CORNER_GAP - R * 0.35) {
+          impact = Math.max(impact, Math.abs(b.vz));
+          bounceRail(b, 'z', Math.sign(mouth.z), lz);
+          hit = true;
+        }
+      } else {
+        if (b.z > lz) { impact = Math.max(impact, Math.abs(b.vz)); bounceRail(b, 'z', 1, lz); hit = true; }
+        if (b.z < -lz) { impact = Math.max(impact, Math.abs(b.vz)); bounceRail(b, 'z', -1, lz); hit = true; }
+      }
+      const escapeX = HALF_W + 0.01;
+      const escapeZ = HALF_L + 0.01;
+      if (b.x > escapeX) { b.x = escapeX; b.vx = -Math.abs(b.vx) * E_RAIL; hit = true; }
+      if (b.x < -escapeX) { b.x = -escapeX; b.vx = Math.abs(b.vx) * E_RAIL; hit = true; }
+      if (b.z > escapeZ) { b.z = escapeZ; b.vz = -Math.abs(b.vz) * E_RAIL; hit = true; }
+      if (b.z < -escapeZ) { b.z = -escapeZ; b.vz = Math.abs(b.vz) * E_RAIL; hit = true; }
+    }
+  }
+  if (!mouth) {
+    if (b.x > lx) { b.x = lx; hit = true; }
+    if (b.x < -lx) { b.x = -lx; hit = true; }
+    if (b.z > lz) { b.z = lz; hit = true; }
+    if (b.z < -lz) { b.z = -lz; hit = true; }
+  }
   if (!hit) return;
   railThump(Math.min(1.2, impact / 8));
   if (modeFlags().bank && state.turn === 'PLAYER' && state.shotLive) {
@@ -1922,7 +1967,7 @@ function desiredCamera() {
   if (watching || state.camMode === '3D' || cpuCam) {
     return { x: portrait ? 4.8 : 5.8, y: 8.4, z: portrait ? 7.6 : 7.2, lx: 0, ly: 0.05, lz: -0.15, fov: portrait ? 40 : 36 };
   }
-  return { x: 0, y: 16.5, z: 0.4, lx: 0, ly: 0, lz: 0, fov: 34 };
+  return { x: 0, y: 16.5, z: 0.55, lx: 0, ly: 0, lz: 0, fov: 34 };
 }
 
 function cameraBasis() {
@@ -1951,6 +1996,7 @@ function updateCamera(dt) {
   camera.up.set(0, 1, 0);
   camera.position.set(camRig.x, camRig.y, camRig.z);
   camera.lookAt(camRig.lx, camRig.ly, camRig.lz);
+  camera.up.set(0, 1, 0);
   camera.updateProjectionMatrix();
 }
 
@@ -2025,11 +2071,12 @@ function sync() {
 }
 
 function resize() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  const w = Math.max(1, window.innerWidth || 390);
+  const h = Math.max(1, window.innerHeight || 844);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4));
   renderer.setSize(w, h, false);
-  camera.aspect = w / Math.max(1, h);
+  camera.aspect = w / h;
+  camera.up.set(0, 1, 0);
   updateCamera(1);
 }
 resize();
@@ -2281,6 +2328,8 @@ function applyVariant(id) {
   }
   syncVariantButtons();
   hud();
+  resize();
+  updateCamera(1);
   sync();
 }
 document.querySelectorAll('[data-variant]').forEach((btn) => {
