@@ -1,4 +1,4 @@
-const CACHE = 'vb9-offline-v1';
+const CACHE = 'vb9-offline-v2';
 const PRECACHE = [
   './',
   './index.html',

@@ -37,8 +37,9 @@ const CUE_DIST = 4.28;
 const CUE_ELEV = 31 * Math.PI / 180;
 const SPIN_DIST = 1.08;
 const SPIN_ELEV = 22 * Math.PI / 180;
-const TOP_ELEV = 84 * Math.PI / 180;
-const SHOT_ELEV = 72 * Math.PI / 180;
+const TOP_ELEV = 80 * Math.PI / 180;
+const SHOT_ELEV = 71 * Math.PI / 180;
+const FOLLOW_MOVE = 0.05;
 const SHOT_CAM_SEC = 0.22;
 const AIM_Y = R;
 const CAM_Y_MIN = 2.2;
@@ -1699,7 +1700,7 @@ function firstBallHit(x, z, dirx, dirz, ignore) {
 function predictAim() {
   const cue = cueBall() || cueBallAny();
   const aiming = cue && cue.live && !cue.dropping && !moving() && !state.striking && !state.shotLive
-    && state.followThrough <= 0 && state.cueFade <= 0;
+    && state.followThrough <= 0 && state.cueFade <= 0 && !state.spinZoom;
   if (!aiming) { hideAim(); return; }
   const dirx = Math.sin(state.aim);
   const dirz = -Math.cos(state.aim);
@@ -2052,6 +2053,9 @@ function orbitPose(fx, fy, fz, yaw, elev, dist, lookX, lookY, lookZ, fov) {
     lx: lookX, ly: lookY, lz: lookZ, fov,
   };
 }
+function onTable(b) {
+  return Math.abs(b.x) <= HALF_W + 0.7 && Math.abs(b.z) <= HALF_L + 0.7;
+}
 function trackingFocus() {
   const cue = cueBallAny();
   const cueX = cue && (cue.live || cue.dropping) ? cue.x : state.trackCueX;
@@ -2066,65 +2070,88 @@ function trackingFocus() {
     if (z < minZ) minZ = z;
     if (z > maxZ) maxZ = z;
   };
-  include(cueX + state.shotDirX * 0.55, cueZ + state.shotDirZ * 0.55);
+  include(cueX, cueZ);
   let obj = state.firstHit ? ballById(state.firstHit) : null;
   if (obj && !(obj.live || obj.dropping)) obj = null;
+  if (!obj) {
+    const liveCue = cueBallAny();
+    if (liveCue && (liveCue.live || liveCue.dropping)) {
+      const aimHit = firstBallHit(liveCue.x, liveCue.z, state.shotDirX, state.shotDirZ, liveCue);
+      if (aimHit.hitBall) obj = aimHit.hitBall;
+    }
+  }
+  if (obj && onTable(obj)) include(obj.x, obj.z);
   for (const b of balls) {
-    if (!(b.live || b.dropping)) continue;
-    const active = b.cue || b.dropping || speedOf(b) > STOP_SPEED || b === obj;
-    if (!active && b !== obj) continue;
+    if (!(b.live || b.dropping) || !onTable(b)) continue;
+    const movingBall = speedOf(b) > FOLLOW_MOVE || b.dropping || (b.travel || 0) > 0.04;
+    if (!b.cue && !movingBall && b !== obj) continue;
     include(b.x, b.z);
     if (b.dropping && b.dropPocket) include(b.dropPocket.x, b.dropPocket.z);
     const sp = speedOf(b);
-    if (sp > STOP_SPEED) {
-      const look = Math.min(2.4, sp * 0.28);
-      include(b.x + (b.vx / sp) * look, b.z + (b.vz / sp) * look);
+    if (sp > FOLLOW_MOVE || b === obj) {
       const n = nearestPocket(b);
-      if (n.d < 1.8) include(n.p.x, n.p.z);
+      const toward = sp > FOLLOW_MOVE
+        ? ((n.p.x - b.x) * b.vx + (n.p.z - b.z) * b.vz) / Math.max(sp * Math.max(n.d, 0.001), 0.001)
+        : 0;
+      if (n.d < 1.7 || toward > 0.55) include(n.p.x, n.p.z);
     }
   }
-  if (!obj) {
-    include(cueX + state.shotDirX * 1.6, cueZ + state.shotDirZ * 1.6);
-  }
-  const pad = 0.42;
+  const pad = 0.52;
   minX -= pad; maxX += pad; minZ -= pad; maxZ += pad;
+  const w = Math.max(0.9, maxX - minX);
+  const h = Math.max(0.9, maxZ - minZ);
   return {
     x: (minX + maxX) * 0.5,
     z: (minZ + maxZ) * 0.5,
-    w: Math.max(1.15, maxX - minX),
-    h: Math.max(1.35, maxZ - minZ),
+    w, h,
+    span: Math.max(w, h, Math.hypot(w, h) * 0.72),
     cueX, cueZ, ball: obj,
   };
 }
+function followFov() {
+  return camera.aspect < 0.85 ? 40 : 36;
+}
+function minFollowDist() {
+  const fov = followFov() * Math.PI / 180;
+  const halfH = Math.tan(fov * 0.5) * Math.max(0.35, camera.aspect);
+  return (TABLE_W * 0.62) / (2 * halfH);
+}
 function topFitDist() {
   const portrait = camera.aspect < 0.85;
-  const fov = (portrait ? 40 : 36) * Math.PI / 180;
+  const fov = (portrait ? 38 : 36) * Math.PI / 180;
   const halfV = Math.tan(fov * 0.5);
   const halfH = halfV * Math.max(0.35, camera.aspect);
-  const needX = HALF_W + 0.78;
-  const needZ = HALF_L + 0.92;
-  const height = Math.max(needZ / halfV, needX / halfH) * 1.06;
+  const needX = HALF_W + 0.62;
+  const needZ = HALF_L + 0.78;
+  const usableV = portrait ? 0.70 : 0.86;
+  const usableH = portrait ? 0.78 : 0.88;
+  const height = Math.max(needZ / (halfV * usableV), needX / (halfH * usableH)) * 1.04;
   return height / Math.sin(TOP_ELEV);
+}
+function topPose() {
+  const portrait = camera.aspect < 0.85;
+  const dist = topFitDist();
+  const lookZ = portrait ? 0.18 : 0.06;
+  return orbitPose(0, 0.02, 0, 0, TOP_ELEV, dist, 0, 0.02, lookZ, portrait ? 38 : 36);
 }
 function trackPose() {
   const focus = trackingFocus();
   const elev = SHOT_ELEV;
-  const portrait = camera.aspect < 0.85;
-  const fov = portrait ? 40 : 36;
+  const fov = followFov();
   const halfV = Math.tan((fov * Math.PI / 180) * 0.5);
   const halfH = halfV * Math.max(0.35, camera.aspect);
-  const need = Math.max(focus.h / (2 * halfV), focus.w / (2 * halfH));
-  const dist = THREE.MathUtils.clamp(need / Math.max(0.42, Math.sin(elev)) + 0.35, 2.05, 4.35);
+  const fit = Math.max(focus.h / (2 * halfV * 0.52), focus.w / (2 * halfH * 0.64));
+  const dist = Math.max(minFollowDist(), focus.span * 1.55, fit);
   const ce = Math.cos(elev);
   const se = Math.sin(elev);
   const yaw = state.shotAim;
-  const y = Math.max(CAM_Y_MIN, 0.12 + dist * se);
+  const y = Math.max(CAM_Y_MIN, 0.10 + dist * se);
   return {
     x: focus.x - Math.sin(yaw) * dist * ce,
     y,
     z: focus.z + Math.cos(yaw) * dist * ce,
     lx: focus.x,
-    ly: 0.06,
+    ly: 0.04,
     lz: focus.z,
     fov,
   };
@@ -2142,8 +2169,7 @@ function desiredCamera() {
     return trackPose();
   }
   if (state.camMode === 'TOP' && !cpuCam && !watching) {
-    const dist = topFitDist();
-    return orbitPose(0, 0.05, 0, 0, TOP_ELEV, dist, 0, 0, 0, portrait ? 40 : 36);
+    return topPose();
   }
   const liveCue = cue || ensureCueReady();
   const focusX = liveCue ? liveCue.x : state.trackCueX;
@@ -2951,6 +2977,23 @@ window.__VB9 = window.__VB8 = {
       spinGridVisible: spinGrid.visible,
       spinZoom: state.spinZoom,
     };
+  },
+  frameBalls() {
+    camera.updateMatrixWorld(true);
+    const items = [];
+    for (const b of balls) {
+      if (!(b.live || b.dropping) || !onTable(b)) continue;
+      const active = b.cue || b.dropping || speedOf(b) > FOLLOW_MOVE || (b.travel || 0) > 0.04 || (state.firstHit && b.id === state.firstHit);
+      if (!active) continue;
+      const v = new THREE.Vector3(b.x, R, b.z);
+      v.project(camera);
+      items.push({
+        id: b.id, x: b.x, z: b.z, speed: speedOf(b),
+        ndcX: v.x, ndcY: v.y,
+        visible: Math.abs(v.x) <= 0.84 && Math.abs(v.y) <= 0.80 && v.z < 1,
+      });
+    }
+    return items;
   },
   cameraShot() {
     updateCamera(0.016);
