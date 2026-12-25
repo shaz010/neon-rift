@@ -1,0 +1,15 @@
+{
+  "name": "Velocity Billiards 17",
+  "short_name": "VB17",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#0b120e",
+  "theme_color": "#0b120e",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
