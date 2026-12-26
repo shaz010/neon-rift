@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VB28">
+<meta name="theme-color" content="#1a0c08">
+<title>VB28 · Velocity Billiards</title>
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app"><canvas id="c"></canvas></div>
+<div id="hud">
+  <div id="scoreboard" aria-label="Snooker Scoreboard">
+    <div id="sbleft">
+      <span id="badge">VB28</span>
+      <span id="sbplayer" class="on">P1 <b id="score">0</b></span>
+      <span id="sbframes"><b id="sbframescore">0–0</b></span>
+      <span id="sbrival"><span id="sbrivalname">HI</span> <b id="sbopp">0</b></span>
+      <button id="marksbtn" type="button">MARKS</button>
+    </div>
+    <div id="sbright">
+      <span id="ballpill"><i id="balldot"></i><b id="ballpilltxt">RED 1</b></span>
+      <span id="sbreds"><b id="sbredsn">15</b>R</span>
+      <span id="sbpts"><b id="sbptsn">147</b></span>
+      <span id="sbbreak">BREAK <b id="breakscore">0</b></span>
+    </div>
+  </div>
+  <div id="toprow">
+    <button id="menubtn" type="button">MENU</button>
+    <button id="cuebtn" type="button" class="on">3D</button>
+    <button id="topbtn" type="button">TOP</button>
+    <button id="finebtn" type="button">FINE</button>
+    <button id="moved" type="button">MOVE IN D</button>
+    <button id="musicbtn" type="button">MUSIC</button>
+  </div>
+  <button id="placepill" type="button">MOVE IN D · TAP PLACE</button>
+  <div id="banner"></div>
+  <div id="zoompill">
+    <button id="zoomout" type="button" aria-label="Zoom out">−</button>
+    <button id="zoomin" type="button" aria-label="Zoom in">+</button>
+  </div>
+  <div id="spinbar">
+    <div id="tipdot" aria-label="Cue ball spin"><i></i></div>
+    <button id="spinbtn" type="button">SPIN</button>
+    <div id="spinread">STUN · X 0.00 Y 0.00</div>
+  </div>
+  <div id="cue" aria-label="Cue power">
+    <div id="cuetrack">
+      <div id="cuefill"></div>
+      <div id="cuebutt"></div>
+    </div>
+    <div id="cuepct">TOUCH 0%</div>
+  </div>
+</div>
+<div id="menupop">
+  <div id="menucard" role="dialog" aria-label="Menu">
+    <button id="modes" type="button">MODES</button>
+    <button id="stylebtn" type="button">STYLE</button>
+    <button id="menumarks" type="button">MARKS</button>
+  </div>
+</div>
+<div id="modepop">
+  <div id="modecard" role="dialog" aria-label="Modes">
+    <button type="button" data-mode="practice" class="on">Practice</button>
+    <button type="button" data-mode="cpu">VS CPU</button>
+    <button type="button" data-mode="pass">Pass &amp; Play</button>
+  </div>
+</div>
+<div id="stylepop">
+  <div id="stylecard" role="dialog" aria-label="Style">
+    <p class="mixhint">MIX &amp; MATCH</p>
+    <h2>CLOTH</h2>
+    <button type="button" data-cloth="emerald" class="on">Emerald</button>
+    <button type="button" data-cloth="sapphire">Sapphire</button>
+    <button type="button" data-cloth="amethyst">Amethyst</button>
+    <button type="button" data-cloth="burgundy">Burgundy</button>
+    <button type="button" data-cloth="forest">Forest</button>
+    <button type="button" data-cloth="slate">Slate</button>
+    <h2>CUE</h2>
+    <button type="button" data-cue="ash" class="on">Classic Ash</button>
+    <button type="button" data-cue="ebony">Studio Ebony</button>
+    <button type="button" data-cue="maple">Honey Maple</button>
+    <button type="button" data-cue="rosewood">Rosewood</button>
+    <button type="button" data-cue="ivory">Ivory Pearl</button>
+    <button type="button" data-cue="carbon">Carbon Night</button>
+  </div>
+</div>
+<div id="markspop">
+  <div id="markscard" role="dialog" aria-label="Official Snooker Marks">
+    <h2>OFFICIAL SNOOKER MARKS</h2>
+    <div class="grid">
+      <div><span>FRAME</span><br><b id="mkframe">0 – 0</b></div>
+      <div><span>BREAK / HIGH</span><br><b id="mkbreak">0 / 0</b></div>
+      <div><span>REDS LEFT</span><br><b id="mkreds">15</b></div>
+      <div><span>POINTS LEFT</span><br><b id="mkpts">147</b></div>
+      <div><span>BALL ON</span><br><b id="mkball">RED</b></div>
+      <div><span>TURN</span><br><b id="mkturn">PLAYER</b></div>
+    </div>
+    <ul id="markslog"><li>Frame ready — place white in the D</li></ul>
+    <button class="close" id="marksclose" type="button">CLOSE</button>
+  </div>
+</div>
+<div id="start">
+  <h1>VB28</h1>
+  <p class="edition">CHAMPIONSHIP SNOOKER 3D</p>
+  <div id="modeset">
+    <button type="button" data-mode="practice" class="on">Practice</button>
+    <button type="button" data-mode="cpu">VS CPU</button>
+    <button type="button" data-mode="pass">Pass &amp; Play</button>
+  </div>
+  <div id="diffset">
+    <button type="button" data-diff="easy">Easy</button>
+    <button type="button" data-diff="medium" class="on">Medium</button>
+    <button type="button" data-diff="pro">Pro</button>
+  </div>
+  <button id="playbtn" type="button">PLAY</button>
+  <button id="startstyle" type="button">STYLE</button>
+  <p id="offline">OFFLINE READY ✓</p>
+</div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
