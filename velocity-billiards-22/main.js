@@ -76,6 +76,7 @@ const SHOT_ELEV = 72 * Math.PI / 180;
 const FOLLOW_MOVE = 0.05;
 const SHOT_CAM_SEC = 0.22;
 const AIM_Y = R;
+const RIBBON_Y = 0.0068;
 const CAM_Y_MIN = 2.2;
 
 const CLOTHS = {
@@ -582,6 +583,8 @@ function makeStudioEnv() {
   return tex;
 }
 scene.environment = makeStudioEnv();
+const aimPulseMats = [];
+let aimPulseTime = 0;
 
 scene.add(new THREE.HemisphereLight(0xfff4e4, 0x145c30, 0.38));
 const key = new THREE.SpotLight(0xffe0b8, 14.2, 36, 0.66, 0.46, 1.08);
@@ -1254,16 +1257,58 @@ const bankZones = [];
   bankZones.push(mesh);
 });
 
-function makeAimLine(color, opacity, width) {
+function attachAimPulse(mat, enabled) {
+  mat.userData.pulse = !!enabled;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = { value: 0 };
+    shader.uniforms.uPulse = { value: enabled ? 1 : 0 };
+    shader.vertexShader = 'varying vec3 vAimLocal;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvAimLocal = position;'
+    );
+    shader.fragmentShader = 'uniform float uTime;\nuniform float uPulse;\nvarying vec3 vAimLocal;\n' + shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      [
+        'float along = clamp(vAimLocal.z + 0.5, 0.0, 1.0);',
+        'float wave = 0.5 + 0.5 * sin(along * 8.4 - uTime * 1.85);',
+        'float shimmer = mix(1.0, 0.80 + 0.20 * wave, uPulse);',
+        'gl_FragColor.rgb *= shimmer;',
+        '#include <dithering_fragment>',
+      ].join('\n')
+    );
+    mat.userData.shader = shader;
+  };
+  mat.customProgramCacheKey = () => (enabled ? 'vb22-aim-pulse' : 'vb22-aim-core');
+  aimPulseMats.push(mat);
+}
+function makeAimLine(color, opacity, width, backWidth, pulse) {
+  const coreW = width;
+  const shellW = backWidth == null ? width * 1.82 : backWidth;
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity, depthWrite: false, depthTest: false, toneMapped: false,
+  });
+  attachAimPulse(mat, !!pulse);
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(width, 0.0016, 1),
-    new THREE.MeshBasicMaterial({
-      color, transparent: true, opacity, depthWrite: false, depthTest: false,
-    })
+    new THREE.BoxGeometry(coreW, 0.00155, 1),
+    mat
   );
   mesh.frustumCulled = false;
-  mesh.renderOrder = 12;
+  mesh.renderOrder = 16;
   mesh.visible = false;
+  const backing = new THREE.Mesh(
+    new THREE.BoxGeometry(shellW, 0.00125, 1.012),
+    new THREE.MeshBasicMaterial({
+      color: 0x0b0d10, transparent: false, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false,
+    })
+  );
+  backing.position.y = -0.00115;
+  backing.renderOrder = 15;
+  backing.frustumCulled = false;
+  backing.userData.aimBacking = true;
+  mesh.add(backing);
+  mesh.userData.aimCore = true;
+  mesh.userData.coreWidth = coreW;
+  mesh.userData.backWidth = shellW;
   scene.add(mesh);
   return mesh;
 }
@@ -1272,38 +1317,127 @@ function setAimLine(line, x1, z1, x2, z2, y) {
   const dz = z2 - z1;
   const len = Math.hypot(dx, dz);
   line.scale.set(1, 1, Math.max(len, 0.001));
-  line.position.set((x1 + x2) / 2, y, (z1 + z2) / 2);
+  line.position.set((x1 + x2) / 2, RIBBON_Y, (z1 + z2) / 2);
   line.rotation.set(0, Math.atan2(dx, dz), 0);
   line.visible = len > 0.012;
+  const backing = line.children.find((c) => c.userData && c.userData.aimBacking);
+  if (backing) backing.material.opacity = Math.min(0.96, (line.material.opacity || 0.72) + 0.18);
+  void y;
   return len;
 }
-const AIM_LINE_W = 0.0080;
-const PREVIEW_LINE_W = 0.0074;
-const BANK_LINE_W = 0.0068;
-const PLANT_LINE_W = 0.0072;
-const PLANT2_LINE_W = 0.0064;
-const aimRibbon = makeAimLine(0xf7f1e4, 0.78, AIM_LINE_W);
-const previewRibbon = makeAimLine(0xf0d48a, 0.74, PREVIEW_LINE_W);
-const previewBank = makeAimLine(0xe8d7b0, 0.66, BANK_LINE_W);
-const plantRibbon = makeAimLine(0xe0b45a, 0.70, PLANT_LINE_W);
-const plantRibbon2 = makeAimLine(0x8fd0d4, 0.56, PLANT2_LINE_W);
+const AIM_LINE_W = 0.0184;
+const AIM_BACK_W = 0.0310;
+const PREVIEW_LINE_W = 0.0220;
+const PREVIEW_BACK_W = 0.0360;
+const BANK_LINE_W = 0.0168;
+const BANK_BACK_W = 0.0284;
+const PLANT_LINE_W = 0.0204;
+const PLANT_BACK_W = 0.0340;
+const PLANT2_LINE_W = 0.0192;
+const PLANT2_BACK_W = 0.0324;
+const aimRibbon = makeAimLine(0xfffef8, 1, AIM_LINE_W, AIM_BACK_W, false);
+const previewRibbon = makeAimLine(0xffdf4d, 1, PREVIEW_LINE_W, PREVIEW_BACK_W, true);
+const previewBank = makeAimLine(0xfff8ea, 1, BANK_LINE_W, BANK_BACK_W, false);
+const plantRibbon = makeAimLine(0x5ef5ff, 1, PLANT_LINE_W, PLANT_BACK_W, true);
+const plantRibbon2 = makeAimLine(0x5ef5ff, 1, PLANT2_LINE_W, PLANT2_BACK_W, true);
 function makeGhostRing(color, opacity) {
   const mesh = new THREE.Mesh(
-    new THREE.RingGeometry(R * 0.955, R * 1.018, 72),
+    new THREE.RingGeometry(R * 0.92, R * 1.055, 96),
     new THREE.MeshBasicMaterial({
-      color, transparent: true, opacity, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+      color, transparent: true, opacity, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false,
     })
   );
   mesh.rotation.x = -Math.PI / 2;
   mesh.frustumCulled = false;
-  mesh.renderOrder = 12;
+  mesh.renderOrder = 17;
   mesh.visible = false;
+  const backing = new THREE.Mesh(
+    new THREE.RingGeometry(R * 0.88, R * 1.095, 96),
+    new THREE.MeshBasicMaterial({
+      color: 0x0b0d10, transparent: false, opacity: 1, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false,
+    })
+  );
+  backing.position.z = -0.001;
+  backing.renderOrder = 16;
+  backing.userData.aimBacking = true;
+  const dot = new THREE.Mesh(
+    new THREE.CircleGeometry(R * 0.085, 16),
+    new THREE.MeshBasicMaterial({
+      color: 0xfffdf8, transparent: true, opacity: 1, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false,
+    })
+  );
+  dot.position.z = 0.0012;
+  dot.renderOrder = 16;
+  dot.userData.contactDot = true;
+  mesh.add(backing, dot);
   scene.add(mesh);
   return mesh;
 }
-const ghost = makeGhostRing(0xf6e7c4, 0.78);
-const ghost2 = makeGhostRing(0xe8c878, 0.64);
-const ghost3 = makeGhostRing(0x9fd4d8, 0.50);
+const ghost = makeGhostRing(0xfffdf8, 0.98);
+const ghost2 = makeGhostRing(0xffe36e, 0.94);
+const ghost3 = makeGhostRing(0x6ef7ff, 0.92);
+const goldTicks = [];
+const tickMat = new THREE.MeshBasicMaterial({
+  color: 0xffe36e, transparent: true, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false,
+});
+const tickBackMat = new THREE.MeshBasicMaterial({
+  color: 0x0b0d10, transparent: false, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false,
+});
+for (let i = 0; i < 18; i++) {
+  const tick = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.0012, 0.0042), tickMat);
+  tick.frustumCulled = false;
+  tick.renderOrder = 15;
+  tick.visible = false;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0010, 0.0064), tickBackMat);
+  back.position.y = -0.0008;
+  back.renderOrder = 14;
+  tick.add(back);
+  scene.add(tick);
+  goldTicks.push(tick);
+}
+const tangentTick = new THREE.Mesh(
+  new THREE.BoxGeometry(0.012, 0.0013, 0.11),
+  new THREE.MeshBasicMaterial({ color: 0xfffdf8, transparent: true, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false })
+);
+tangentTick.frustumCulled = false;
+tangentTick.renderOrder = 16;
+tangentTick.visible = false;
+const tangentTickBack = new THREE.Mesh(
+  new THREE.BoxGeometry(0.020, 0.0011, 0.124),
+  new THREE.MeshBasicMaterial({ color: 0x0b0d10, transparent: false, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false })
+);
+tangentTickBack.position.y = -0.0008;
+tangentTick.add(tangentTickBack);
+scene.add(tangentTick);
+function hideGoldTicks() {
+  for (const tick of goldTicks) tick.visible = false;
+}
+function placeGoldTicks(x1, z1, x2, z2, y) {
+  const dx = x2 - x1;
+  const dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  hideGoldTicks();
+  if (len < 0.08) return;
+  const ux = dx / len;
+  const uz = dz / len;
+  const yaw = Math.atan2(ux, uz);
+  const count = Math.min(goldTicks.length, Math.max(2, Math.floor(len / 0.28)));
+  for (let i = 0; i < count; i++) {
+    const t = (i + 1) / (count + 1);
+    const tick = goldTicks[i];
+    tick.position.set(x1 + dx * t, RIBBON_Y + 0.0016, z1 + dz * t);
+    tick.rotation.set(0, yaw, 0);
+    tick.visible = true;
+  }
+  void y;
+}
+function placeTangentTick(x, z, tx, tz, y) {
+  const yaw = Math.atan2(tx, tz);
+  tangentTick.position.set(x, RIBBON_Y + 0.0018, z);
+  tangentTick.rotation.set(0, yaw, 0);
+  tangentTick.visible = true;
+  void y;
+}
 
 function makeSpinGrid() {
   const group = new THREE.Group();
@@ -2898,6 +3032,8 @@ function hideAim() {
   ghost.visible = false;
   ghost2.visible = false;
   ghost3.visible = false;
+  tangentTick.visible = false;
+  hideGoldTicks();
   state.aimPath = null;
 }
 function railCast(x, z, dx, dz, maxDist) {
@@ -2962,9 +3098,11 @@ function firstBallHit(x, z, dirx, dirz, ignore, includeCue) {
   return { t: best, hitBall, cast };
 }
 function placeGhost(ring, x, z, opacity) {
-  ring.position.set(x, AIM_Y + 0.001, z);
+  ring.position.set(x, RIBBON_Y + 0.0014, z);
   ring.visible = true;
   ring.material.opacity = opacity;
+  const backing = ring.children.find((c) => c.userData && c.userData.aimBacking);
+  if (backing) backing.material.opacity = Math.min(0.96, opacity + 0.04);
 }
 function chainDir(fromX, fromZ, ball) {
   const ox = ball.x - fromX;
@@ -2982,15 +3120,17 @@ function predictAim() {
   plantRibbon2.visible = false;
   ghost2.visible = false;
   ghost3.visible = false;
+  tangentTick.visible = false;
+  hideGoldTicks();
   const dirx = Math.sin(state.aim);
   const dirz = -Math.cos(state.aim);
   const hit = firstBallHit(cue.x, cue.z, dirx, dirz, cue);
   const hx = cue.x + dirx * hit.t;
   const hz = cue.z + dirz * hit.t;
   setAimLine(aimRibbon, cue.x, cue.z, hx, hz, AIM_Y);
-  aimRibbon.material.opacity = 0.78;
+  aimRibbon.material.opacity = 1;
   aimRibbon.visible = true;
-  placeGhost(ghost, hx, hz, 0.78);
+  placeGhost(ghost, hx, hz, 0.98);
   if (hit.hitBall) {
     const first = chainDir(hx, hz, hit.hitBall);
     const pdx = first.dx;
@@ -3003,9 +3143,10 @@ function predictAim() {
     const destZ = ez;
     const destPocket = !hit2.hitBall && hit2.cast && hit2.cast.pocket ? hit2.cast.pocket : null;
     setAimLine(previewRibbon, hit.hitBall.x, hit.hitBall.z, destX, destZ, AIM_Y);
-    previewRibbon.material.color.setHex(destPocket ? 0xf7e7b4 : 0xf3e2b0);
-    previewRibbon.material.opacity = destPocket ? 0.80 : 0.74;
+    previewRibbon.material.color.setHex(0xffdf4d);
+    previewRibbon.material.opacity = 1;
     previewRibbon.visible = true;
+    placeGoldTicks(hit.hitBall.x, hit.hitBall.z, destX, destZ, AIM_Y);
     state.aimPath = {
       cueX: cue.x, cueZ: cue.z,
       objX: hit.hitBall.x, objZ: hit.hitBall.z,
@@ -3024,8 +3165,8 @@ function predictAim() {
       const e2z = hit2.hitBall.z + second.dz * hit3.t;
       const plantPocket = !hit3.hitBall && hit3.cast && hit3.cast.pocket ? hit3.cast.pocket : null;
       setAimLine(plantRibbon, hit2.hitBall.x, hit2.hitBall.z, e2x, e2z, AIM_Y);
-      plantRibbon.material.color.setHex(plantPocket ? 0xf0d48a : 0xe0b45a);
-      plantRibbon.material.opacity = 0.70;
+      plantRibbon.material.color.setHex(0x5ef5ff);
+      plantRibbon.material.opacity = 1;
       plantRibbon.visible = true;
       if (hit3.hitBall) {
         placeGhost(ghost3, e2x, e2z, 0.50);
@@ -3036,8 +3177,8 @@ function predictAim() {
         const e3z = hit3.hitBall.z + third.dz * hit4.t;
         const plantPocket2 = !hit4.hitBall && hit4.cast && hit4.cast.pocket ? hit4.cast.pocket : null;
         setAimLine(plantRibbon2, hit3.hitBall.x, hit3.hitBall.z, e3x, e3z, AIM_Y);
-        plantRibbon2.material.color.setHex(plantPocket2 ? 0xc8ecee : 0x8fd0d4);
-        plantRibbon2.material.opacity = 0.56;
+        plantRibbon2.material.color.setHex(0x5ef5ff);
+        plantRibbon2.material.opacity = 1;
         plantRibbon2.visible = true;
       }
     }
@@ -3059,8 +3200,10 @@ function predictAim() {
     const cueTravel = pathCast(hx, hz, tx, tz, 14);
     const cueLen = Math.max(0.42, Math.min(cueTravel.t, state.spinY < -0.08 ? 1.6 : 14));
     setAimLine(previewBank, hx, hz, hx + tx * cueLen, hz + tz * cueLen, AIM_Y);
-    previewBank.material.opacity = 0.66;
+    previewBank.material.color.setHex(0xfffdf8);
+    previewBank.material.opacity = 1;
     previewBank.visible = true;
+    placeTangentTick(hx, hz, tx, tz, AIM_Y);
   } else {
     let rx = dirx;
     let rz = dirz;
@@ -3072,9 +3215,12 @@ function predictAim() {
     rx /= rl; rz /= rl;
     const bounce = pathCast(hx, hz, rx, rz, 14);
     setAimLine(previewRibbon, hx, hz, hx + rx * bounce.t, hz + rz * bounce.t, AIM_Y);
-    previewRibbon.material.opacity = 0.68;
+    previewRibbon.material.color.setHex(0xffdf4d);
+    previewRibbon.material.opacity = 1;
     previewRibbon.visible = true;
+    placeGoldTicks(hx, hz, hx + rx * bounce.t, hz + rz * bounce.t, AIM_Y);
     previewBank.visible = false;
+    tangentTick.visible = false;
     state.aimPath = {
       cueX: cue.x, cueZ: cue.z,
       objX: hx, objZ: hz,
@@ -5432,7 +5578,7 @@ window.__VB22 = window.__VB18 = window.__VB17 = window.__VB16 = window.__VB15 = 
   },
   aimLineMetrics() {
     predictAim();
-    const widthOf = (line) => (line && line.geometry && line.geometry.parameters ? line.geometry.parameters.width : null);
+    const widthOf = (line) => (line && line.userData && line.userData.coreWidth) || (line && line.geometry && line.geometry.parameters ? line.geometry.parameters.width : null);
     const plantEnd = plantRibbon.visible ? {
       x: plantRibbon.position.x + Math.sin(plantRibbon.rotation.y) * plantRibbon.scale.z * 0.5,
       z: plantRibbon.position.z + Math.cos(plantRibbon.rotation.y) * plantRibbon.scale.z * 0.5,
@@ -5802,6 +5948,10 @@ function frame(now) {
       checkClearance();
     }
     predictAim();
+    aimPulseTime += dt;
+    for (const mat of aimPulseMats) {
+      if (mat.userData && mat.userData.shader) mat.userData.shader.uniforms.uTime.value = aimPulseTime;
+    }
     syncMeshes(dt);
     if (!state.striking) updateCueMesh(dt);
     hud();
