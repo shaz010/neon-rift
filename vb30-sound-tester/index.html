@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VB30 Sounds">
+<meta name="theme-color" content="#10241c">
+<title>VB30 Ball Sound Tester</title>
+<style>
+  :root {
+    --bg: #10241c;
+    --bg-2: #163126;
+    --card: #1b3a2d;
+    --card-edge: #2a5340;
+    --ink: #e7f0e8;
+    --muted: #b7c9bb;
+    --gold: #d4c08a;
+    --gold-dim: #b39a62;
+    --btn: #244838;
+    --btn-press: #3d6b52;
+    --ready: #8fbf9a;
+    --wait: #c9b27a;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  }
+
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #1d4334 0%, transparent 55%),
+      linear-gradient(180deg, #13281f 0%, var(--bg) 42%, #0d1d17 100%);
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding:
+      calc(14px + var(--safe-t))
+      calc(14px + var(--safe-r))
+      calc(18px + var(--safe-b))
+      calc(14px + var(--safe-l));
+  }
+
+  header { text-align: center; margin-bottom: 12px; }
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.35rem, 5.4vw, 1.85rem);
+    font-weight: 720;
+    letter-spacing: 0.01em;
+    color: #f3f7f2;
+  }
+  .prompt {
+    margin: 0 auto;
+    max-width: 34rem;
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .status {
+    display: flex;
+    justify-content: center;
+    margin: 12px 0 10px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(16, 36, 28, 0.7);
+    border: 1px solid #2d5643;
+    color: var(--wait);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+  .pill.ready { color: var(--ready); border-color: #3d6d54; }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .compare button {
+    min-height: 44px;
+    border: 1px solid #355c48;
+    background: #1a3328;
+    color: var(--gold);
+    border-radius: 12px;
+    font-size: 0.86rem;
+    font-weight: 650;
+    padding: 8px 10px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    background: linear-gradient(180deg, #214434 0%, var(--card) 100%);
+    border: 1px solid var(--card-edge);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .badge {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: #13281f;
+    border: 1px solid #cbb57a;
+    color: var(--gold);
+    font-size: 1.55rem;
+    font-weight: 800;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .card p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .grid button, .compare button, .card button {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .grid button {
+    min-height: 52px;
+    border: 1px solid #3a6550;
+    background: var(--btn);
+    color: var(--ink);
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 10px 8px;
+  }
+  .grid button.wide { grid-column: 1 / -1; }
+  .grid button small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 550;
+    color: var(--muted);
+  }
+
+  button.tap {
+    background: var(--btn-press) !important;
+    border-color: #d4c08a !important;
+    color: #fff !important;
+  }
+
+  footer {
+    margin-top: 14px;
+    text-align: center;
+    color: #8aa394;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .wrap { padding-top: calc(8px + var(--safe-t)); padding-bottom: calc(10px + var(--safe-b)); }
+    header { margin-bottom: 8px; }
+    h1 { font-size: 1.2rem; margin-bottom: 4px; }
+    .prompt { font-size: 0.86rem; }
+    .status { margin: 8px 0; }
+    .compare { margin-bottom: 8px; }
+    .cards { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .card { padding: 10px; border-radius: 14px; }
+    .badge { flex-basis: 40px; width: 40px; height: 40px; font-size: 1.25rem; border-radius: 11px; }
+    .card h2 { font-size: 0.92rem; }
+    .card p { font-size: 0.72rem; }
+    .grid { gap: 6px; }
+    .grid button { min-height: 44px; font-size: 0.88rem; border-radius: 11px; }
+  }
+
+  @media (min-width: 860px) and (orientation: portrait) {
+    .cards { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>VB30 Ball Sound Tester</h1>
+      <p class="prompt">Tap to compare A, B, and C, then tell me which one to bake into VB30.</p>
+    </header>
+
+    <div class="status">
+      <div id="status" class="pill" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText">Loading sounds…</span>
+      </div>
+    </div>
+
+    <div class="compare">
+      <button type="button" data-action="vb29">Compare: Current VB29</button>
+      <button type="button" data-action="cushion">Locked Cushion</button>
+    </div>
+
+    <div class="cards">
+      <article class="card" data-voice="a">
+        <div class="card-head">
+          <div class="badge">A</div>
+          <div>
+            <h2>Tight Dry Aramith</h2>
+            <p>Ultra-dry hard phenolic snap, short resin modes, almost no ring.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+          <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+          <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+          <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+          <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+        </div>
+      </article>
+
+      <article class="card" data-voice="b">
+        <div class="card-head">
+          <div class="badge">B</div>
+          <div>
+            <h2>Classic Snooker Hall</h2>
+            <p>Weightier woody-phenolic knock with a tight dry body under the snap.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+          <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+          <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+          <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+          <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+        </div>
+      </article>
+
+      <article class="card" data-voice="c">
+        <div class="card-head">
+          <div class="badge">C</div>
+          <div>
+            <h2>Broadcast Close-Mic</h2>
+            <p>Bright table-mic crack, clean enough for rapid multi-ball collisions.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+          <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+          <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+          <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+          <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+        </div>
+      </article>
+    </div>
+
+    <footer>Dry studio playback · Web Audio · iPhone Safari</footer>
+  </div>
+
+<script>
+(function () {
+  const URLS = {
+    a: "./audio/clack_a.mp3",
+    b: "./audio/clack_b.mp3",
+    c: "./audio/clack_c.mp3",
+    vb29: "./audio/vb29_current.mp3",
+    cushion: "./audio/cushion_thud.mp3",
+  };
+
+  const statusEl = document.getElementById("status");
+  const statusText = document.getElementById("statusText");
+  const buffers = {};
+  let ctx = null;
+  let master = null;
+  let unlocked = false;
+  let ready = false;
+  let loadPromise = null;
+
+  function setStatus(text, isReady) {
+    statusText.textContent = text;
+    statusEl.classList.toggle("ready", !!isReady);
+  }
+
+  function ensureContext() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      setStatus("Web Audio is not available", false);
+      return null;
+    }
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.92;
+    master.connect(ctx.destination);
+    return ctx;
+  }
+
+  async function load() {
+    if (loadPromise) return loadPromise;
+    loadPromise = (async () => {
+      const c = ensureContext();
+      if (!c) return;
+      await Promise.all(Object.entries(URLS).map(async ([name, url]) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Failed to load " + url);
+        const raw = await res.arrayBuffer();
+        buffers[name] = await c.decodeAudioData(raw.slice(0));
+      }));
+      ready = true;
+      setStatus(unlocked ? "Ready — tap a button" : "Loaded — tap anywhere to enable sound", true);
+    })().catch((err) => {
+      console.error(err);
+      setStatus("Could not load sounds", false);
+    });
+    return loadPromise;
+  }
+
+  function unlock() {
+    const c = ensureContext();
+    if (!c) return;
+    if (c.state === "suspended") c.resume().catch(() => {});
+    if (!unlocked) {
+      const buf = c.createBuffer(1, 1, 22050);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.connect(master);
+      src.start(0);
+      unlocked = true;
+    }
+    load().then(() => {
+      if (ready) setStatus("Ready — tap a button", true);
+    });
+  }
+
+  function playBuffer(name, when, gain, rate, lowpassHz) {
+    const c = ensureContext();
+    if (!c || !buffers[name] || !master) return;
+    const src = c.createBufferSource();
+    src.buffer = buffers[name];
+    src.playbackRate.value = rate == null ? 1 : rate;
+    const g = c.createGain();
+    g.gain.value = gain;
+    if (lowpassHz) {
+      const f = c.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = lowpassHz;
+      f.Q.value = 0.7;
+      src.connect(f);
+      f.connect(g);
+    } else {
+      src.connect(g);
+    }
+    g.connect(master);
+    src.start(when);
+  }
+
+  function now() {
+    return ctx ? ctx.currentTime : 0;
+  }
+
+  function playHit(voice, kind) {
+    if (!ready) return;
+    unlock();
+    const t = now() + 0.005;
+    if (kind === "soft") {
+      playBuffer(voice, t, 0.35, 1, 3200);
+    } else if (kind === "medium") {
+      playBuffer(voice, t, 0.70, 1, 0);
+    } else if (kind === "hard") {
+      playBuffer(voice, t, 1.00, 1, 0);
+    } else if (kind === "break") {
+      const delays = [0, 0.018, 0.037, 0.061, 0.088];
+      delays.forEach((d, i) => {
+        const pitch = 1 + ((i % 2 === 0 ? 1 : -1) * 0.03 * (0.55 + 0.15 * i));
+        const gain = 0.92 - i * 0.06;
+        playBuffer(voice, t + d, Math.max(0.55, gain), pitch, 0);
+      });
+    } else if (kind === "cushion") {
+      playBuffer(voice, t, 0.85, 1, 0);
+      playBuffer("cushion", t + 0.220, 0.78, 1, 0);
+    }
+  }
+
+  function flash(btn) {
+    btn.classList.add("tap");
+    window.setTimeout(() => btn.classList.remove("tap"), 160);
+  }
+
+  document.addEventListener("pointerdown", unlock, { passive: true });
+  document.addEventListener("touchstart", unlock, { passive: true });
+  document.addEventListener("click", unlock, { passive: true });
+
+  document.querySelectorAll("[data-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      flash(btn);
+      unlock();
+      if (!ready) return;
+      const action = btn.getAttribute("data-action");
+      playBuffer(action, now() + 0.005, action === "cushion" ? 0.78 : 0.9, 1, 0);
+    });
+  });
+
+  document.querySelectorAll(".card").forEach((card) => {
+    const voice = card.getAttribute("data-voice");
+    card.querySelectorAll("[data-hit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        flash(btn);
+        playHit(voice, btn.getAttribute("data-hit"));
+      });
+    });
+  });
+
+  ensureContext();
+  load();
+})();
+</script>
+</body>
+</html>
