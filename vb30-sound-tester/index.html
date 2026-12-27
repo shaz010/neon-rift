@@ -120,6 +120,14 @@
     padding: 8px 10px;
   }
 
+  .batch-title {
+    margin: 0 0 10px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #f3f7f2;
+  }
+
   .cards {
     display: grid;
     grid-template-columns: 1fr;
@@ -132,25 +140,28 @@
     border-radius: 18px;
     padding: 14px;
     box-shadow: var(--shadow);
+    min-width: 0;
   }
   .card-head {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-bottom: 12px;
+    min-width: 0;
   }
   .badge {
-    flex: 0 0 52px;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
     display: grid;
     place-items: center;
     background: #13281f;
-    border: 1px solid #cbb57a;
+    border: 2px solid #cbb57a;
     color: var(--gold);
-    font-size: 1.55rem;
-    font-weight: 800;
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
   }
   .card h2 {
     margin: 0;
@@ -202,6 +213,33 @@
     color: #fff !important;
   }
 
+  details.earlier {
+    margin-top: 16px;
+    border: 1px solid #2a5340;
+    border-radius: 16px;
+    background: rgba(16, 36, 28, 0.55);
+    padding: 4px 10px 10px;
+  }
+  details.earlier > summary {
+    cursor: pointer;
+    list-style: none;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-weight: 750;
+    color: var(--gold);
+    padding: 8px 4px;
+  }
+  details.earlier > summary::-webkit-details-marker { display: none; }
+  details.earlier > summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--gold-dim);
+  }
+  details.earlier[open] > summary::before { content: "▾"; }
+  details.earlier .cards { margin-top: 6px; }
+
   footer {
     margin-top: 14px;
     text-align: center;
@@ -217,9 +255,10 @@
     .prompt { font-size: 0.86rem; }
     .status { margin: 8px 0; }
     .compare { margin-bottom: 8px; }
-    .cards { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .batch-title { font-size: 0.98rem; margin-bottom: 8px; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 8px; }
     .card { padding: 10px; border-radius: 14px; }
-    .badge { flex-basis: 40px; width: 40px; height: 40px; font-size: 1.25rem; border-radius: 11px; }
+    .badge { flex-basis: 44px; width: 44px; height: 44px; font-size: 1.35rem; border-radius: 12px; }
     .card h2 { font-size: 0.92rem; }
     .card p { font-size: 0.72rem; }
     .grid { gap: 6px; }
@@ -227,7 +266,7 @@
   }
 
   @media (min-width: 860px) and (orientation: portrait) {
-    .cards { grid-template-columns: 1fr 1fr 1fr; }
+    .cards { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
@@ -235,7 +274,7 @@
   <div class="wrap">
     <header>
       <h1>VB30 Ball Sound Tester</h1>
-      <p class="prompt">Tap to compare A, B, and C, then tell me which one to bake into VB30.</p>
+      <p class="prompt">Tap the recorded D–H clacks, then tell me which one to bake into VB30.</p>
     </header>
 
     <div class="status">
@@ -250,13 +289,14 @@
       <button type="button" data-action="cushion">Locked Cushion</button>
     </div>
 
-    <div class="cards">
-      <article class="card" data-voice="a">
+    <h2 class="batch-title">Batch 2: Real Recorded Clacks (D–H)</h2>
+    <div class="cards" id="batch2">
+      <article class="card" data-voice="d">
         <div class="card-head">
-          <div class="badge">A</div>
+          <div class="badge">D</div>
           <div>
-            <h2>Tight Dry Aramith</h2>
-            <p>Ultra-dry hard phenolic snap, short resin modes, almost no ring.</p>
+            <h2>Tight Dry Studio Click</h2>
+            <p>Close studio billiard click, dry and compact.</p>
           </div>
         </div>
         <div class="grid">
@@ -268,12 +308,12 @@
         </div>
       </article>
 
-      <article class="card" data-voice="b">
+      <article class="card" data-voice="e">
         <div class="card-head">
-          <div class="badge">B</div>
+          <div class="badge">E</div>
           <div>
-            <h2>Classic Snooker Hall</h2>
-            <p>Weightier woody-phenolic knock with a tight dry body under the snap.</p>
+            <h2>Solid Dry Snooker Body</h2>
+            <p>Weightier recorded knock with a dry snooker body.</p>
           </div>
         </div>
         <div class="grid">
@@ -285,12 +325,46 @@
         </div>
       </article>
 
-      <article class="card" data-voice="c">
+      <article class="card" data-voice="f">
         <div class="card-head">
-          <div class="badge">C</div>
+          <div class="badge">F</div>
           <div>
-            <h2>Broadcast Close-Mic</h2>
-            <p>Bright table-mic crack, clean enough for rapid multi-ball collisions.</p>
+            <h2>Close-Mic Crisp Click</h2>
+            <p>Near-mic pool clack with a crisp leading edge.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+          <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+          <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+          <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+          <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+        </div>
+      </article>
+
+      <article class="card" data-voice="g">
+        <div class="card-head">
+          <div class="badge">G</div>
+          <div>
+            <h2>Bright Snappy Click</h2>
+            <p>Brighter recorded snap with a short lively tail.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+          <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+          <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+          <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+          <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+        </div>
+      </article>
+
+      <article class="card" data-voice="h">
+        <div class="card-head">
+          <div class="badge">H</div>
+          <div>
+            <h2>Solid Pool-Break Click</h2>
+            <p>Fuller pool-break impact, still a single clean clack.</p>
           </div>
         </div>
         <div class="grid">
@@ -303,7 +377,63 @@
       </article>
     </div>
 
-    <footer>Dry studio playback · Web Audio · iPhone Safari</footer>
+    <details class="earlier">
+      <summary>Earlier Synthesized Batch (A–C)</summary>
+      <div class="cards">
+        <article class="card" data-voice="a">
+          <div class="card-head">
+            <div class="badge">A</div>
+            <div>
+              <h2>Tight Dry Aramith</h2>
+              <p>Ultra-dry hard phenolic snap, short resin modes, almost no ring.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+            <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+            <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+            <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+            <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+          </div>
+        </article>
+
+        <article class="card" data-voice="b">
+          <div class="card-head">
+            <div class="badge">B</div>
+            <div>
+              <h2>Classic Snooker Hall</h2>
+              <p>Weightier woody-phenolic knock with a tight dry body under the snap.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+            <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+            <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+            <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+            <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+          </div>
+        </article>
+
+        <article class="card" data-voice="c">
+          <div class="card-head">
+            <div class="badge">C</div>
+            <div>
+              <h2>Broadcast Close-Mic</h2>
+              <p>Bright table-mic crack, clean enough for rapid multi-ball collisions.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <button type="button" data-hit="soft">Soft<small>gentle contact</small></button>
+            <button type="button" data-hit="medium">Medium<small>rally pace</small></button>
+            <button type="button" data-hit="hard">Hard<small>full strike</small></button>
+            <button type="button" data-hit="break">Break<small>5-ball pack</small></button>
+            <button type="button" class="wide" data-hit="cushion">Clack + Cushion<small>then locked rail thud</small></button>
+          </div>
+        </article>
+      </div>
+    </details>
+
+    <footer>Real CC0 Freesound recordings · Web Audio · iPhone Safari</footer>
   </div>
 
 <script>
@@ -312,6 +442,11 @@
     a: "./audio/clack_a.mp3",
     b: "./audio/clack_b.mp3",
     c: "./audio/clack_c.mp3",
+    d: "./audio/clack_d.mp3",
+    e: "./audio/clack_e.mp3",
+    f: "./audio/clack_f.mp3",
+    g: "./audio/clack_g.mp3",
+    h: "./audio/clack_h.mp3",
     vb29: "./audio/vb29_current.mp3",
     cushion: "./audio/cushion_thud.mp3",
   };
