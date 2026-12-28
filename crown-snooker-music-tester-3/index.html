@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crown M3">
+<meta name="theme-color" content="#0b2a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Crown Snooker — Music Picks, Round 3</title>
+<style>
+  :root {
+    --bg: #0b2a1f; --card: #123a2b; --edge: #2c5a44; --ink: #eef4ee; --muted: #b9cbbd;
+    --gold: #d9be78; --gold-2: #f0dca0; --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+  body { min-height: 100dvh; background: radial-gradient(120% 70% at 50% -10%, #1b4a36 0%, transparent 55%),
+    linear-gradient(180deg, #0f3326 0%, var(--bg) 45%, #081f17 100%); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: calc(18px + var(--safe-t)) 14px calc(24px + var(--safe-b)); }
+  header { text-align: center; margin-bottom: 14px; }
+  .crown { font-size: 1.6rem; line-height: 1; color: var(--gold); }
+  h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: 0.04em; color: var(--gold-2);
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+  .sub { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.4; }
+  .now { text-align: center; margin: 10px 0 14px; min-height: 1.4em; color: var(--gold); font-size: 0.95rem; }
+  .group { margin: 18px 0 8px; color: var(--gold); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 14px;
+    margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+  .card.playing { border-color: var(--gold); }
+  .card.kept { border-color: #3d6d55; }
+  .top { display: flex; align-items: baseline; gap: 10px; }
+  .letter { flex: 0 0 auto; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; display: inline-flex; align-items: center;
+    justify-content: center; background: linear-gradient(180deg, #e6cd8c, #b9974f); color: #1a2416;
+    font-weight: 800; font-size: 1.05rem; align-self: center; }
+  .name { font-size: 1.12rem; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  button { min-height: 54px; border-radius: 13px; border: 1px solid var(--edge); font-size: 1.08rem; font-weight: 650;
+    color: var(--ink); background: #1b4a36; }
+  button.play { background: linear-gradient(180deg, #e6cd8c, #c2a25a); color: #1a2416; border-color: #e6cd8c; }
+  button:active { filter: brightness(1.15); }
+  button.stop { background: #173d2d; }
+  .credit { margin-top: 10px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .credit a { color: var(--gold); }
+  footer { color: var(--muted); font-size: 0.82rem; text-align: center; margin-top: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crown">&#9819;</div>
+    <h1>Crown Snooker</h1>
+    <p class="sub">Round 3 music picks. E, F and I are re-mastered cleanly for iPhone speakers. G2, H2 and J2 are new upbeat lounge and house picks from different artists, in place of G, H and J. L1, L2 and L3 are warm, romantic, soft-rhythm deep house lounge picks. Tap <b>Play</b> to hear a pick loop. Tap another pick and the current one stops.</p>
+  </header>
+  <div class="now" id="now">Nothing playing</div>
+
+  <div class="group">Clean re-masters of E, F and I</div>
+  <div class="card kept" data-pick="e_clean">
+    <div class="top"><span class="letter">E</span><div><div class="name">E-Clean — Upbeat Club House</div>
+      <div class="meta">Modern electronic house groove, 120 BPM · 0:41 · cleaned up, gentler level</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="e_clean">&#9654; Play E</button><button class="stop" type="button" data-stop="e_clean">&#9632; Stop</button></div>
+    <div class="credit">&#8220;New York Club - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav&#8221; by szegvari · <a href="https://freesound.org/s/607298/">freesound.org/s/607298</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card kept" data-pick="f_clean">
+    <div class="top"><span class="letter">F</span><div><div class="name">F-Clean — Tropical Deep House</div>
+      <div class="meta">Bright, upbeat deep-house / tropical groove · 0:52 · cleaned up, gentler level</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="f_clean">&#9654; Play F</button><button class="stop" type="button" data-stop="f_clean">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Tropical shore - Cinematic EDM Music.wav&#8221; by szegvari · <a href="https://freesound.org/s/594201/">freesound.org/s/594201</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card kept" data-pick="i_clean">
+    <div class="top"><span class="letter">I</span><div><div class="name">I-Clean — Tropical Beach Dance</div>
+      <div class="meta">Happy tropical house, 120 BPM · 0:36 · cleaned up, gentler level</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="i_clean">&#9654; Play I</button><button class="stop" type="button" data-stop="i_clean">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Beach Dance - EDM Dance Cinematic Party Eletro Chill Happy 120bpm Music - EQ Mastered.wav&#8221; by szegvari · <a href="https://freesound.org/s/607304/">freesound.org/s/607304</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">New upbeat lounge / house, in place of G, H and J</div>
+  <div class="card" data-pick="g2">
+    <div class="top"><span class="letter">G2</span><div><div class="name">G2 — Funky House, Beach Party</div>
+      <div class="meta">Upbeat funky house with a warm groove, intro and mid-track breakdown · 1:09</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="g2">&#9654; Play G2</button><button class="stop" type="button" data-stop="g2">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Funky House&#8221; by Of Far Different Nature · <a href="https://opengameart.org/content/funky-house">opengameart.org/content/funky-house</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="h2">
+    <div class="top"><span class="letter">H2</span><div><div class="name">H2 — Future Disco</div>
+      <div class="meta">Upbeat, danceable disco-funk with a futuristic feel · 0:47</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="h2">&#9654; Play H2</button><button class="stop" type="button" data-stop="h2">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Future Disco&#8221; by teejay537 · <a href="https://freesound.org/s/801872/">freesound.org/s/801872</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="j2">
+    <div class="top"><span class="letter">J2</span><div><div class="name">J2 — Funky House Fusion</div>
+      <div class="meta">Groovy 118 BPM house fusion in G minor, changing sections · 0:57</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="j2">&#9654; Play J2</button><button class="stop" type="button" data-stop="j2">&#9632; Stop</button></div>
+    <div class="credit">&#8220;FunkyEDM118G.wav&#8221; by BaDoink · <a href="https://freesound.org/s/571416/">freesound.org/s/571416</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">Warm, romantic, soft-rhythm deep house lounge</div>
+  <div class="card" data-pick="l1">
+    <div class="top"><span class="letter">L1</span><div><div class="name">L1 — Seduction, Silky R&amp;B Lounge</div>
+      <div class="meta">Warm chords, deep bass and soft percussion, calm and intimate · 1:00</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="l1">&#9654; Play L1</button><button class="stop" type="button" data-stop="l1">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Seduction | R&amp;B Instrumental&#8221; by kontraamusic · <a href="https://freesound.org/s/790943/">freesound.org/s/790943</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="l2">
+    <div class="top"><span class="letter">L2</span><div><div class="name">L2 — Love, Warm Chill Lounge</div>
+      <div class="meta">Soft, affectionate chill instrumental with a gentle pulse (excerpt) · 1:24</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="l2">&#9654; Play L2</button><button class="stop" type="button" data-stop="l2">&#9632; Stop</button></div>
+    <div class="credit">&#8220;HoliznaCC0 - Love&#8221; by HoliznaCC0 · <a href="https://opengameart.org/content/relaxing-instrumentals-collection">opengameart.org relaxing instrumentals</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="l3">
+    <div class="top"><span class="letter">L3</span><div><div class="name">L3 — Some Taste, Soulful Groove</div>
+      <div class="meta">Warm funk, jazz and soul groove, smooth and relaxed · 0:42</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="l3">&#9654; Play L3</button><button class="stop" type="button" data-stop="l3">&#9632; Stop</button></div>
+    <div class="credit">&#8220;some taste.mp3&#8221; by Amingliang · <a href="https://freesound.org/s/582206/">freesound.org/s/582206</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <footer>All tracks are verified CC0 1.0 (Public Domain) on their Freesound or OpenGameArt pages and free for commercial use in the App Store.<br>Mastered for iPhone speakers: gentle sub-bass trim, softened upper mids, about &minus;21 LUFS with a &minus;3.5 dBTP ceiling.</footer>
+</div>
+<script>
+(function () {
+  var picks = ["e_clean", "f_clean", "i_clean", "g2", "h2", "j2", "l1", "l2", "l3"];
+  var labels = {e_clean: "E-Clean", f_clean: "F-Clean", i_clean: "I-Clean", g2: "G2", h2: "H2", j2: "J2", l1: "L1", l2: "L2", l3: "L3"};
+  var audio = {};
+  var current = null;
+  var now = document.getElementById("now");
+  picks.forEach(function (p) {
+    var a = new Audio("audio/pick_" + p + ".mp3");
+    a.loop = true;
+    a.preload = "auto";
+    a.setAttribute("playsinline", "");
+    audio[p] = a;
+  });
+  function label(p) { return labels[p]; }
+  function paint() {
+    picks.forEach(function (p) {
+      var card = document.querySelector('.card[data-pick="' + p + '"]');
+      card.classList.toggle("playing", current === p);
+    });
+    now.textContent = current ? "Now playing: Pick " + label(current) + " (looping)" : "Nothing playing";
+  }
+  function stopAll() {
+    picks.forEach(function (p) { audio[p].pause(); try { audio[p].currentTime = 0; } catch (e) {} });
+    current = null;
+    paint();
+  }
+  document.querySelectorAll("button[data-play]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-play");
+      if (current === p) { stopAll(); return; }
+      picks.forEach(function (q) { if (q !== p) { audio[q].pause(); try { audio[q].currentTime = 0; } catch (e) {} } });
+      current = p;
+      paint();
+      var pr = audio[p].play();
+      if (pr && pr.catch) pr.catch(function () { current = null; paint(); now.textContent = "Tap Play again to start audio"; });
+    });
+  });
+  document.querySelectorAll("button[data-stop]").forEach(function (b) {
+    b.addEventListener("click", function () { stopAll(); });
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
