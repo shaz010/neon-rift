@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crown M4">
+<meta name="theme-color" content="#0b2a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Crown Snooker — Music Picks, Round 4</title>
+<style>
+  :root {
+    --bg: #0b2a1f; --card: #123a2b; --edge: #2c5a44; --ink: #eef4ee; --muted: #b9cbbd;
+    --gold: #d9be78; --gold-2: #f0dca0; --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+  body { min-height: 100dvh; background: radial-gradient(120% 70% at 50% -10%, #1b4a36 0%, transparent 55%),
+    linear-gradient(180deg, #0f3326 0%, var(--bg) 45%, #081f17 100%); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: calc(18px + var(--safe-t)) 14px calc(24px + var(--safe-b)); }
+  header { text-align: center; margin-bottom: 14px; }
+  .crown { font-size: 1.6rem; line-height: 1; color: var(--gold); }
+  h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: 0.04em; color: var(--gold-2);
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+  .sub { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.4; }
+  .now { text-align: center; margin: 10px 0 14px; min-height: 1.4em; color: var(--gold); font-size: 0.95rem; }
+  .group { margin: 18px 0 8px; color: var(--gold); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 14px;
+    margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+  .card.playing { border-color: var(--gold); }
+  .card.kept { border-color: #3d6d55; }
+  .top { display: flex; align-items: baseline; gap: 10px; }
+  .letter { flex: 0 0 auto; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; display: inline-flex; align-items: center;
+    justify-content: center; background: linear-gradient(180deg, #e6cd8c, #b9974f); color: #1a2416;
+    font-weight: 800; font-size: 1.05rem; align-self: center; }
+  .name { font-size: 1.12rem; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  button { min-height: 54px; border-radius: 13px; border: 1px solid var(--edge); font-size: 1.08rem; font-weight: 650;
+    color: var(--ink); background: #1b4a36; }
+  button.play { background: linear-gradient(180deg, #e6cd8c, #c2a25a); color: #1a2416; border-color: #e6cd8c; }
+  button:active { filter: brightness(1.15); }
+  button.stop { background: #173d2d; }
+  .credit { margin-top: 10px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .credit a { color: var(--gold); }
+  footer { color: var(--muted); font-size: 0.82rem; text-align: center; margin-top: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crown">&#9819;</div>
+    <h1>Crown Snooker</h1>
+    <p class="sub">Round 4 music picks. E1 and E2 are two high-frequency cleanups of E, New York Club. M1 to M6 are new deep house and lounge grooves chosen for changing sections rather than short repeating loops. Tap <b>Play</b> to hear a pick loop. Tap another pick and the current one stops.</p>
+  </header>
+  <div class="now" id="now">Nothing playing</div>
+
+  <div class="group">Track E — High-Frequency Cleanups</div>
+  <div class="card" data-pick="e1">
+    <div class="top"><span class="letter">E1</span><div><div class="name">E1 — E-Smooth</div>
+      <div class="meta">Upbeat club house, 120 BPM · 0:41 · harsh highs around 6.7 and 9.2 kHz cut, gentle rolloff above about 7 kHz</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="e1">&#9654; Play E1</button><button class="stop" type="button" data-stop="e1">&#9632; Stop</button></div>
+    <div class="credit">&#8220;New York Club - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav&#8221; by szegvari · <a href="https://freesound.org/s/607298/">freesound.org/s/607298</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="e2">
+    <div class="top"><span class="letter">E2</span><div><div class="name">E2 — E-Warm</div>
+      <div class="meta">Same E, warmer and darker · 0:41 · stronger upper-mid cut and a smooth low-pass around 5 kHz</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="e2">&#9654; Play E2</button><button class="stop" type="button" data-stop="e2">&#9632; Stop</button></div>
+    <div class="credit">&#8220;New York Club - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav&#8221; by szegvari · <a href="https://freesound.org/s/607298/">freesound.org/s/607298</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">Deep House Lounge — New Picks</div>
+  <div class="card" data-pick="m1">
+    <div class="top"><span class="letter">M1</span><div><div class="name">M1 — Loop Mix, Garage House Groove</div>
+      <div class="meta">House / garage groove with a mid-track breakdown and a later return · 1:30 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="m1">&#9654; Play M1</button><button class="stop" type="button" data-stop="m1">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Loop Mix&#8221; by deleted_user_4397472 · <a href="https://freesound.org/s/524858/">freesound.org/s/524858</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="m2">
+    <div class="top"><span class="letter">M2</span><div><div class="name">M2 — Loop Mix, Brighter House Groove</div>
+      <div class="meta">House / garage groove, texture changes after the opening section · 1:34 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="m2">&#9654; Play M2</button><button class="stop" type="button" data-stop="m2">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Loop Mix&#8221; by deleted_user_4397472 · <a href="https://freesound.org/s/481784/">freesound.org/s/481784</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="m3">
+    <div class="top"><span class="letter">M3</span><div><div class="name">M3 — Lil Dance Instrumental</div>
+      <div class="meta">Club house instrumental with alternating full and stripped sections · 1:30 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="m3">&#9654; Play M3</button><button class="stop" type="button" data-stop="m3">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Lil Dance Instrumental&#8221; by Seth_Makes_Sounds · <a href="https://freesound.org/s/689128/">freesound.org/s/689128</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="m4">
+    <div class="top"><span class="letter">M4</span><div><div class="name">M4 — Slampe, Synthwave House</div>
+      <div class="meta">Synthwave house fusion with changing sections and breaks · 1:30 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="m4">&#9654; Play M4</button><button class="stop" type="button" data-stop="m4">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Slampe - Synthwave House&#8221; by Fupi · <a href="https://opengameart.org/content/slampe-synthwave-house">opengameart.org/content/slampe-synthwave-house</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="m5">
+    <div class="top"><span class="letter">M5</span><div><div class="name">M5 — Dancing, Chillout Groove</div>
+      <div class="meta">Chillout dance groove with an intro, a later melodic change, and a steady pulse · 1:30 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="m5">&#9654; Play M5</button><button class="stop" type="button" data-stop="m5">&#9632; Stop</button></div>
+    <div class="credit">&#8220;HoliznaCC0 - Dancing&#8221; by HoliznaCC0 · <a href="https://opengameart.org/content/chillout-instrumentals-collection">opengameart.org chillout instrumentals</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="m6">
+    <div class="top"><span class="letter">M6</span><div><div class="name">M6 — Dance Song Short 3</div>
+      <div class="meta">120 BPM dance song with piano and synth, changing sections · 1:30 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="m6">&#9654; Play M6</button><button class="stop" type="button" data-stop="m6">&#9632; Stop</button></div>
+    <div class="credit">&#8220;Dance_Song_Short3.wav&#8221; by bainmack · <a href="https://freesound.org/s/566580/">freesound.org/s/566580</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <footer>All tracks are verified CC0 1.0 (Public Domain) on their Freesound or OpenGameArt pages and free for commercial use in the App Store.<br>Mastered for iPhone speakers: gentle sub-bass trim, smoothed highs, about &minus;20 LUFS with a &minus;3.5 dBTP ceiling.</footer>
+</div>
+<script>
+(function () {
+  var picks = ["e1", "e2", "m1", "m2", "m3", "m4", "m5", "m6"];
+  var labels = {e1: "E1", e2: "E2", m1: "M1", m2: "M2", m3: "M3", m4: "M4", m5: "M5", m6: "M6"};
+  var audio = {};
+  var current = null;
+  var now = document.getElementById("now");
+  picks.forEach(function (p) {
+    var a = new Audio("audio/pick_" + p + ".mp3");
+    a.loop = true;
+    a.preload = "auto";
+    a.setAttribute("playsinline", "");
+    audio[p] = a;
+  });
+  function label(p) { return labels[p]; }
+  function paint() {
+    picks.forEach(function (p) {
+      var card = document.querySelector('.card[data-pick="' + p + '"]');
+      card.classList.toggle("playing", current === p);
+    });
+    now.textContent = current ? "Now playing: Pick " + label(current) + " (looping)" : "Nothing playing";
+  }
+  function stopAll() {
+    picks.forEach(function (p) { audio[p].pause(); try { audio[p].currentTime = 0; } catch (e) {} });
+    current = null;
+    paint();
+  }
+  document.querySelectorAll("button[data-play]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-play");
+      if (current === p) { stopAll(); return; }
+      picks.forEach(function (q) { if (q !== p) { audio[q].pause(); try { audio[q].currentTime = 0; } catch (e) {} } });
+      current = p;
+      paint();
+      var pr = audio[p].play();
+      if (pr && pr.catch) pr.catch(function () { current = null; paint(); now.textContent = "Tap Play again to start audio"; });
+    });
+  });
+  document.querySelectorAll("button[data-stop]").forEach(function (b) {
+    b.addEventListener("click", function () { stopAll(); });
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
