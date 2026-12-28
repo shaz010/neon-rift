@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crown M2">
+<meta name="theme-color" content="#0b2a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Crown Snooker — Music Picks, Round 2</title>
+<style>
+  :root {
+    --bg: #0b2a1f; --card: #123a2b; --edge: #2c5a44; --ink: #eef4ee; --muted: #b9cbbd;
+    --gold: #d9be78; --gold-2: #f0dca0; --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+  body { min-height: 100dvh; background: radial-gradient(120% 70% at 50% -10%, #1b4a36 0%, transparent 55%),
+    linear-gradient(180deg, #0f3326 0%, var(--bg) 45%, #081f17 100%); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: calc(18px + var(--safe-t)) 14px calc(24px + var(--safe-b)); }
+  header { text-align: center; margin-bottom: 14px; }
+  .crown { font-size: 1.6rem; line-height: 1; color: var(--gold); }
+  h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: 0.04em; color: var(--gold-2);
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+  .sub { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.4; }
+  .now { text-align: center; margin: 10px 0 14px; min-height: 1.4em; color: var(--gold); font-size: 0.95rem; }
+  .group { margin: 18px 0 8px; color: var(--gold); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 14px;
+    margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+  .card.playing { border-color: var(--gold); }
+  .card.kept { border-color: #3d6d55; }
+  .top { display: flex; align-items: baseline; gap: 10px; }
+  .letter { flex: 0 0 auto; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; display: inline-flex; align-items: center;
+    justify-content: center; background: linear-gradient(180deg, #e6cd8c, #b9974f); color: #1a2416;
+    font-weight: 800; font-size: 1.05rem; align-self: center; }
+  .name { font-size: 1.12rem; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  button { min-height: 54px; border-radius: 13px; border: 1px solid var(--edge); font-size: 1.08rem; font-weight: 650;
+    color: var(--ink); background: #1b4a36; }
+  button.play { background: linear-gradient(180deg, #e6cd8c, #c2a25a); color: #1a2416; border-color: #e6cd8c; }
+  button:active { filter: brightness(1.15); }
+  button.stop { background: #173d2d; }
+  .credit { margin-top: 10px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .credit a { color: var(--gold); }
+  footer { color: var(--muted); font-size: 0.82rem; text-align: center; margin-top: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crown">&#9819;</div>
+    <h1>Crown Snooker</h1>
+    <p class="sub">Round 2 music picks. A, B, C, E and F are the ones you kept, unchanged. D is replaced by D1 and D2. G, H, I and J are new variations on E and F. K is the after-midnight deep house lounge. Tap <b>Play</b> to hear a pick loop. Tap another pick and the current one stops.</p>
+  </header>
+  <div class="now" id="now">Nothing playing</div>
+
+  <div class="group">Kept from Round 1</div>
+  <div class="card kept" data-pick="a">
+    <div class="top"><span class="letter">A</span><div><div class="name">A — Classic Concert Piano</div>
+      <div class="meta">Solo classical piano · Scriabin, Etude Op. 8 No. 4 · 1:46 · kept</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="a">&#9654; Play A</button><button class="stop" type="button" data-stop="a">&#9632; Stop</button></div>
+    <div class="credit">“Scriabin Etude Op. 8, No. 4” by Vladimir_Oppenheim · <a href="https://freesound.org/s/368109/">freesound.org/s/368109</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card kept" data-pick="b">
+    <div class="top"><span class="letter">B</span><div><div class="name">B — Classic Classical Guitar</div>
+      <div class="meta">Solo classical nylon-string guitar · Andante · 1:37 · kept</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="b">&#9654; Play B</button><button class="stop" type="button" data-stop="b">&#9632; Stop</button></div>
+    <div class="credit">“ANDANTE.mp3” by tubbers · <a href="https://freesound.org/s/178035/">freesound.org/s/178035</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card kept" data-pick="c">
+    <div class="top"><span class="letter">C</span><div><div class="name">C — Late-Night Lounge Piano</div>
+      <div class="meta">Slow, warm jazz piano · 0:48 · kept</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="c">&#9654; Play C</button><button class="stop" type="button" data-stop="c">&#9632; Stop</button></div>
+    <div class="credit">“Late Jazz Piano.wav” by szegvari · <a href="https://freesound.org/s/570347/">freesound.org/s/570347</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">New warm guitar lounge, in place of D</div>
+  <div class="card" data-pick="d1">
+    <div class="top"><span class="letter">D1</span><div><div class="name">D1 — Warm Fingerpicked Acoustic</div>
+      <div class="meta">Soft steel-string fingerpicking melody, relaxed · 0:40</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="d1">&#9654; Play D1</button><button class="stop" type="button" data-stop="d1">&#9632; Stop</button></div>
+    <div class="credit">“acoustic guitar melody picking relaxing” by Garuda1982 · <a href="https://freesound.org/s/523825/">freesound.org/s/523825</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="d2">
+    <div class="top"><span class="letter">D2</span><div><div class="name">D2 — Easy-Going Folk Guitar</div>
+      <div class="meta">Laid-back acoustic picking guitar · 0:32</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="d2">&#9654; Play D2</button><button class="stop" type="button" data-stop="d2">&#9632; Stop</button></div>
+    <div class="credit">“Folk Guitar Music Track” by Dvideoguy · <a href="https://freesound.org/s/246315/">freesound.org/s/246315</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">Kept modern lounge / house</div>
+  <div class="card kept" data-pick="e">
+    <div class="top"><span class="letter">E</span><div><div class="name">E — Upbeat Club House</div>
+      <div class="meta">Modern electronic house groove, 120 BPM · 0:41 · kept</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="e">&#9654; Play E</button><button class="stop" type="button" data-stop="e">&#9632; Stop</button></div>
+    <div class="credit">“New York Club - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav” by szegvari · <a href="https://freesound.org/s/607298/">freesound.org/s/607298</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card kept" data-pick="f">
+    <div class="top"><span class="letter">F</span><div><div class="name">F — Tropical Deep House</div>
+      <div class="meta">Bright, upbeat deep-house / tropical groove · 0:52 · kept</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="f">&#9654; Play F</button><button class="stop" type="button" data-stop="f">&#9632; Stop</button></div>
+    <div class="credit">“Tropical shore - Cinematic EDM Music.wav” by szegvari · <a href="https://freesound.org/s/594201/">freesound.org/s/594201</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">New variations on E and F</div>
+  <div class="card" data-pick="g">
+    <div class="top"><span class="letter">G</span><div><div class="name">G — Club House, Dance Pharao</div>
+      <div class="meta">Electric club house, sibling of E, 120 BPM · 0:41</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="g">&#9654; Play G</button><button class="stop" type="button" data-stop="g">&#9632; Stop</button></div>
+    <div class="credit">“Dance Pharao 2 - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav” by szegvari · <a href="https://freesound.org/s/607299/">freesound.org/s/607299</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="h">
+    <div class="top"><span class="letter">H</span><div><div class="name">H — Deep House, New York Park</div>
+      <div class="meta">Minimal deep house groove, sibling of F · 0:51</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="h">&#9654; Play H</button><button class="stop" type="button" data-stop="h">&#9632; Stop</button></div>
+    <div class="credit">“New York park - Cinematic EDM Music.wav” by szegvari · <a href="https://freesound.org/s/594202/">freesound.org/s/594202</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="i">
+    <div class="top"><span class="letter">I</span><div><div class="name">I — Tropical Beach Dance</div>
+      <div class="meta">Happy tropical house, 120 BPM · 0:36</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="i">&#9654; Play I</button><button class="stop" type="button" data-stop="i">&#9632; Stop</button></div>
+    <div class="credit">“Beach Dance - EDM Dance Cinematic Party Eletro Chill Happy 120bpm Music - EQ Mastered.wav” by szegvari · <a href="https://freesound.org/s/607304/">freesound.org/s/607304</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="j">
+    <div class="top"><span class="letter">J</span><div><div class="name">J — Groovy Deep House, Sahara Dance</div>
+      <div class="meta">Groovy cinematic deep-house beat, 120 BPM · 1:03</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="j">&#9654; Play J</button><button class="stop" type="button" data-stop="j">&#9632; Stop</button></div>
+    <div class="credit">“Sahara dance - Cinematic deep-house edm music beat.wav” by szegvari · <a href="https://freesound.org/s/593834/">freesound.org/s/593834</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">After-midnight relaxation</div>
+  <div class="card" data-pick="k">
+    <div class="top"><span class="letter">K</span><div><div class="name">K — After-Midnight Deep House Lounge</div>
+      <div class="meta">Smooth, chill retro-synth lounge groove · 0:52</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="k">&#9654; Play K</button><button class="stop" type="button" data-stop="k">&#9632; Stop</button></div>
+    <div class="credit">“Beach Relax - Disco Electronic Electric Beat Chill Retro Synth Dance Cinematic Music Surround.wav” by szegvari · <a href="https://freesound.org/s/611466/">freesound.org/s/611466</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <footer>All tracks are verified CC0 1.0 (Public Domain) on their Freesound pages and free for commercial use in the App Store.<br>Levelled to a quiet lounge volume (about −18 LUFS). The old D is not on this page.</footer>
+</div>
+<script>
+(function () {
+  var picks = ["a", "b", "c", "d1", "d2", "e", "f", "g", "h", "i", "j", "k"];
+  var audio = {};
+  var current = null;
+  var now = document.getElementById("now");
+  picks.forEach(function (p) {
+    var a = new Audio("audio/pick_" + p + ".mp3");
+    a.loop = true;
+    a.preload = "auto";
+    a.setAttribute("playsinline", "");
+    audio[p] = a;
+  });
+  function label(p) { return p.toUpperCase(); }
+  function paint() {
+    picks.forEach(function (p) {
+      var card = document.querySelector('.card[data-pick="' + p + '"]');
+      card.classList.toggle("playing", current === p);
+    });
+    now.textContent = current ? "Now playing: Pick " + label(current) + " (looping)" : "Nothing playing";
+  }
+  function stopAll() {
+    picks.forEach(function (p) { audio[p].pause(); try { audio[p].currentTime = 0; } catch (e) {} });
+    current = null;
+    paint();
+  }
+  document.querySelectorAll("button[data-play]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-play");
+      if (current === p) { stopAll(); return; }
+      picks.forEach(function (q) { if (q !== p) { audio[q].pause(); try { audio[q].currentTime = 0; } catch (e) {} } });
+      current = p;
+      paint();
+      var pr = audio[p].play();
+      if (pr && pr.catch) pr.catch(function () { current = null; paint(); now.textContent = "Tap Play again to start audio"; });
+    });
+  });
+  document.querySelectorAll("button[data-stop]").forEach(function (b) {
+    b.addEventListener("click", function () { stopAll(); });
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
