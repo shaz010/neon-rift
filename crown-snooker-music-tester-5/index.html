@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crown M5">
+<meta name="theme-color" content="#0b2a1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<title>Crown Snooker — Music Picks, Round 5</title>
+<style>
+  :root {
+    --bg: #0b2a1f; --card: #123a2b; --edge: #2c5a44; --ink: #eef4ee; --muted: #b9cbbd;
+    --gold: #d9be78; --gold-2: #f0dca0; --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; }
+  body { min-height: 100dvh; background: radial-gradient(120% 70% at 50% -10%, #1b4a36 0%, transparent 55%),
+    linear-gradient(180deg, #0f3326 0%, var(--bg) 45%, #081f17 100%); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: calc(18px + var(--safe-t)) 14px calc(24px + var(--safe-b)); }
+  header { text-align: center; margin-bottom: 14px; }
+  .crown { font-size: 1.6rem; line-height: 1; color: var(--gold); }
+  h1 { margin: 6px 0 4px; font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: 0.04em; color: var(--gold-2);
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+  .sub { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.4; }
+  .now { text-align: center; margin: 10px 0 14px; min-height: 1.4em; color: var(--gold); font-size: 0.95rem; }
+  .group { margin: 18px 0 8px; color: var(--gold); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 14px;
+    margin-bottom: 12px; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+  .card.playing { border-color: var(--gold); }
+  .card.kept { border-color: #3d6d55; }
+  .top { display: flex; align-items: baseline; gap: 10px; }
+  .letter { flex: 0 0 auto; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px; display: inline-flex; align-items: center;
+    justify-content: center; background: linear-gradient(180deg, #e6cd8c, #b9974f); color: #1a2416;
+    font-weight: 800; font-size: 1.05rem; align-self: center; }
+  .name { font-size: 1.12rem; font-weight: 650; }
+  .meta { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  button { min-height: 54px; border-radius: 13px; border: 1px solid var(--edge); font-size: 1.08rem; font-weight: 650;
+    color: var(--ink); background: #1b4a36; }
+  button.play { background: linear-gradient(180deg, #e6cd8c, #c2a25a); color: #1a2416; border-color: #e6cd8c; }
+  button:active { filter: brightness(1.15); }
+  button.stop { background: #173d2d; }
+  .credit { margin-top: 10px; color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+  .credit a { color: var(--gold); }
+  footer { color: var(--muted); font-size: 0.82rem; text-align: center; margin-top: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="crown">&#9819;</div>
+    <h1>Crown Snooker</h1>
+    <p class="sub">Round 5 music picks. E-Clean and E-Clean Soft are two clean versions of E, New York Club, with extra headroom and no limiting. N1 to N6 are calm lounge, jazz and chillhop tracks with a gentle beat, chosen for changing sections rather than short repeating loops. Tap <b>Play</b> to hear a pick loop. Tap another pick and the current one stops.</p>
+  </header>
+  <div class="now" id="now">Nothing playing</div>
+
+  <div class="group">Track E — Clean, No Clipping</div>
+  <div class="card" data-pick="e_clean">
+    <div class="top"><span class="letter">E</span><div><div class="name">E-Clean</div>
+      <div class="meta">Upbeat club house, 120 BPM · 0:41 · level lowered before EQ, narrow cuts at 6.7 and 9.2 kHz, gentle high softening, no limiter</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="e_clean">&#9654; Play E-Clean</button><button class="stop" type="button" data-stop="e_clean">&#9632; Stop</button></div>
+    <div class="credit">&#8220;New York Club - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav&#8221; by szegvari · <a href="https://freesound.org/s/607298/">freesound.org/s/607298</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="e_soft">
+    <div class="top"><span class="letter">E</span><div><div class="name">E-Clean Soft</div>
+      <div class="meta">Same E, softer upper mids and a smoother top end · 0:41 · slightly quieter, no limiter</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="e_soft">&#9654; Play E-Clean Soft</button><button class="stop" type="button" data-stop="e_soft">&#9632; Stop</button></div>
+    <div class="credit">&#8220;New York Club - Electric Cinemaric House Ambient Dance EDM Music - Mastered.wav&#8221; by szegvari · <a href="https://freesound.org/s/607298/">freesound.org/s/607298</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <div class="group">Calm Focus Lounge</div>
+  <div class="card" data-pick="n1">
+    <div class="top"><span class="letter">N1</span><div><div class="name">N1 — Jazz Slower</div>
+      <div class="meta">Slow instrumental jazz with moving chords and a relaxed pulse · 1:50 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="n1">&#9654; Play N1</button><button class="stop" type="button" data-stop="n1">&#9632; Stop</button></div>
+    <div class="credit">“Jazz Slower” by Pro Sensory (Alex McCulloch) · <a href="https://opengameart.org/content/jazz-slower">opengameart.org/content/jazz-slower</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="n2">
+    <div class="top"><span class="letter">N2</span><div><div class="name">N2 — Blue Intermission, Rhodes Jazz</div>
+      <div class="meta">Chill Rhodes and blues-jazz groove with a steady, easy beat · 1:52 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="n2">&#9654; Play N2</button><button class="stop" type="button" data-stop="n2">&#9632; Stop</button></div>
+    <div class="credit">“Blue Intermission” by congusbongus · <a href="https://opengameart.org/content/blue-intermission">opengameart.org/content/blue-intermission</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="n3">
+    <div class="top"><span class="letter">N3</span><div><div class="name">N3 — Once in a While, Mellow Jazz</div>
+      <div class="meta">Mellow jazz with changing harmony, calm but alert · 1:46</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="n3">&#9654; Play N3</button><button class="stop" type="button" data-stop="n3">&#9632; Stop</button></div>
+    <div class="credit">“Once In a While” by Pro Sensory (Alex McCulloch) · <a href="https://opengameart.org/content/once-in-a-while">opengameart.org/content/once-in-a-while</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="n4">
+    <div class="top"><span class="letter">N4</span><div><div class="name">N4 — Bossa Town</div>
+      <div class="meta">Cozy bossa nova with a light groove and shifting sections · 1:20</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="n4">&#9654; Play N4</button><button class="stop" type="button" data-stop="n4">&#9632; Stop</button></div>
+    <div class="credit">“Bossa Town” by KarateStudios · <a href="https://opengameart.org/content/bossa-town">opengameart.org/content/bossa-town</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="n5">
+    <div class="top"><span class="letter">N5</span><div><div class="name">N5 — City in the Rearview, Chill Beats</div>
+      <div class="meta">Soft chillhop beat with an intro, a fuller middle and a later change · 1:52 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="n5">&#9654; Play N5</button><button class="stop" type="button" data-stop="n5">&#9632; Stop</button></div>
+    <div class="credit">“HoliznaCC0 - City In The Rearview” by HoliznaCC0 · <a href="https://opengameart.org/content/chill-beats-collection">opengameart.org/content/chill-beats-collection</a> · CC0 1.0 Public Domain</div>
+  </div>
+  <div class="card" data-pick="n6">
+    <div class="top"><span class="letter">N6</span><div><div class="name">N6 — SpeakEasy, Smooth Jazz</div>
+      <div class="meta">Slow, smooth jazz-funk with keys and a gentle beat · 1:52 excerpt</div></div></div>
+    <div class="btns"><button class="play" type="button" data-play="n6">&#9654; Play N6</button><button class="stop" type="button" data-stop="n6">&#9632; Stop</button></div>
+    <div class="credit">“SpeakEasy” by Bigvegie · <a href="https://freesound.org/s/592587/">freesound.org/s/592587</a> · CC0 1.0 Public Domain</div>
+  </div>
+
+  <footer>All tracks are verified CC0 1.0 (Public Domain) on their Freesound or OpenGameArt pages and free for commercial use in the App Store.<br>Mastered for iPhone speakers: level set in floating point before EQ, no limiter, gentle sub-bass trim, smoothed highs, about &minus;20 LUFS, true peak at or below &minus;3 dBTP.</footer>
+</div>
+<script>
+(function () {
+  var picks = ["e_clean", "e_soft", "n1", "n2", "n3", "n4", "n5", "n6"];
+  var labels = {e_clean: "E-Clean", e_soft: "E-Clean Soft", n1: "N1", n2: "N2", n3: "N3", n4: "N4", n5: "N5", n6: "N6"};
+  var audio = {};
+  var current = null;
+  var now = document.getElementById("now");
+  picks.forEach(function (p) {
+    var a = new Audio("audio/pick_" + p + ".mp3");
+    a.loop = true;
+    a.preload = "auto";
+    a.setAttribute("playsinline", "");
+    audio[p] = a;
+  });
+  function label(p) { return labels[p]; }
+  function paint() {
+    picks.forEach(function (p) {
+      var card = document.querySelector('.card[data-pick="' + p + '"]');
+      card.classList.toggle("playing", current === p);
+    });
+    now.textContent = current ? "Now playing: Pick " + label(current) + " (looping)" : "Nothing playing";
+  }
+  function stopAll() {
+    picks.forEach(function (p) { audio[p].pause(); try { audio[p].currentTime = 0; } catch (e) {} });
+    current = null;
+    paint();
+  }
+  document.querySelectorAll("button[data-play]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-play");
+      if (current === p) { stopAll(); return; }
+      picks.forEach(function (q) { if (q !== p) { audio[q].pause(); try { audio[q].currentTime = 0; } catch (e) {} } });
+      current = p;
+      paint();
+      var pr = audio[p].play();
+      if (pr && pr.catch) pr.catch(function () { current = null; paint(); now.textContent = "Tap Play again to start audio"; });
+    });
+  });
+  document.querySelectorAll("button[data-stop]").forEach(function (b) {
+    b.addEventListener("click", function () { stopAll(); });
+  });
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
