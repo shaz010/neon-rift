@@ -125,7 +125,7 @@
   picks.forEach(function (p) {
     var a = new Audio("audio/pick_" + p + ".mp3");
     a.loop = true;
-    a.preload = "auto";
+    a.preload = "none";
     a.setAttribute("playsinline", "");
     audio[p] = a;
   });
